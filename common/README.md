@@ -95,6 +95,27 @@ c.FillRect(11, 20, 1, 8, 2)
 screen.Present(c)
 ```
 
+### text
+日本語の文字と文章枠の描画、折り返し、ページ分け。文字は全角 12x13、半角 6x13
+
+**主な機能:**
+- `Font.Draw(c, s, x, y, color)` - 文字列を描画（`DrawRune` は1文字）
+- `Font.Width(s)` - 1行に描いたときの幅
+- `Font.Wrap(s, width)` - 幅に合わせて折り返す。句読点や閉じ括弧を行頭に置かない
+- `Pages(lines, rows)` - 行数ごとにページへ分ける
+- `Box` - 文章枠。`Pages` で枠に合わせて分け、`Draw` で1ページを描く
+
+**使用例:**
+```go
+box := text.Box{X: 4, Y: 100, Width: 232, Height: 56, Border: 1, Fill: 2, Ink: 1}
+pages := box.Pages(&font.Font, "むかし、「みどりの森」に……")
+box.Draw(c, &font.Font, pages[0])
+```
+
+`Wrap` は文章が変わったときに1回だけ呼び、結果を持っておく。
+
+フォントはゲームごとに、使う文字だけを `tools/fontgen` で生成する。`text/charset` は、その文字をゲームのソースから集める。作り方は `monster/Makefile` の `font` と `monster/font/font_test.go` を参照。
+
 ### gba/memory
 メモリ操作とDMA転送
 
