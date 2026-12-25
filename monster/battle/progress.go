@@ -36,10 +36,10 @@ func (p *progress) run(actions [2]Action) {
 	p.finish()
 }
 
-// firstSide は先に行動する側を返す。交代は技より先。どちらも同じなら素早さで、それも同じなら乱数で決める。
+// firstSide は先に行動する側を返す。技でない行動は技より先。どちらも同じなら素早さで、それも同じなら乱数で決める。
 func (p *progress) firstSide(actions [2]Action) Side {
-	if actions[Player].Kind != actions[Enemy].Kind {
-		if actions[Player].Kind == SwitchTo {
+	if (actions[Player].Kind == UseMove) != (actions[Enemy].Kind == UseMove) {
+		if actions[Player].Kind != UseMove {
 			return Player
 		}
 		return Enemy
@@ -59,20 +59,57 @@ func (c Combatant) speed() int {
 	return c.Stats.Speed * c.Stages.percent(SpeedStat)
 }
 
-// finish は、決着していれば勝ちを記録して true を返す。
+// finish は、戦闘が終わったかを返す。勝ち負けが決まっていれば、勝ちを記録する。
 func (p *progress) finish() bool {
-	winner, over := p.Winner()
-	if over {
+	if winner, won := p.Winner(); won {
 		p.emit(Event{Kind: Won, Side: winner})
 	}
-	return over
+	return p.Over()
 }
 
 func (p *progress) act(side Side, action Action) {
-	if action.Kind == SwitchTo {
+	switch action.Kind {
+	case SwitchTo:
 		p.switchTo(side, action.Index)
+	case Catch:
+		p.catch(side)
+	case UseItem:
+		p.useItem(side, action.Item, action.Index)
+	case Flee:
+		p.Fled = true
+		p.emit(Event{Kind: Fled, Side: side})
+	case UseMove:
+		p.tryMove(side, action.Index)
+	}
+}
+
+func (p *progress) catch(side Side) {
+	p.Bag[CatchBell]--
+	p.emit(Event{Kind: ItemUsed, Side: side, Item: CatchBell})
+	target := side.Opponent()
+	p.Caught = p.rng.Intn(CatchChanceScale) < CatchChance(p.current(target).Monster)
+	if p.Caught {
+		p.emit(Event{Kind: Caught, Side: target})
 		return
 	}
+	p.emit(Event{Kind: BrokeFree, Side: target})
+}
+
+func (p *progress) useItem(side Side, item Item, member int) {
+	p.Bag[item]--
+	p.emit(Event{Kind: ItemUsed, Side: side, Item: item, Member: member})
+	c := &p.Parties[side].Members[member]
+	switch item {
+	case HealBerry:
+		c.HP = min(c.HP+HealAmount, c.Stats.MaxHP)
+		p.emit(Event{Kind: Healed, Side: side, Member: member, HP: c.HP})
+	case CureHerb:
+		p.emit(Event{Kind: Cured, Side: side, Member: member, Ailment: c.Ailment})
+		c.Ailment, c.AilmentTurns = Healthy, 0
+	}
+}
+
+func (p *progress) tryMove(side Side, index int) {
 	user := p.current(side)
 	// 続けて失敗させないのは、かけ直されても行動できないままにしないため。
 	user.Faltered = user.Ailment == Numbed && !user.Faltered && p.rng.Intn(100) < numbFailurePercent
@@ -80,7 +117,7 @@ func (p *progress) act(side Side, action Action) {
 		p.emit(Event{Kind: Immobilized, Side: side, Ailment: user.Ailment})
 		return
 	}
-	p.useMove(side, user.Moves[action.Index])
+	p.useMove(side, user.Moves[index])
 }
 
 func (p *progress) switchTo(side Side, index int) {

@@ -12,6 +12,7 @@ var (
 		Description: "しっぽの先に小さな火をともすネコ。うれしいと火が大きくなる。",
 		Element:     Fire,
 		Base:        Stats{MaxHP: 54, Attack: 14, Defense: 9, Speed: 13},
+		CatchRate:   30,
 		Moves: []Move{
 			{Name: "しっぽび", Element: Fire, Power: 12},
 			{Name: "すなけり", Element: Earth, Power: 9},
@@ -23,6 +24,7 @@ var (
 		Description: "雨のしずくから生まれたクラゲ。かわいた日は木かげで休む。",
 		Element:     Water,
 		Base:        Stats{MaxHP: 72, Attack: 12, Defense: 12, Speed: 10},
+		CatchRate:   30,
 		Moves: []Move{
 			{Name: "しずくうち", Element: Water, Power: 12},
 			{Name: "かさあおぎ", Element: Wind, Power: 9},
@@ -34,6 +36,7 @@ var (
 		Description: "こうらにツタをはやしたカメ。春になると背中に花がさく。",
 		Element:     Grass,
 		Base:        Stats{MaxHP: 68, Attack: 12, Defense: 13, Speed: 7},
+		CatchRate:   30,
 		Moves: []Move{
 			{Name: "ツタたたき", Element: Grass, Power: 12},
 			{Name: "こいしとばし", Element: Earth, Power: 9},
@@ -46,6 +49,7 @@ var (
 		Description: "そよ風に乗って草原をわたる鳥。風のない日はよく歩く。",
 		Element:     Wind,
 		Base:        Stats{MaxHP: 44, Attack: 10, Defense: 7, Speed: 14},
+		CatchRate:   60,
 		Moves: []Move{
 			{Name: "はねつむじ", Element: Wind, Power: 10},
 			{Name: "こえだなげ", Element: Grass, Power: 8},
@@ -57,6 +61,7 @@ var (
 		Description: "土の玉をころがして育てる虫。玉の大きさがじまん。",
 		Element:     Earth,
 		Base:        Stats{MaxHP: 50, Attack: 11, Defense: 11, Speed: 5},
+		CatchRate:   70,
 		Moves: []Move{
 			{Name: "つちだまころがし", Element: Earth, Power: 10},
 			{Name: "こすりび", Element: Fire, Power: 8},
@@ -68,6 +73,7 @@ var (
 		Description: "わた毛につつまれた草のモンスター。つゆをためてのどをうるおす。",
 		Element:     Grass,
 		Base:        Stats{MaxHP: 50, Attack: 9, Defense: 9, Speed: 9},
+		CatchRate:   80,
 		Moves: []Move{
 			{Name: "たねとばし", Element: Grass, Power: 10},
 			{Name: "つゆはじき", Element: Water, Power: 8},

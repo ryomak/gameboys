@@ -27,6 +27,7 @@ type Species struct {
 	Description string
 	Element     Element
 	Base        Stats // レベルによる成長を足す前の能力
+	CatchRate   int   // 捕まえやすさ。1 以上 100 以下。CatchChance で使う
 	Moves       []Move
 }
 
