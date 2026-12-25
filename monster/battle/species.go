@@ -15,6 +15,7 @@ var (
 		Moves: []Move{
 			{Name: "しっぽび", Element: Fire, Power: 12},
 			{Name: "すなけり", Element: Earth, Power: 9},
+			{Name: "けをさかだてる", Element: Fire, Stat: AttackStat, StageChange: 1},
 		},
 	}
 	Shizukurage = Species{
@@ -25,6 +26,7 @@ var (
 		Moves: []Move{
 			{Name: "しずくうち", Element: Water, Power: 12},
 			{Name: "かさあおぎ", Element: Wind, Power: 9},
+			{Name: "しびれしょくしゅ", Element: Water, Inflicts: Numbed},
 		},
 	}
 	Tsutamaru = Species{
@@ -35,6 +37,7 @@ var (
 		Moves: []Move{
 			{Name: "ツタたたき", Element: Grass, Power: 12},
 			{Name: "こいしとばし", Element: Earth, Power: 9},
+			{Name: "こうらごもり", Element: Grass, Stat: DefenseStat, StageChange: 1},
 		},
 	}
 
@@ -46,6 +49,7 @@ var (
 		Moves: []Move{
 			{Name: "はねつむじ", Element: Wind, Power: 10},
 			{Name: "こえだなげ", Element: Grass, Power: 8},
+			{Name: "やさしいうた", Element: Wind, Stat: AttackStat, StageChange: -1},
 		},
 	}
 	Tsuchikoron = Species{
@@ -56,6 +60,7 @@ var (
 		Moves: []Move{
 			{Name: "つちだまころがし", Element: Earth, Power: 10},
 			{Name: "こすりび", Element: Fire, Power: 8},
+			{Name: "たまのり", Element: Earth, Stat: SpeedStat, StageChange: 1},
 		},
 	}
 	Watapoko = Species{
@@ -66,6 +71,7 @@ var (
 		Moves: []Move{
 			{Name: "たねとばし", Element: Grass, Power: 10},
 			{Name: "つゆはじき", Element: Water, Power: 8},
+			{Name: "どくわたげ", Element: Grass, Inflicts: Poisoned},
 		},
 	}
 )
