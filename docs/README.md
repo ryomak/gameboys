@@ -53,6 +53,9 @@ TinyGoを使ったGBA開発の実装方針です：
 - サンプルコード
 - パフォーマンス考慮事項
 
+### 5. [mgba-scripting.md](./mgba-scripting.md)
+mGBA の Lua で ROM のメモリと PC のプログラムをつなぐための仕様と実測結果です。
+
 ## 開発の始め方
 
 1. **環境構築**: `tinygo-implementation.md` の「環境構築」セクションを参照

@@ -143,6 +143,11 @@ make help  # ヘルプ表示
 
 詳細は [`demo/docs/README.md`](demo/docs/README.md) を参照。
 
+### story
+AI とつながる物語ゲームの土台。いまは mGBA の Lua を通して、PC の補助プログラムと日本語の文章を往復させます。
+
+起動手順は [`story/docs/README.md`](story/docs/README.md) を参照。
+
 ## 共通ライブラリ
 
 `common/` ディレクトリには、GBAゲーム開発のための共通機能が実装されています。
@@ -233,6 +238,7 @@ GAMES = demo your-game
 - **[memory-map.md](docs/memory-map.md)**: メモリマップとI/Oレジスタ
 - **[tinygo-implementation.md](docs/tinygo-implementation.md)**: TinyGoでの実装方針
 - **[common-design.md](docs/common-design.md)**: 共通ライブラリの設計
+- **[mgba-scripting.md](docs/mgba-scripting.md)**: mGBA のスクリプト仕様と実測結果
 
 ## ビルド方法
 
