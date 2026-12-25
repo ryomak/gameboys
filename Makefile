@@ -1,7 +1,7 @@
 # GameBoy Advance Games - Root Makefile
 
 # ゲームディレクトリのリスト
-GAMES = demo freethrow story
+GAMES = demo freethrow monster story
 
 # デフォルトターゲット: すべてのゲームをビルド
 .PHONY: all

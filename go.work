@@ -4,5 +4,6 @@ use (
 	./common
 	./demo
 	./freethrow
+	./monster
 	./story
 )

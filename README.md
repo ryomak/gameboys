@@ -21,20 +21,30 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   ├── memory-map.md    # メモリマップとI/Oレジスタ
 │   ├── tinygo-implementation.md  # TinyGo実装方針
 │   ├── common-design.md # 共通ライブラリ設計
+│   ├── mode4-work-buffer.md # Mode 4 と作業用バッファ
 │   └── mgba-scripting.md # mGBAのスクリプト仕様と実測結果
 ├── bin/                  # ビルド成果物（.gbaファイル）
 ├── common/               # 共通ライブラリ
 │   ├── go.mod
 │   ├── README.md
+│   ├── canvas/          # 作業用バッファと描画（ハードウェア非依存）
 │   ├── gba/             # GBA固有機能
 │   │   ├── display/    # ディスプレイ制御
 │   │   ├── graphics/   # グラフィックス描画
 │   │   ├── input/      # キー入力
-│   │   └── memory/     # メモリ操作・DMA
+│   │   ├── memory/     # メモリ操作・DMA
+│   │   └── screen/     # 作業用バッファの表示（Mode 4）
 │   ├── math/            # 数学関数（固定小数点演算）
 │   └── util/            # ユーティリティ（衝突判定など）
 ├── demo/                 # デモゲーム
 │   ├── main.go
+│   ├── go.mod
+│   ├── Makefile
+│   └── docs/
+│       └── README.md    # ゲーム仕様
+├── monster/              # モンスターゲーム
+│   ├── main.go          # ハードウェアとの接続
+│   ├── game/            # 状態の更新と描画
 │   ├── go.mod
 │   ├── Makefile
 │   └── docs/
@@ -155,6 +165,14 @@ make help  # ヘルプ表示
 
 詳細は [`demo/docs/README.md`](demo/docs/README.md) を参照。
 
+### monster
+モンスターのゲーム（制作中）。いまは描画の土台を確かめる画面だけがあります。
+
+**操作方法:**
+- 十字キー: モンスターの移動
+
+詳細は [`monster/docs/README.md`](monster/docs/README.md) を参照。
+
 ### story
 AI とつながる物語ゲームの土台。いまは mGBA の Lua を通して、PC の補助プログラムと日本語の文章を往復させます。
 
@@ -166,10 +184,12 @@ AI とつながる物語ゲームの土台。いまは mGBA の Lua を通して
 
 ### 主要パッケージ
 
+- **canvas**: 作業用バッファへの描画（画素、矩形、透過色つきの絵）
 - **gba/display**: ディスプレイ制御、VBlank管理
 - **gba/graphics**: 描画機能（ピクセル、図形、色変換）
 - **gba/input**: キー入力処理
 - **gba/memory**: DMA転送、メモリ操作
+- **gba/screen**: 作業用バッファの表示（Mode 4）
 - **math**: 固定小数点演算、ベクトル、乱数
 - **util**: 衝突判定、ユーティリティ関数
 
@@ -250,6 +270,7 @@ GAMES = demo your-game
 - **[memory-map.md](docs/memory-map.md)**: メモリマップとI/Oレジスタ
 - **[tinygo-implementation.md](docs/tinygo-implementation.md)**: TinyGoでの実装方針
 - **[common-design.md](docs/common-design.md)**: 共通ライブラリの設計
+- **[mode4-work-buffer.md](docs/mode4-work-buffer.md)**: Mode 4 の書き込み単位と作業用バッファ
 - **[mgba-scripting.md](docs/mgba-scripting.md)**: mGBA のスクリプト仕様と実測結果
 
 ## ビルド方法
