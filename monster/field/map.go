@@ -70,8 +70,11 @@ func (m *Map) At(x, y int) Tile {
 	return tileOf(m.rows[y][x])
 }
 
+// tileOf は、マップの文字が表す地形を返す。知らない文字には、どの地形でもない TileCount を返す。
 func tileOf(symbol byte) Tile {
 	switch symbol {
+	case '.':
+		return Ground
 	case ':':
 		return Path
 	case '*':
@@ -89,7 +92,7 @@ func tileOf(symbol byte) Tile {
 	case 'D':
 		return Door
 	}
-	return Ground
+	return TileCount
 }
 
 // exitAt は、(x, y) が出入り口なら行き先を返す。

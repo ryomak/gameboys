@@ -12,18 +12,8 @@ import (
 const partnerLevel = 5
 
 var (
-	partnerBox = text.Box{
-		X: 4, Y: 32, Width: 136, Height: 56,
-		Border: colorText, Fill: colorWindow, Ink: colorText,
-	}
-	yesNoBox = text.Box{
-		X: 164, Y: 32, Width: 72, Height: 40,
-		Border: colorText, Fill: colorWindow, Ink: colorText,
-	}
-	messageBox = text.Box{
-		X: 4, Y: 100, Width: 232, Height: 56,
-		Border: colorText, Fill: colorWindow, Ink: colorText,
-	}
+	partnerBox = window(4, 32, 136, 56)
+	yesNoBox   = window(164, 32, 72, 40)
 )
 
 func newPartnerMenu() text.Menu {

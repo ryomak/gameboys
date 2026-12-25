@@ -42,7 +42,9 @@ func (g *Game) arrive() {
 	}
 }
 
-// steer は、進む向きを返す。2つ以上押しているときは、あとから押したほうにする。
+// steer は、最後に押した向きを g.heading に記録し、進む向きを返す。
+// 2つ以上押しているときは、あとから押したほうにする。
+// 歩いている途中に押した向きを取りこぼさないよう、向きを使わないフレームでも呼ぶ。
 func (g *Game) steer(in Input) (field.Direction, bool) {
 	held, before := in.directions(), g.prev.directions()
 	for d := range held {

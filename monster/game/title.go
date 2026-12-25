@@ -3,7 +3,6 @@ package game
 import (
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/common/math"
-	"github.com/ryomak/gameboys/common/text"
 	"github.com/ryomak/gameboys/monster/font"
 )
 
@@ -12,10 +11,7 @@ const (
 	titleStart = "はじめから"
 )
 
-var titleMenu = text.Box{
-	X: 84, Y: 112, Width: 72, Height: 24,
-	Border: colorText, Fill: colorWindow, Ink: colorText,
-}
+var titleMenu = window(84, 112, 72, 24)
 
 func (g *Game) updateTitle(in Input) bool {
 	g.titleFrames++

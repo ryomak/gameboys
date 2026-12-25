@@ -23,6 +23,9 @@ func TestMapsAreRectanglesClosedExceptAtExits(t *testing.T) {
 				t.Fatalf("map %d row %d has %d cells, want %d", id, y, len(row), width)
 			}
 			for x := range row {
+				if m.At(x, y) >= TileCount {
+					t.Errorf("map %d (%d, %d): unknown symbol %q", id, x, y, row[x])
+				}
 				edge := x == 0 || y == 0 || x == width-1 || y == height-1
 				if _, exit := m.exitAt(x, y); m.At(x, y).Walkable() && edge != exit {
 					t.Errorf("map %d (%d, %d): on the edge = %v, exit = %v", id, x, y, edge, exit)
