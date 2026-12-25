@@ -131,7 +131,7 @@ func (p *progress) changeStage(side Side, stat Stat, change int) {
 		p.emit(Event{Kind: NoEffect, Side: side})
 		return
 	}
-	p.emit(Event{Kind: StageChanged, Side: side, Stat: stat, Stages: stages[stat] - before})
+	p.emit(Event{Kind: StageChanged, Side: side, Stat: stat, StageChange: stages[stat] - before})
 }
 
 func (p *progress) inflict(side Side, ailment Ailment) {

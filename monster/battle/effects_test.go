@@ -88,7 +88,7 @@ func TestStageMovesChangeDamageUntilLimit(t *testing.T) {
 			for i := 0; i < MaxStage; i++ {
 				var events []Event
 				b, events = turn(t, b, tc.setup, 1)
-				want := Event{Kind: StageChanged, Side: tc.changed, Stat: tc.stat, Stages: tc.step}
+				want := Event{Kind: StageChanged, Side: tc.changed, Stat: tc.stat, StageChange: tc.step}
 				if events[1] != want {
 					t.Fatalf("events[1] = %+v, want %+v", events[1], want)
 				}
