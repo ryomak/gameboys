@@ -20,7 +20,8 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   ├── hardware-spec.md # GBAハードウェア仕様
 │   ├── memory-map.md    # メモリマップとI/Oレジスタ
 │   ├── tinygo-implementation.md  # TinyGo実装方針
-│   └── common-design.md # 共通ライブラリ設計
+│   ├── common-design.md # 共通ライブラリ設計
+│   └── mgba-scripting.md # mGBAのスクリプト仕様と実測結果
 ├── bin/                  # ビルド成果物（.gbaファイル）
 ├── common/               # 共通ライブラリ
 │   ├── go.mod
@@ -32,12 +33,23 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   │   └── memory/     # メモリ操作・DMA
 │   ├── math/            # 数学関数（固定小数点演算）
 │   └── util/            # ユーティリティ（衝突判定など）
-└── demo/                 # デモゲーム
+├── demo/                 # デモゲーム
+│   ├── main.go
+│   ├── go.mod
+│   ├── Makefile
+│   └── docs/
+│       └── README.md    # ゲーム仕様
+└── story/                # 物語ゲーム
     ├── main.go
     ├── go.mod
     ├── Makefile
+    ├── protocol/        # 受け渡すデータの形式
+    ├── mailbox/         # ROM側の受け渡し領域
+    ├── roundtrip/       # 往復確認で返す文章の決まり
+    ├── bridge/          # mGBAで動かすLua
+    ├── cmd/storyd/      # PC側の補助プログラム
     └── docs/
-        └── README.md    # ゲーム仕様
+        └── README.md    # 起動手順と構成
 
 ```
 

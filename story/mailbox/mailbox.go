@@ -57,9 +57,14 @@ func Send(data []byte) {
 	box.outLen.Set(uint32(len(data)))
 }
 
-// Receive は届いているバイト列を取り出す。なければ空を返す。
+// Receive は届いているバイト列を取り出す。なければ nil を返す。
 func Receive() []byte {
-	data := make([]byte, box.inLen.Get())
+	length := box.inLen.Get()
+	if length == 0 {
+		// ここで 0 を書くと、読んだ直後に Lua が置いたデータを消してしまう。
+		return nil
+	}
+	data := make([]byte, length)
 	for i := range data {
 		data[i] = box.in[i].Get()
 	}
