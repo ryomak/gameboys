@@ -36,6 +36,7 @@ display.WaitForVBlank()
 - `DrawRect(x, y, w, h, color)` - 矩形枠描画
 - `DrawCircle(cx, cy, r, color)` - 円描画
 - `FillCircle(cx, cy, r, color)` - 円塗りつぶし
+- `DrawTextMode4(x, y, s, colorIndex)` - Mode 4 のバックバッファに文字列を1行描画
 
 **使用例:**
 ```go
@@ -86,12 +87,48 @@ if keys.IsHeld(input.KeyRight) {
 - `Copy16(dst, src, count)` - CPUコピー（16bit）
 - `Fill32(dst, value, count)` - CPU塗りつぶし（32bit）
 
+- `EnableFastROM()` - ROM の読み出しを速くする。ゲームの最初に1回呼ぶ
+
 **使用例:**
 ```go
 import "github.com/ryomak/gameboys/common/gba/memory"
 
 // 高速なメモリクリア
 memory.DMA3Fill16(unsafe.Pointer(&buffer), 0, len(buffer))
+```
+
+### font
+12ドットの日本語フォント（東雲フォント）。出典、ライセンス、作り直し方は [`font/README.md`](font/README.md) を参照
+
+**主な機能:**
+- `Has(r)` - 使える文字か。改行は字形がないので false
+- `Width(r)`, `StringWidth(s)` - 横幅のドット数。半角は6、全角は12、改行は0
+- `Lookup(r)` - 字形。収録していない文字は「〓」になる
+
+収録しているのは、JIS X 0208 の文字、ASCII、半角カタカナです。
+
+### text
+枠に収まる折り返しとページ分け。ハードウェアに依存しない
+
+**主な機能:**
+- `Wrap(s, width)` - 行に分ける。句読点や閉じかっこを行頭に置かない
+- `Paginate(s, width, rows)` - ページに分ける
+
+どちらも、結果をつなぐと元の文章に戻ります。改行は行末に残ります。
+禁則文字が続いて1行を超えるときだけは、幅を優先して行頭に置きます。
+開きかっこの行末禁則と、英単語の途中で折り返さない処理はありません。
+
+**使用例:**
+```go
+import (
+    "github.com/ryomak/gameboys/common/gba/graphics"
+    "github.com/ryomak/gameboys/common/text"
+)
+
+pages := text.Paginate("「こんにちは。」と、声がした。", 212, 8)
+for i, line := range pages[0] {
+    graphics.DrawTextMode4(14, 22+i*14, line, graphics.PalWhite)
+}
 ```
 
 ### math

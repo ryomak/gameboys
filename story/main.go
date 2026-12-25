@@ -7,6 +7,9 @@ import (
 
 	"github.com/ryomak/gameboys/common/gba/display"
 	"github.com/ryomak/gameboys/common/gba/graphics"
+	"github.com/ryomak/gameboys/common/gba/input"
+	"github.com/ryomak/gameboys/common/gba/memory"
+	"github.com/ryomak/gameboys/common/text"
 	"github.com/ryomak/gameboys/story/mailbox"
 	"github.com/ryomak/gameboys/story/protocol"
 	"github.com/ryomak/gameboys/story/roundtrip"
@@ -19,54 +22,105 @@ const (
 	// 期待した返事が届くまで、送り直す間隔のフレーム数（約3秒）。
 	// ROM からは接続の切断が分からないので、接続の状態によらず送り直す。
 	resendFrames = 180
+
+	sample = "「ゲームボーイアドバンスへ、ようこそ！」\n" +
+		"雨あがりの夜、古い図書館のとびらが、音もなくひらいた。棚には 1,024 さつの本がならび、" +
+		"どの背表紙にも GBA の3文字が光っている。\n" +
+		"『この物語は、まだ終わっていない。』少女はそうつぶやくと、最初のページをめくった。\n" +
+		"すると、まっ白だった紙の上に、見たことのない町の地図がうかびあがる。" +
+		"港、時計とう、そして森のおくの小さな家（いえ）。" +
+		"「さあ、どこへ行こうか？」と、だれかの声がした。"
 )
 
-var (
-	colorWaiting = graphics.ColorBlue
-	colorSuccess = graphics.ColorGreen
-	colorFailure = graphics.ColorRed
+// 文章を置く枠。FillRectMode4 が正しく塗れるよう、横の位置と幅は偶数にする。
+const (
+	boxX       = 8
+	boxY       = 16
+	boxWidth   = graphics.Mode4Width - boxX*2
+	boxHeight  = graphics.Mode4Height - boxY*2
+	boxPadding = 6
+
+	lineHeight = 14
+	textWidth  = boxWidth - boxPadding*2
+	textRows   = (boxHeight - boxPadding*2) / lineHeight
+)
+
+// 枠の外側の色で、往復確認の状態を表す。
+const (
+	colorWaiting = graphics.PalBlue
+	colorSuccess = graphics.PalGreen
+	colorFailure = graphics.PalRed
 )
 
 func main() {
-	display.SetMode(display.Mode3)
-	display.EnableLayers(display.EnableBG2)
-	graphics.ClearScreen(colorWaiting)
+	memory.EnableFastROM()
+	display.SetMode(display.Mode4 | display.EnableBG2)
+	graphics.InitMode4Palette()
+
+	pages := text.Paginate(sample, textWidth, textRows)
+	page := 0
+	status := uint8(colorWaiting)
+	show(pages[page], status)
 
 	frame, err := protocol.Encode(messageNumber, []byte(message))
 	if err != nil {
-		graphics.ClearScreen(colorFailure)
+		show(pages[page], colorFailure)
 		return
 	}
 
 	mailbox.Init()
+	keys := input.NewKeyState()
 	var decoder protocol.Decoder
 	wait := 0
 	for {
 		display.WaitForVBlank()
+		keys.Update()
 
-		if mailbox.CanSend() {
-			if wait == 0 {
-				mailbox.Send(frame)
-				wait = resendFrames
+		nextPage, nextStatus := page, status
+		if keys.IsPressed(input.KeyA) {
+			nextPage = (page + 1) % len(pages)
+		}
+
+		if status != colorSuccess {
+			if mailbox.CanSend() {
+				if wait == 0 {
+					mailbox.Send(frame)
+					wait = resendFrames
+				}
+				wait--
 			}
-			wait--
+
+			decoder.Write(mailbox.Receive())
+			reply, err := decoder.Next()
+			switch {
+			case errors.Is(err, protocol.ErrTruncated):
+			case err == nil && isExpected(reply):
+				nextStatus = colorSuccess
+			default:
+				nextStatus = colorFailure
+			}
 		}
 
-		decoder.Write(mailbox.Receive())
-		reply, err := decoder.Next()
-		if errors.Is(err, protocol.ErrTruncated) {
-			continue
+		if nextPage != page || nextStatus != status {
+			page, status = nextPage, nextStatus
+			show(pages[page], status)
 		}
-		if err == nil && isExpected(reply) {
-			graphics.ClearScreen(colorSuccess)
-			break
-		}
-		graphics.ClearScreen(colorFailure)
 	}
+}
 
-	for {
-		display.WaitForVBlank()
+// show は1ページを裏のバッファに描いてから、表示を切り替える。
+func show(lines []string, status uint8) {
+	graphics.ClearMode4Screen(graphics.PalUIBG)
+	graphics.FillRectMode4(0, 0, graphics.Mode4Width, boxY, status)
+	graphics.FillRectMode4(0, boxY+boxHeight, graphics.Mode4Width, boxY, status)
+	graphics.FillRectMode4(0, boxY, boxX, boxHeight, status)
+	graphics.FillRectMode4(boxX+boxWidth, boxY, boxX, boxHeight, status)
+	for i, line := range lines {
+		graphics.DrawTextMode4(boxX+boxPadding, boxY+boxPadding+i*lineHeight, line, graphics.PalWhite)
 	}
+	display.WaitForVBlank()
+	display.SetFrameBuffer(graphics.GetCurrentDrawBuffer())
+	graphics.SwapBuffers()
 }
 
 func isExpected(reply protocol.Message) bool {
