@@ -21,7 +21,8 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   ├── memory-map.md    # メモリマップとI/Oレジスタ
 │   ├── tinygo-implementation.md  # TinyGo実装方針
 │   ├── common-design.md # 共通ライブラリ設計
-│   └── mode4-work-buffer.md # Mode 4 と作業用バッファ
+│   ├── mode4-work-buffer.md # Mode 4 と作業用バッファ
+│   └── mgba-scripting.md # mGBAのスクリプト仕様と実測結果
 ├── bin/                  # ビルド成果物（.gbaファイル）
 ├── common/               # 共通ライブラリ
 │   ├── go.mod
@@ -43,15 +44,26 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   ├── Makefile
 │   └── docs/
 │       └── README.md    # ゲーム仕様
-└── monster/              # モンスターゲーム
-    ├── main.go          # ハードウェアとの接続
-    ├── game/            # 状態の更新と描画
-    ├── battle/          # モンスターと技のデータ、戦闘の計算
-    ├── font/            # 使う文字だけのフォント（make font で生成）
+├── monster/              # モンスターゲーム
+│   ├── main.go          # ハードウェアとの接続
+│   ├── game/            # 状態の更新と描画
+│   ├── battle/          # モンスターと技のデータ、戦闘の計算
+│   ├── font/            # 使う文字だけのフォント（make font で生成）
+│   ├── go.mod
+│   ├── Makefile
+│   └── docs/
+│       └── README.md    # ゲーム仕様
+└── story/                # 物語ゲーム
+    ├── main.go
     ├── go.mod
     ├── Makefile
+    ├── protocol/        # 受け渡すデータの形式
+    ├── mailbox/         # ROM側の受け渡し領域
+    ├── roundtrip/       # 往復確認で返す文章の決まり
+    ├── bridge/          # mGBAで動かすLua
+    ├── cmd/storyd/      # PC側の補助プログラム
     └── docs/
-        └── README.md    # ゲーム仕様
+        └── README.md    # 起動手順と構成
 
 ```
 
@@ -166,6 +178,11 @@ make help  # ヘルプ表示
 
 詳細は [`monster/docs/README.md`](monster/docs/README.md) を参照。
 
+### story
+AI とつながる物語ゲームの土台。いまは mGBA の Lua を通して、PC の補助プログラムと日本語の文章を往復させます。
+
+起動手順は [`story/docs/README.md`](story/docs/README.md) を参照。
+
 ## 共通ライブラリ
 
 `common/` ディレクトリには、GBAゲーム開発のための共通機能が実装されています。
@@ -260,6 +277,7 @@ GAMES = demo your-game
 - **[tinygo-implementation.md](docs/tinygo-implementation.md)**: TinyGoでの実装方針
 - **[common-design.md](docs/common-design.md)**: 共通ライブラリの設計
 - **[mode4-work-buffer.md](docs/mode4-work-buffer.md)**: Mode 4 の書き込み単位と作業用バッファ
+- **[mgba-scripting.md](docs/mgba-scripting.md)**: mGBA のスクリプト仕様と実測結果
 
 ## ビルド方法
 
