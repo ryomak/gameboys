@@ -30,10 +30,11 @@ func main() {
 
 		keys.Update()
 		changed = g.Update(game.Input{
-			Up:    keys.IsHeld(input.KeyUp),
-			Down:  keys.IsHeld(input.KeyDown),
-			Left:  keys.IsHeld(input.KeyLeft),
-			Right: keys.IsHeld(input.KeyRight),
+			Up:      keys.IsHeld(input.KeyUp),
+			Down:    keys.IsHeld(input.KeyDown),
+			Left:    keys.IsHeld(input.KeyLeft),
+			Right:   keys.IsHeld(input.KeyRight),
+			Confirm: keys.IsPressed(input.KeyA) || keys.IsPressed(input.KeyStart),
 		})
 	}
 }

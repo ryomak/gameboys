@@ -14,6 +14,27 @@ func render(g *Game) [canvas.Width * canvas.Height]uint8 {
 	return c.Pix
 }
 
+// newField は、タイトルで決定を押して始めた状態を返す。
+func newField() *Game {
+	g := New()
+	g.Update(Input{Confirm: true})
+	return g
+}
+
+func TestTitleWaitsForConfirmThenStartsField(t *testing.T) {
+	g := New()
+	title := render(g)
+	if g.Update(Input{Up: true, Left: true}) || render(g) != title {
+		t.Fatal("title screen changed without confirm")
+	}
+	if !g.Update(Input{Confirm: true}) {
+		t.Fatal("Update() = false, want true when the game starts")
+	}
+	if render(g) == title {
+		t.Fatal("title screen is still shown after confirm")
+	}
+}
+
 // visibleMonster は、モンスターのいない画面と違う画素を囲む範囲を返す。
 func visibleMonster(g *Game) image.Rectangle {
 	field := render(&Game{x: -monster.Width})
@@ -40,7 +61,7 @@ func TestHeldDirectionMovesMonsterOnePixelPerFrame(t *testing.T) {
 		"down left": {Input{Down: true, Left: true}, image.Pt(-1, 1)},
 	} {
 		t.Run(name, func(t *testing.T) {
-			g := New()
+			g := newField()
 			want := visibleMonster(g)
 			for frame := 1; frame <= 3; frame++ {
 				if !g.Update(tt.in) {
@@ -60,7 +81,7 @@ func TestNoRedrawNeededWhenNothingMoves(t *testing.T) {
 		"no input": {}, "opposite directions": {Up: true, Down: true, Left: true, Right: true},
 	} {
 		t.Run(name, func(t *testing.T) {
-			g := New()
+			g := newField()
 			before := render(g)
 			if g.Update(in) {
 				t.Fatal("Update() = true, want false")
@@ -82,7 +103,7 @@ func TestMonsterStopsHalfOutsideTheScreen(t *testing.T) {
 		"bottom right": {Input{Down: true, Right: true}, image.Rect(canvas.Width-half, canvas.Height-half, canvas.Width, canvas.Height)},
 	} {
 		t.Run(name, func(t *testing.T) {
-			g := New()
+			g := newField()
 			for i := 0; g.Update(tt.in); i++ {
 				if i > canvas.Width+canvas.Height {
 					t.Fatal("monster never stops")
