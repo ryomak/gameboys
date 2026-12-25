@@ -23,31 +23,34 @@ var Palette = [...][3]uint8{
 	colorEye:     {248, 248, 248},
 }
 
-const (
-	n = colorNone
-	o = colorOutline
-	b = colorBody
-	e = colorEye
-)
+var monster = newMonster()
 
-var monster = canvas.Image{
-	Width: 16, Height: 16, Transparent: colorNone,
-	Pix: []uint8{
-		n, n, o, n, n, n, n, n, n, n, n, n, n, o, n, n,
-		n, o, b, o, n, n, n, n, n, n, n, n, o, b, o, n,
-		n, o, b, b, o, n, n, n, n, n, n, o, b, b, o, n,
-		n, o, b, b, b, o, o, o, o, o, o, b, b, b, o, n,
-		n, n, o, b, b, b, b, b, b, b, b, b, b, o, n, n,
-		n, o, b, b, b, b, b, b, b, b, b, b, b, b, o, n,
-		n, o, b, b, e, e, b, b, b, b, e, e, b, b, o, n,
-		o, b, b, b, e, o, b, b, b, b, o, e, b, b, b, o,
-		o, b, b, b, e, o, b, b, b, b, o, e, b, b, b, o,
-		o, b, b, b, b, b, b, b, b, b, b, b, b, b, b, o,
-		o, b, b, b, b, o, b, b, b, b, o, b, b, b, b, o,
-		n, o, b, b, b, b, o, o, o, o, b, b, b, b, o, n,
-		n, o, b, b, b, b, b, b, b, b, b, b, b, b, o, n,
-		n, n, o, b, b, b, b, b, b, b, b, b, b, o, n, n,
-		n, o, b, b, b, o, o, o, o, o, o, b, b, b, o, n,
-		n, o, o, o, o, n, n, n, n, n, n, o, o, o, o, n,
-	},
+func newMonster() canvas.Image {
+	const (
+		n = colorNone
+		o = colorOutline
+		b = colorBody
+		e = colorEye
+	)
+	return canvas.Image{
+		Width: 16, Height: 16, Transparent: colorNone,
+		Pix: []uint8{
+			n, n, o, n, n, n, n, n, n, n, n, n, n, o, n, n,
+			n, o, b, o, n, n, n, n, n, n, n, n, o, b, o, n,
+			n, o, b, b, o, n, n, n, n, n, n, o, b, b, o, n,
+			n, o, b, b, b, o, o, o, o, o, o, b, b, b, o, n,
+			n, n, o, b, b, b, b, b, b, b, b, b, b, o, n, n,
+			n, o, b, b, b, b, b, b, b, b, b, b, b, b, o, n,
+			n, o, b, b, e, e, b, b, b, b, e, e, b, b, o, n,
+			o, b, b, b, e, o, b, b, b, b, o, e, b, b, b, o,
+			o, b, b, b, e, o, b, b, b, b, o, e, b, b, b, o,
+			o, b, b, b, b, b, b, b, b, b, b, b, b, b, b, o,
+			o, b, b, b, b, o, b, b, b, b, o, b, b, b, b, o,
+			n, o, b, b, b, b, o, o, o, o, b, b, b, b, o, n,
+			n, o, b, b, b, b, b, b, b, b, b, b, b, b, o, n,
+			n, n, o, b, b, b, b, b, b, b, b, b, b, o, n, n,
+			n, o, b, b, b, o, o, o, o, o, o, b, b, b, o, n,
+			n, o, o, o, o, n, n, n, n, n, n, o, o, o, o, n,
+		},
+	}
 }
