@@ -34,7 +34,9 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   │   ├── memory/     # メモリ操作・DMA
 │   │   └── screen/     # 作業用バッファの表示（Mode 4）
 │   ├── math/            # 数学関数（固定小数点演算）
+│   ├── text/            # 日本語の文字と文章枠、折り返し（ハードウェア非依存）
 │   └── util/            # ユーティリティ（衝突判定など）
+├── tools/fontgen/        # フォントを Go のソースに変換する道具と、フォントの原本
 ├── demo/                 # デモゲーム
 │   ├── main.go
 │   ├── go.mod
@@ -44,6 +46,7 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 └── monster/              # モンスターゲーム
     ├── main.go          # ハードウェアとの接続
     ├── game/            # 状態の更新と描画
+    ├── font/            # 使う文字だけのフォント（make font で生成）
     ├── go.mod
     ├── Makefile
     └── docs/
@@ -154,9 +157,10 @@ make help  # ヘルプ表示
 詳細は [`demo/docs/README.md`](demo/docs/README.md) を参照。
 
 ### monster
-モンスターのゲーム（制作中）。いまは描画の土台を確かめる画面だけがあります。
+モンスターのゲーム（制作中）。いまはタイトル画面と、描画の土台を確かめる画面だけがあります。
 
 **操作方法:**
+- A または START: タイトルから始める
 - 十字キー: モンスターの移動
 
 詳細は [`monster/docs/README.md`](monster/docs/README.md) を参照。
@@ -174,6 +178,7 @@ make help  # ヘルプ表示
 - **gba/memory**: DMA転送、メモリ操作
 - **gba/screen**: 作業用バッファの表示（Mode 4）
 - **math**: 固定小数点演算、ベクトル、乱数
+- **text**: 日本語の文字と文章枠の描画、折り返し、ページ分け
 - **util**: 衝突判定、ユーティリティ関数
 
 詳細は [`common/README.md`](common/README.md) を参照。
@@ -339,6 +344,8 @@ make check-env
 ## ライセンス
 
 このプロジェクトはGameBoy Advanceゲーム開発の学習・研究用です。
+
+文字は M+ BITMAP FONTS（Copyright 2002-2005 COZ）を使っています。出典とライセンスは [`tools/fontgen/mplus/README.md`](tools/fontgen/mplus/README.md) にあります。
 
 ## 貢献
 

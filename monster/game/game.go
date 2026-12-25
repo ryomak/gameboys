@@ -7,23 +7,30 @@ import "github.com/ryomak/gameboys/common/canvas"
 // Input は1フレーム分の入力。true は押している間を表す。
 type Input struct {
 	Up, Down, Left, Right bool
+	Confirm               bool // 決定。押した瞬間だけ true
 }
 
 // Game は画面の状態。
 type Game struct {
-	x, y int // モンスターの左上
+	title bool // タイトル画面を出している
+	x, y  int  // モンスターの左上
 }
 
-// New は、モンスターを画面の中央に置いた状態を返す。
+// New は、タイトル画面を出し、モンスターを画面の中央に置いた状態を返す。
 func New() *Game {
 	return &Game{
-		x: (canvas.Width - monster.Width) / 2,
-		y: (canvas.Height - monster.Height) / 2,
+		title: true,
+		x:     (canvas.Width - monster.Width) / 2,
+		y:     (canvas.Height - monster.Height) / 2,
 	}
 }
 
 // Update は状態を1フレーム進め、描き直しが要るかを返す。
 func (g *Game) Update(in Input) bool {
+	if g.title {
+		g.title = !in.Confirm
+		return in.Confirm
+	}
 	x := move(g.x, in.Left, in.Right, monster.Width, canvas.Width)
 	y := move(g.y, in.Up, in.Down, monster.Height, canvas.Height)
 	changed := x != g.x || y != g.y
@@ -50,6 +57,10 @@ const (
 
 // Draw は画面全体を描く。
 func (g *Game) Draw(c *canvas.Canvas) {
+	if g.title {
+		drawTitle(c)
+		return
+	}
 	c.FillRect(0, 0, canvas.Width, horizonY, colorSky)
 	c.FillRect(0, horizonY, canvas.Width, canvas.Height-horizonY, colorGrass)
 	for y := horizonY + tileSize/2; y < canvas.Height; y += tileSize {

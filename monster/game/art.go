@@ -10,6 +10,8 @@ const (
 	colorOutline
 	colorBody
 	colorEye
+	colorWindow
+	colorText
 )
 
 // Palette は色番号ごとの RGB（各 0〜255）。
@@ -21,6 +23,8 @@ var Palette = [...][3]uint8{
 	colorOutline: {40, 32, 56},
 	colorBody:    {232, 96, 88},
 	colorEye:     {248, 248, 248},
+	colorWindow:  {24, 32, 72},
+	colorText:    {248, 248, 248},
 }
 
 var monster = newMonster()
