@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	port := flag.Uint("port", 8765, "待ち受けるポート番号")
+	port := flag.Uint("port", 8765, "待ち受けるポート番号。変えるときは story/bridge/bridge.lua の PORT も同じ値にする")
 	mode := flag.String("mode", "roundtrip", "動作モード。roundtrip は受け取った文章に決まった語を付けて返す")
 	flag.Parse()
 

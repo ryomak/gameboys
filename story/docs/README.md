@@ -8,28 +8,23 @@ AI とつながる物語ゲームの土台です。
 必要なものは TinyGo、mGBA 0.11.0 以上、Go です。
 TinyGo は Go の版に合うものを使います。Go 1.23 では TinyGo 0.41.1 で確かめました。0.42 以降は Go 1.25 以上が必要です。
 
-1. ROM をビルドする
-
-   ```bash
-   make build-story
-   ```
-
-2. storyd を起動する
+1. storyd を起動する
 
    ```bash
    make -C story storyd
    ```
 
-3. 別の端末で、Lua を付けて mGBA を起動する
+2. 別の端末で、ROM をビルドし、Lua を付けて mGBA を起動する
 
    ```bash
-   mgba --script story/bridge/bridge.lua bin/story.gba
+   make run-story
    ```
 
-   コマンド名が違う環境では、`mgba` を `mgba-qt` や、mGBA.app の中の `Contents/MacOS/mGBA` に置き換えます。
-   `make run-story` は Lua を読み込まないので、往復の確認には使えません。
+   `mgba-qt` も `mgba` もコマンドにない環境では、`make build-story` の後に、mGBA の実行ファイルへ
+   `--script <bridge.lua の絶対パス> bin/story.gba` を渡します。
 
-2 と 3 はどちらが先でも構いません。Lua は約1秒おきにつなぎ直します。
+どちらが先でも構いません。Lua は約1秒おきにつなぎ直します。
+storyd のポートを `-port` で変えるときは、`story/bridge/bridge.lua` の `PORT` も同じ値にします。
 
 ## 画面の色
 

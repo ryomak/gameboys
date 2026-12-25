@@ -2,6 +2,7 @@
 -- 領域の並びは story/mailbox/mailbox.go と合わせる。
 
 local HOST = "127.0.0.1"
+-- storyd の -port（story/cmd/storyd/main.go）と合わせる。
 local PORT = 8765
 local RETRY_FRAMES = 60
 

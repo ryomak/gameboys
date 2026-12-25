@@ -5,6 +5,7 @@ OUTPUT = ../bin/$(GAME_NAME).gba
 TINYGO = tinygo
 TARGET = gameboy-advance
 MAIN = main.go
+BRIDGE = $(CURDIR)/bridge/bridge.lua
 
 # デフォルトターゲット
 .PHONY: all
@@ -33,14 +34,14 @@ check: test build
 storyd:
 	go run ./cmd/storyd
 
-# ビルドして即座にエミュレータで実行
+# ビルドし、Lua を付けてエミュレータで実行（--script は mGBA 0.11.0 以上が必要）
 .PHONY: run
 run: build
 	@echo "Running $(GAME_NAME) with mGBA..."
 	@if command -v mgba-qt >/dev/null 2>&1; then \
-		mgba-qt $(OUTPUT); \
+		mgba-qt --script $(BRIDGE) $(OUTPUT); \
 	elif command -v mgba >/dev/null 2>&1; then \
-		mgba $(OUTPUT); \
+		mgba --script $(BRIDGE) $(OUTPUT); \
 	else \
 		echo "Error: mGBA not found. Please install mGBA."; \
 		exit 1; \
@@ -80,7 +81,7 @@ help:
 	@echo "  make test     - Run go vet and go test"
 	@echo "  make check    - Run tests and build the ROM"
 	@echo "  make storyd   - Start the helper program on 127.0.0.1"
-	@echo "  make run      - Build and run with mGBA emulator"
+	@echo "  make run      - Build and run with mGBA 0.11.0+ and the Lua bridge"
 	@echo "  make quick    - Quick build (no optimization)"
 	@echo "  make clean    - Remove built files"
 	@echo "  make size     - Show ROM size"
