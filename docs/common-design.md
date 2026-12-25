@@ -10,6 +10,8 @@ Go Workspaceを使用して、各ゲームプロジェクトから共通機能�
 ```
 common/
 ├── go.mod                 # モジュール定義
+├── canvas/                # 作業用バッファと描画（ハードウェア非依存）
+│   └── canvas.go         # 画素、矩形、透過色つきの絵
 ├── gba/                   # GBA固有の機能
 │   ├── display/          # ディスプレイ制御
 │   │   ├── display.go    # モード設定、VBlank制御
@@ -28,6 +30,8 @@ common/
 │   │   ├── dma.go        # DMA転送
 │   │   ├── copy.go       # メモリコピー
 │   │   └── vram.go       # VRAM操作
+│   ├── screen/           # 作業用バッファの表示（Mode 4）
+│   │   └── screen.go     # 裏の面への転送、VBlankでの切り替え
 │   └── interrupt/        # 割り込み処理
 │       ├── interrupt.go  # 割り込み設定
 │       └── timer.go      # タイマー
@@ -547,6 +551,15 @@ func (r Rect) Contains(x, y int) bool {
 速さは、mGBA 0.11.0、TinyGo 0.41.1（`-opt=z`）で測りました。
 story の1ページ（17文字 × 8行の枠）は、A を押してから7〜8フレーム（約0.13秒）で切り替わります。
 この値は `memory.EnableFastROM()` を呼んだ場合です。
+
+### 8. canvas パッケージと gba/screen パッケージ
+
+Mode 4 の画面を、作業用バッファ経由で描いて表示します。
+
+- `canvas`: 8bit の色番号を持つ 240x160 のバッファに、画素、矩形、透過色つきの絵を描く
+- `gba/screen`: バッファを裏の面へ DMA3 で送り、VBlank で表示を切り替える
+
+Mode 4 の VRAM は 8bit で書くと隣の画素も変わるため、1画素単位の絵は `graphics` の `*Mode4` 関数で VRAM に直接描かず、こちらを使います。文字列を描く `DrawTextMode4` は 16bit で書くので、VRAM に直接描けます。仕様と使い方の注意は [mode4-work-buffer.md](./mode4-work-buffer.md) にあります。
 
 ## 使用例
 

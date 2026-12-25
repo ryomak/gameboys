@@ -1,0 +1,39 @@
+package main
+
+import (
+	"github.com/ryomak/gameboys/common/canvas"
+	"github.com/ryomak/gameboys/common/gba/display"
+	"github.com/ryomak/gameboys/common/gba/graphics"
+	"github.com/ryomak/gameboys/common/gba/input"
+	"github.com/ryomak/gameboys/common/gba/screen"
+	"github.com/ryomak/gameboys/monster/game"
+)
+
+func main() {
+	for i, c := range game.Palette {
+		graphics.SetMode4Palette(uint8(i), graphics.RGB(c[0], c[1], c[2]))
+	}
+	screen.Init()
+
+	keys := input.NewKeyState()
+	work := canvas.New()
+	g := game.New()
+
+	changed := true
+	for {
+		if changed {
+			g.Draw(work)
+			screen.Present(work)
+		} else {
+			display.WaitForVBlank()
+		}
+
+		keys.Update()
+		changed = g.Update(game.Input{
+			Up:    keys.IsHeld(input.KeyUp),
+			Down:  keys.IsHeld(input.KeyDown),
+			Left:  keys.IsHeld(input.KeyLeft),
+			Right: keys.IsHeld(input.KeyRight),
+		})
+	}
+}
