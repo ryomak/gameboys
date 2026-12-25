@@ -36,6 +36,7 @@ display.WaitForVBlank()
 - `DrawRect(x, y, w, h, color)` - 矩形枠描画
 - `DrawCircle(cx, cy, r, color)` - 円描画
 - `FillCircle(cx, cy, r, color)` - 円塗りつぶし
+- `DrawTextMode4(x, y, s, colorIndex)` - Mode 4 のバックバッファに文字列を1行描画
 
 **使用例:**
 ```go
@@ -101,6 +102,7 @@ screen.Present(c)
 - `Font.Draw(c, s, x, y, color)` - 文字列を描画（`DrawRune` は1文字）
 - `Font.Width(s)` - 1行に描いたときの幅
 - `Font.Wrap(s, width)` - 幅に合わせて折り返す。句読点や閉じ括弧を行頭に置かない
+- `WrapFunc(s, width, advance)` - `Font.Wrap` と同じ折り返しを、文字幅の関数を渡して使う。`common/font` と組み合わせる
 - `Pages(lines, rows)` - 行数ごとにページへ分ける
 - `Box` - 文章枠。`Pages` で枠に合わせて分け、`Draw` で1ページを描く
 
@@ -125,6 +127,7 @@ box.Draw(c, &font.Font, pages[0])
 - `DMA3Fill32(dst, value, count)` - 32bit値で埋める
 - `Copy16(dst, src, count)` - CPUコピー（16bit）
 - `Fill32(dst, value, count)` - CPU塗りつぶし（32bit）
+- `EnableFastROM()` - ROM の読み出しを速くする。ゲームの最初に1回呼ぶ
 
 **使用例:**
 ```go
@@ -132,6 +135,26 @@ import "github.com/ryomak/gameboys/common/gba/memory"
 
 // 高速なメモリクリア
 memory.DMA3Fill16(unsafe.Pointer(&buffer), 0, len(buffer))
+```
+
+### font
+全文字入りの12ドット日本語フォント（東雲フォント）。出典、ライセンス、作り直し方は [`font/README.md`](font/README.md) を参照
+
+**主な機能:**
+- `Has(r)` - 使える文字か。改行は字形がないので false
+- `Width(r)`, `StringWidth(s)` - 横幅のドット数。半角は6、全角は12、改行は0
+- `Lookup(r)` - 字形。収録していない文字は「〓」になる
+
+収録しているのは、JIS X 0208 の文字、ASCII、半角カタカナです。
+`text.Font` は使う文字だけを持つので、文章がビルド時に決まるゲームに向きます。こちらは、実行中に届く文章のように、使う文字が決まらないときに使います。
+
+**使用例:**
+```go
+lines := text.WrapFunc("「こんにちは。」と、声がした。", 212, font.Width)
+pages := text.Pages(lines, 8)
+for i, line := range pages[0] {
+    graphics.DrawTextMode4(14, 22+i*14, line, graphics.PalWhite)
+}
 ```
 
 ### math

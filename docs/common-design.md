@@ -26,6 +26,7 @@ common/
 │   │   ├── pixel.go      # ピクセル描画
 │   │   ├── shape.go      # 図形描画（線、矩形、円）
 │   │   ├── sprite.go     # スプライト管理
+│   │   ├── text.go       # Mode 4 の文字列描画
 │   │   └── color.go      # カラー変換
 │   ├── input/            # 入力処理
 │   │   ├── keys.go       # キー入力
@@ -33,12 +34,16 @@ common/
 │   ├── memory/           # メモリ操作
 │   │   ├── dma.go        # DMA転送
 │   │   ├── copy.go       # メモリコピー
+│   │   ├── waitstate.go  # ROM の待ち時間の設定
 │   │   └── vram.go       # VRAM操作
 │   ├── screen/           # 作業用バッファの表示（Mode 4）
 │   │   └── screen.go     # 裏の面への転送、VBlankでの切り替え
 │   └── interrupt/        # 割り込み処理
 │       ├── interrupt.go  # 割り込み設定
 │       └── timer.go      # タイマー
+├── font/                 # 全文字入りの日本語フォント（字形、文字幅、使える文字の判定）
+│   └── source/           # 元の BDF とライセンス
+├── cmd/fontgen/          # common/font のデータを作るプログラム（別モジュール）
 ├── math/                 # 数学関数
 │   ├── fixed.go          # 固定小数点演算
 │   ├── vector.go         # ベクトル演算
@@ -532,16 +537,44 @@ Mode 4 の画面を、作業用バッファ経由で描いて表示します。
 - `canvas`: 8bit の色番号を持つ 240x160 のバッファに、画素、矩形、透過色つきの絵を描く
 - `gba/screen`: バッファを裏の面へ DMA3 で送り、VBlank で表示を切り替える
 
-Mode 4 の VRAM は 8bit で書くと隣の画素も変わるため、1画素単位の絵は `graphics` の `*Mode4` 関数で VRAM に直接描かず、こちらを使います。仕様と使い方の注意は [mode4-work-buffer.md](./mode4-work-buffer.md) にあります。
+Mode 4 の VRAM は 8bit で書くと隣の画素も変わるため、1画素単位の絵は `graphics` の `*Mode4` 関数で VRAM に直接描かず、こちらを使います。文字列を描く `DrawTextMode4` は 16bit で書くので、VRAM に直接描けます。仕様と使い方の注意は [mode4-work-buffer.md](./mode4-work-buffer.md) にあります。
 
 ### 8. text パッケージ
 
-作業用バッファに日本語の文章を描きます。
+作業用バッファに日本語の文章を描きます。折り返しとページ分けは、ほかの描き方でもこのパッケージを使います。
 
 - フォントは `tools/fontgen` が、ゲームのソースの文字列に出てくる文字と ASCII だけを M+ BITMAP FONTS から取り出して生成する
 - 字形のデータは文字列の定数で持ち、IWRAM に写さず ROM に置く
 - `Wrap` の行をつなぐと元の文章に戻る。改行は行の末尾に残る
+- 折り返しの実装は `WrapFunc` の1つだけ。`Font.Wrap` は、フォントの文字幅を渡してこれを呼ぶ
 - 句読点と閉じ括弧の位置を守れないほど狭いときは、幅に収めることを優先する
+
+### 9. font パッケージと Mode 4 の文字列描画
+
+使う文字がビルド時に決まらない文章を、Mode 4 の画面に直接描きます。story が使います。
+
+```
+文章 → text.WrapFunc → text.Pages → graphics.DrawTextMode4 → バックバッファ
+          └───────── font（文字幅と字形）─────────┘
+```
+
+| | `text.Font`（monster） | `font`（story） |
+|---|---|---|
+| 字形 | M+ BITMAP FONTS、全角 12x13 | 東雲フォント、全角 12x12 |
+| 収録する文字 | ゲームのソースに出てくる文字だけ | JIS X 0208、ASCII、半角カタカナのすべて（約183KB） |
+| データを作る道具 | `tools/fontgen` | `common/cmd/fontgen` |
+| 描く先 | `canvas` | Mode 4 のバックバッファ |
+| 折り返しとページ分け | `text` | `text` |
+
+決めたこと:
+
+- **字形は `string` で埋め込む**: TinyGo が ROM に置くので、IWRAM を使わない
+- **収録していない文字は「〓」**: 範囲外を読まず、幅も全角として数える
+- **VRAM は16bitで書く**: 8bitで書くと隣のピクセルも変わるため、片側だけのときは読んで差し替える
+
+速さは、mGBA 0.11.0、TinyGo 0.41.1（`-opt=z`）で測りました。
+story の1ページ（17文字 × 8行の枠）は、A を押してから7〜8フレーム（約0.13秒）で切り替わります。
+この値は `memory.EnableFastROM()` を呼んだ場合です。
 
 ## 使用例
 
@@ -610,7 +643,6 @@ func main() {
 - スプライト管理システム
 - タイルベース背景システム
 - サウンド再生機能
-- テキスト描画システム
 - アニメーション管理
 - パーティクルシステム
 
