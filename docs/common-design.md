@@ -34,6 +34,7 @@ common/
 │   ├── memory/           # メモリ操作
 │   │   ├── dma.go        # DMA転送
 │   │   ├── copy.go       # メモリコピー
+│   │   ├── waitstate.go  # ROM の待ち時間の設定
 │   │   └── vram.go       # VRAM操作
 │   ├── screen/           # 作業用バッファの表示（Mode 4）
 │   │   └── screen.go     # 裏の面への転送、VBlankでの切り替え

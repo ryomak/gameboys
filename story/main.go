@@ -65,49 +65,68 @@ func main() {
 	status := uint8(colorWaiting)
 	show(pages[page], status)
 
-	frame, err := protocol.Encode(messageNumber, []byte(message))
+	trip, err := newRoundTrip()
 	if err != nil {
 		show(pages[page], colorFailure)
 		return
 	}
 
-	mailbox.Init()
 	keys := input.NewKeyState()
-	var decoder protocol.Decoder
-	wait := 0
 	for {
 		display.WaitForVBlank()
 		keys.Update()
 
-		nextPage, nextStatus := page, status
+		nextPage := page
 		if keys.IsPressed(input.KeyA) {
 			nextPage = (page + 1) % len(pages)
 		}
-
+		nextStatus := status
 		if status != colorSuccess {
-			if mailbox.CanSend() {
-				if wait == 0 {
-					mailbox.Send(frame)
-					wait = resendFrames
-				}
-				wait--
-			}
-
-			decoder.Write(mailbox.Receive())
-			reply, err := decoder.Next()
-			switch {
-			case errors.Is(err, protocol.ErrTruncated):
-			case err == nil && isExpected(reply):
-				nextStatus = colorSuccess
-			default:
-				nextStatus = colorFailure
-			}
+			nextStatus = trip.update(status)
 		}
 
 		if nextPage != page || nextStatus != status {
 			page, status = nextPage, nextStatus
 			show(pages[page], status)
 		}
+	}
+}
+
+// roundTrip は、storyd との往復確認の途中経過。
+type roundTrip struct {
+	frame   []byte
+	decoder protocol.Decoder
+	wait    int // 次に送り直すまでのフレーム数
+}
+
+func newRoundTrip() (*roundTrip, error) {
+	frame, err := protocol.Encode(messageNumber, []byte(message))
+	if err != nil {
+		return nil, err
+	}
+	mailbox.Init()
+	return &roundTrip{frame: frame}, nil
+}
+
+// update は通信を1フレーム分進め、次の状態の色を返す。返事が揃っていなければ status のまま返す。
+func (t *roundTrip) update(status uint8) uint8 {
+	if mailbox.CanSend() {
+		if t.wait == 0 {
+			mailbox.Send(t.frame)
+			t.wait = resendFrames
+		}
+		t.wait--
+	}
+
+	t.decoder.Write(mailbox.Receive())
+	reply, err := t.decoder.Next()
+	switch {
+	case errors.Is(err, protocol.ErrTruncated):
+		return status
+	case err == nil && isExpected(reply):
+		return colorSuccess
+	default:
+		return colorFailure
 	}
 }
 

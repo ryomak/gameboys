@@ -50,6 +50,15 @@ func main() {
 }
 
 func generate(source string) (runes, glyphs []byte, err error) {
+	table, err := readTable(source)
+	if err != nil {
+		return nil, nil, err
+	}
+	return encode(table)
+}
+
+// readTable は、全フォントの字形を Unicode の文字ごとにまとめ、別名を足す。
+func readTable(source string) (map[rune]bitmap, error) {
 	fonts := []struct {
 		file   string
 		width  int
@@ -64,18 +73,18 @@ func generate(source string) (runes, glyphs []byte, err error) {
 	for _, f := range fonts {
 		chars, err := readFont(filepath.Join(source, f.file), f.width)
 		if err != nil {
-			return nil, nil, fmt.Errorf("%s: %w", f.file, err)
+			return nil, fmt.Errorf("%s: %w", f.file, err)
 		}
 		for code, glyph := range chars {
 			r, ok, err := f.toRune(code)
 			if err != nil {
-				return nil, nil, fmt.Errorf("%s: %w", f.file, err)
+				return nil, fmt.Errorf("%s: %w", f.file, err)
 			}
 			if !ok {
 				continue
 			}
 			if _, exists := table[r]; exists {
-				return nil, nil, fmt.Errorf("%s: %U が重複している", f.file, r)
+				return nil, fmt.Errorf("%s: %U が重複している", f.file, r)
 			}
 			table[r] = glyph
 		}
@@ -83,14 +92,18 @@ func generate(source string) (runes, glyphs []byte, err error) {
 	for alias, r := range aliases {
 		glyph, ok := table[r]
 		if !ok {
-			return nil, nil, fmt.Errorf("別名 %U の元になる %U がない", alias, r)
+			return nil, fmt.Errorf("別名 %U の元になる %U がない", alias, r)
 		}
 		if _, exists := table[alias]; exists {
-			return nil, nil, fmt.Errorf("別名 %U は収録済み", alias)
+			return nil, fmt.Errorf("別名 %U は収録済み", alias)
 		}
 		table[alias] = glyph
 	}
+	return table, nil
+}
 
+// encode は、文字を符号位置の順に並べ、符号位置の一覧と字形のバイト列にする。
+func encode(table map[rune]bitmap) (runes, glyphs []byte, err error) {
 	order := make([]rune, 0, len(table))
 	for r := range table {
 		if r > 0xFFFF {
