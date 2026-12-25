@@ -75,6 +75,25 @@ if keys.IsHeld(input.KeyRight) {
 }
 ```
 
+### canvas と gba/screen
+作業用バッファへの描画と、Mode 4 での表示
+
+**主な機能:**
+- `canvas.New()` - 作業用バッファを確保（起動時に関数の中で1回だけ呼ぶ）
+- `Canvas.Clear`、`SetPixel`、`FillRect`、`DrawImage` - 画面外を切り落として描画
+- `screen.Init()` - Mode 4 を有効化
+- `screen.Present(c)` - 裏の面へ転送し、VBlank で表示を切り替え
+
+**使用例:**
+```go
+screen.Init()
+c := canvas.New()
+
+c.Clear(1)
+c.FillRect(11, 20, 1, 8, 2)
+screen.Present(c)
+```
+
 ### gba/memory
 メモリ操作とDMA転送
 

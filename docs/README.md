@@ -53,6 +53,13 @@ TinyGoを使ったGBA開発の実装方針です：
 - サンプルコード
 - パフォーマンス考慮事項
 
+### 5. [mode4-work-buffer.md](./mode4-work-buffer.md)
+Mode 4 の画面を作業用バッファ経由で描く理由と、その仕様です：
+
+- VRAM の書き込み単位
+- 表示の切り替えと処理時間の目安
+- TinyGo のメモリ配置
+
 ## 開発の始め方
 
 1. **環境構築**: `tinygo-implementation.md` の「環境構築」セクションを参照
@@ -69,7 +76,8 @@ TinyGoを使ったGBA開発の実装方針です：
 │   ├── hardware-spec.md      # ハードウェア仕様
 │   ├── memory-map.md         # メモリマップ
 │   ├── tinygo-implementation.md  # 実装方針
-│   └── common-design.md      # 共通ライブラリ設計
+│   ├── common-design.md      # 共通ライブラリ設計
+│   └── mode4-work-buffer.md  # Mode 4 と作業用バッファ
 ├── bin/                      # ビルド成果物（.gbaファイル）
 ├── common/                   # 共通ライブラリ
 │   ├── go.mod
