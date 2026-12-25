@@ -3,19 +3,17 @@ package math
 // 線形合同法による乱数生成器
 // GBAには標準ライブラリの乱数生成器が使えないため、独自実装
 
-var seed uint32 = 1
+// shared は、パッケージ全体で共有する乱数生成器
+var shared = Source{seed: 1}
 
 // SetSeed 乱数シードを設定
 func SetSeed(s uint32) {
-	seed = s
+	shared.seed = s
 }
 
-// Rand 0以上0x7FFFFFFFの乱数を生成
+// Rand 0以上65535以下の乱数を生成
 func Rand() uint32 {
-	// 線形合同法: X(n+1) = (a * X(n) + c) mod m
-	// a = 1103515245, c = 12345, m = 2^31
-	seed = seed*1103515245 + 12345
-	return (seed / 65536) & 0x7FFFFFFF
+	return shared.next()
 }
 
 // RandInt 0以上n未満の整数乱数を生成

@@ -47,6 +47,7 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 ├── monster/              # モンスターゲーム
 │   ├── main.go          # ハードウェアとの接続
 │   ├── game/            # 状態の更新と描画
+│   ├── battle/          # モンスターと技のデータ、戦闘の計算
 │   ├── font/            # 使う文字だけのフォント（make font で生成）
 │   ├── go.mod
 │   ├── Makefile
