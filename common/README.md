@@ -181,7 +181,8 @@ for i, line := range pages[0] {
 - `Fixed.Div(other)` - 除算
 - `Vec2` - 2次元ベクトル
 - `FixedSqrt(x)` - 平方根
-- `Rand()`, `RandInt(n)` - 乱数生成
+- `Rand()`, `RandInt(n)` - 乱数生成（種は全体で共有）
+- `NewSource(seed)`, `Source.Intn(n)` - 種を個別に持つ乱数生成。同じ種なら同じ結果を再現できる
 
 **使用例:**
 ```go
