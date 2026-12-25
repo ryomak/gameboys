@@ -62,10 +62,12 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
     ├── protocol/        # 受け渡すデータの形式
     ├── mailbox/         # ROM側の受け渡し領域
     ├── roundtrip/       # 往復確認で返す文章の決まり
+    ├── engine/          # 物語の状態、選択、結末の判定
     ├── bridge/          # mGBAで動かすLua
     ├── cmd/storyd/      # PC側の補助プログラム
     └── docs/
-        └── README.md    # 起動手順と構成
+        ├── README.md    # 起動手順と構成
+        └── story-rules.md # 物語の規則
 
 ```
 
