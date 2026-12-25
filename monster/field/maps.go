@@ -53,6 +53,7 @@ var maps = [mapCount]Map{
 			{0, 9, Position{Town, 18, 6}},
 			{0, 10, Position{Town, 18, 7}},
 		},
+		// 種類は battle.GrasslandSpecies とそろえる。
 		wilds: []wild{
 			{species: &battle.Soyosuzume, minLevel: 2, maxLevel: 4, percent: 40},
 			{species: &battle.Tsuchikoron, minLevel: 2, maxLevel: 4, percent: 30},

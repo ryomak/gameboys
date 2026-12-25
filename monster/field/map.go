@@ -20,7 +20,11 @@ const (
 
 // Walkable は、入れるマスかを返す。
 func (t Tile) Walkable() bool {
-	return t <= TallGrass
+	switch t {
+	case Ground, Path, Flower, TallGrass:
+		return true
+	}
+	return false
 }
 
 // MapID はマップの番号。

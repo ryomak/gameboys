@@ -158,27 +158,29 @@ func TestNewestOfTwoHeldDirectionsWins(t *testing.T) {
 	}
 }
 
-func TestScreenNeverShowsOutsideTheMap(t *testing.T) {
+func TestScreenStopsAtTheEdgesOfTheMap(t *testing.T) {
+	const size = canvas.TileSize
 	g := newWalk(t)
 	for _, id := range []field.MapID{field.Town, field.Grassland} {
-		width, height := id.Get().Size()
-		for _, corner := range [][2]int{{1, 1}, {width - 2, 1}, {1, height - 2}, {width - 2, height - 2}} {
-			g.walker.Position = field.Position{Map: id, X: corner[0], Y: corner[1]}
-			// 角に立つと、マップの角の木が画面の角にぴったり重なる。
-			screen := render(g)
-			tree := g.art.tiles[field.Tree]
-			c := canvas.New()
-			c.Pix = screen
-			x, y := 0, 0
-			if corner[0] > 1 {
-				x = canvas.Width - canvas.TileSize
+		m := id.Get()
+		width, height := m.Size()
+		right, bottom := width*size-canvas.Width, height*size-canvas.Height
+		for name, tt := range map[string]struct{ x, y, cameraX, cameraY int }{
+			"top left":     {1, 1, 0, 0},
+			"top right":    {width - 2, 1, right, 0},
+			"bottom left":  {1, height - 2, 0, bottom},
+			"bottom right": {width - 2, height - 2, right, bottom},
+		} {
+			g.walker.Position = field.Position{Map: id, X: tt.x, Y: tt.y}
+			want := canvas.New()
+			for y := 0; y < height; y++ {
+				for x := 0; x < width; x++ {
+					want.DrawTile(&g.art.tiles[m.At(x, y)], x*size-tt.cameraX, y*size-tt.cameraY)
+				}
 			}
-			if corner[1] > 1 {
-				y = canvas.Height - canvas.TileSize
-			}
-			c.DrawTile(&tree, x, y)
-			if c.Pix != screen {
-				t.Errorf("map %d corner %v: the corner of the map is not at the corner of the screen", id, corner)
+			want.DrawImage(&g.art.hero[g.walker.Facing], tt.x*size-tt.cameraX, tt.y*size-tt.cameraY)
+			if render(g) != want.Pix {
+				t.Errorf("map %d %s: the screen does not stop at the edge of the map", id, name)
 			}
 		}
 	}

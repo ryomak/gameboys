@@ -11,7 +11,7 @@ const (
 	titleStart = "はじめから"
 )
 
-var titleMenu = window(84, 112, 72, 24)
+var titleBox = window(84, 112, 72, 24)
 
 func (g *Game) updateTitle(in Input) bool {
 	g.titleFrames++
@@ -28,5 +28,5 @@ func drawTitle(c *canvas.Canvas) {
 	c.Clear(colorSky)
 	font.Font.Draw(c, titleName, (canvas.Width-font.Font.Width(titleName))/2, 40, colorOutline)
 	c.DrawImage(&monster, (canvas.Width-monster.Width)/2, 72)
-	titleMenu.Draw(c, &font.Font, []string{titleStart})
+	titleBox.Draw(c, &font.Font, []string{titleStart})
 }

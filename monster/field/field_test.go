@@ -159,3 +159,19 @@ func TestNoEncounterOutsideTallGrass(t *testing.T) {
 		}
 	}
 }
+
+func TestGrasslandTableHasExactlyTheGrasslandSpecies(t *testing.T) {
+	inTable := map[*battle.Species]bool{}
+	for _, w := range Grassland.Get().wilds {
+		inTable[w.species] = true
+	}
+	for _, s := range battle.GrasslandSpecies {
+		if !inTable[s] {
+			t.Errorf("%s is in battle.GrasslandSpecies but not in the table", s.Name)
+		}
+		delete(inTable, s)
+	}
+	for s := range inTable {
+		t.Errorf("%s is in the table but not in battle.GrasslandSpecies", s.Name)
+	}
+}
