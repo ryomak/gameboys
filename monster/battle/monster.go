@@ -1,0 +1,57 @@
+// Package battle は、モンスターと技のデータと、1対1のターン制戦闘の計算。
+// ハードウェアにも描画にも依存しない。
+package battle
+
+// Move は技。
+type Move struct {
+	Name    string
+	Element Element
+	Power   int
+}
+
+// Stats は能力。
+type Stats struct {
+	MaxHP   int
+	Attack  int
+	Defense int
+	Speed   int
+}
+
+// Species はモンスターの種類。
+type Species struct {
+	Name        string
+	Description string
+	Element     Element
+	Base        Stats // レベルによる成長を足す前の能力
+	Moves       []Move
+}
+
+// Monster はモンスターの個体。
+type Monster struct {
+	Species *Species
+	Level   int
+	Stats   Stats
+	HP      int
+	Moves   []Move
+}
+
+const (
+	hpPerLevel   = 6
+	statPerLevel = 2
+)
+
+// NewMonster は、HP が満タンの個体を返す。level は 1 以上。
+func NewMonster(s *Species, level int) Monster {
+	stats := Stats{
+		MaxHP:   s.Base.MaxHP + hpPerLevel*level,
+		Attack:  s.Base.Attack + statPerLevel*level,
+		Defense: s.Base.Defense + statPerLevel*level,
+		Speed:   s.Base.Speed + statPerLevel*level,
+	}
+	return Monster{Species: s, Level: level, Stats: stats, HP: stats.MaxHP, Moves: s.Moves}
+}
+
+// Fainted は、ひんしかを返す。
+func (m Monster) Fainted() bool {
+	return m.HP == 0
+}
