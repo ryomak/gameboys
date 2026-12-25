@@ -57,6 +57,8 @@ func main() {
 	memory.EnableFastROM()
 	display.SetMode(display.Mode4 | display.EnableBG2)
 	graphics.InitMode4Palette()
+	// 起動直後は、表示中の面と描画先がどちらもフレーム0になっている。
+	graphics.SwapBuffers()
 
 	pages := text.Pages(text.WrapFunc(sample, textWidth, font.Width), textRows)
 	page := 0
