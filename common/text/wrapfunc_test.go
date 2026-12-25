@@ -14,7 +14,7 @@ const novel = "「待って！」と、少女は言った。GBAの画面が、�
 	"\n" +
 	"『きっと、あの本だ』——ｶﾞﾗｽの扉をあけると、12時の鐘が鳴りひびいた。人々は「あッ」とさけび、メーター（計器）を見た。"
 
-func TestWrap(t *testing.T) {
+func TestWrapFuncWithShinonomeFont(t *testing.T) {
 	tests := []struct {
 		name  string
 		text  string
@@ -35,22 +35,23 @@ func TestWrap(t *testing.T) {
 		{"CRLF", "あいうえ\r\nお", 48, []string{"あいうえ\r\n", "お"}},
 		{"禁則文字だけの行は幅を優先する", "。。。。。", 48, []string{"。。。。", "。"}},
 		{"1文字より狭い幅でも進む", "あい", 6, []string{"あ", "い"}},
+		{"半角カナの濁点", "ｱｲｳｶﾞ", 24, []string{"ｱｲｳ", "ｶﾞ"}},
 		{"収録していない文字", "あ😀い", 24, []string{"あ😀", "い"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := Wrap(tt.text, tt.width); !reflect.DeepEqual(got, tt.want) {
-				t.Errorf("Wrap(%q, %d) = %q, want %q", tt.text, tt.width, got, tt.want)
+			if got := WrapFunc(tt.text, tt.width, font.Width); !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("WrapFunc(%q, %d) = %q, want %q", tt.text, tt.width, got, tt.want)
 			}
 		})
 	}
 }
 
-func TestWrapKeepsTextWidthAndLineHeads(t *testing.T) {
+func TestWrapFuncKeepsTextWidthAndLineHeads(t *testing.T) {
 	const forbidden = "、。，．・：；？！」』】）〕］｝〉》ーッっャゃュゅョょ々,.!?)｡､｣ﾞﾟｯ"
 	// 禁則文字が続くのは最長でも3つなので、5文字分の幅があれば必ず守れる。
 	for width := 5 * font.FullWidth; width <= 240; width++ {
-		lines := Wrap(novel, width)
+		lines := WrapFunc(novel, width, font.Width)
 		if got := strings.Join(lines, ""); got != novel {
 			t.Fatalf("幅 %d: つなぐと元に戻らない: %q", width, got)
 		}
@@ -65,11 +66,10 @@ func TestWrapKeepsTextWidthAndLineHeads(t *testing.T) {
 	}
 }
 
-func TestPaginate(t *testing.T) {
+func TestPagesOfWrappedTextKeepEveryCharacter(t *testing.T) {
 	for rows := 1; rows <= 12; rows++ {
-		pages := Paginate(novel, 120, rows)
 		joined := ""
-		for i, page := range pages {
+		for i, page := range Pages(WrapFunc(novel, 120, font.Width), rows) {
 			if len(page) == 0 || len(page) > rows {
 				t.Errorf("%d 行の枠: %d ページ目が %d 行", rows, i, len(page))
 			}
@@ -78,12 +78,5 @@ func TestPaginate(t *testing.T) {
 		if joined != novel {
 			t.Errorf("%d 行の枠: つなぐと元に戻らない: %q", rows, joined)
 		}
-	}
-	if got := Paginate("", 120, 3); len(got) != 0 {
-		t.Errorf("空の文章が %d ページになる", len(got))
-	}
-	want := [][]string{{"あ", "い"}, {"う"}}
-	if got := Paginate("あいう", 12, 2); !reflect.DeepEqual(got, want) {
-		t.Errorf("Paginate = %q, want %q", got, want)
 	}
 }

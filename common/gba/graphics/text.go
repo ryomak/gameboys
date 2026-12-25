@@ -10,7 +10,7 @@ import (
 // DrawTextMode4 Mode 4で文字列を1行描画（バックバッファ）
 //
 // x, y は左上の位置。背景は塗らず、画面の外にはみ出した点は描かない。
-// 改行は描かずに読み飛ばすので、text.Wrap の行をそのまま渡せる。
+// 改行は描かずに読み飛ばすので、text.WrapFunc の行をそのまま渡せる。
 // 収録していない文字は「〓」で描く。
 func DrawTextMode4(x, y int, s string, colorIndex uint8) {
 	for _, r := range s {

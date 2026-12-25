@@ -102,6 +102,7 @@ screen.Present(c)
 - `Font.Draw(c, s, x, y, color)` - 文字列を描画（`DrawRune` は1文字）
 - `Font.Width(s)` - 1行に描いたときの幅
 - `Font.Wrap(s, width)` - 幅に合わせて折り返す。句読点や閉じ括弧を行頭に置かない
+- `WrapFunc(s, width, advance)` - `Font.Wrap` と同じ折り返しを、文字幅の関数を渡して使う。`common/font` と組み合わせる
 - `Pages(lines, rows)` - 行数ごとにページへ分ける
 - `Box` - 文章枠。`Pages` で枠に合わせて分け、`Draw` で1ページを描く
 
@@ -126,7 +127,6 @@ box.Draw(c, &font.Font, pages[0])
 - `DMA3Fill32(dst, value, count)` - 32bit値で埋める
 - `Copy16(dst, src, count)` - CPUコピー（16bit）
 - `Fill32(dst, value, count)` - CPU塗りつぶし（32bit）
-
 - `EnableFastROM()` - ROM の読み出しを速くする。ゲームの最初に1回呼ぶ
 
 **使用例:**
@@ -138,7 +138,7 @@ memory.DMA3Fill16(unsafe.Pointer(&buffer), 0, len(buffer))
 ```
 
 ### font
-12ドットの日本語フォント（東雲フォント）。出典、ライセンス、作り直し方は [`font/README.md`](font/README.md) を参照
+全文字入りの12ドット日本語フォント（東雲フォント）。出典、ライセンス、作り直し方は [`font/README.md`](font/README.md) を参照
 
 **主な機能:**
 - `Has(r)` - 使える文字か。改行は字形がないので false
@@ -146,26 +146,12 @@ memory.DMA3Fill16(unsafe.Pointer(&buffer), 0, len(buffer))
 - `Lookup(r)` - 字形。収録していない文字は「〓」になる
 
 収録しているのは、JIS X 0208 の文字、ASCII、半角カタカナです。
-
-### text
-枠に収まる折り返しとページ分け。ハードウェアに依存しない
-
-**主な機能:**
-- `Wrap(s, width)` - 行に分ける。句読点や閉じかっこを行頭に置かない
-- `Paginate(s, width, rows)` - ページに分ける
-
-どちらも、結果をつなぐと元の文章に戻ります。改行は行末に残ります。
-禁則文字が続いて1行を超えるときだけは、幅を優先して行頭に置きます。
-開きかっこの行末禁則と、英単語の途中で折り返さない処理はありません。
+`text.Font` は使う文字だけを持つので、文章がビルド時に決まるゲームに向きます。こちらは、実行中に届く文章のように、使う文字が決まらないときに使います。
 
 **使用例:**
 ```go
-import (
-    "github.com/ryomak/gameboys/common/gba/graphics"
-    "github.com/ryomak/gameboys/common/text"
-)
-
-pages := text.Paginate("「こんにちは。」と、声がした。", 212, 8)
+lines := text.WrapFunc("「こんにちは。」と、声がした。", 212, font.Width)
+pages := text.Pages(lines, 8)
 for i, line := range pages[0] {
     graphics.DrawTextMode4(14, 22+i*14, line, graphics.PalWhite)
 }

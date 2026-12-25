@@ -5,6 +5,7 @@ package main
 import (
 	"errors"
 
+	"github.com/ryomak/gameboys/common/font"
 	"github.com/ryomak/gameboys/common/gba/display"
 	"github.com/ryomak/gameboys/common/gba/graphics"
 	"github.com/ryomak/gameboys/common/gba/input"
@@ -57,7 +58,7 @@ func main() {
 	display.SetMode(display.Mode4 | display.EnableBG2)
 	graphics.InitMode4Palette()
 
-	pages := text.Paginate(sample, textWidth, textRows)
+	pages := text.Pages(text.WrapFunc(sample, textWidth, font.Width), textRows)
 	page := 0
 	status := uint8(colorWaiting)
 	show(pages[page], status)
