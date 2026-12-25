@@ -39,6 +39,11 @@ quick:
 	$(TINYGO) build -o $(OUTPUT) -target=$(TARGET) $(MAIN)
 	@echo "Quick build complete: $(OUTPUT)"
 
+# ゲームの文章で使う文字を集め、フォントを作り直す
+.PHONY: font
+font:
+	cd ../tools/fontgen && GOWORK=off go run . -game $(CURDIR) -out $(CURDIR)/font/font.go
+
 # クリーンアップ
 .PHONY: clean
 clean:
@@ -64,6 +69,7 @@ help:
 	@echo "  make build    - Build the game ROM"
 	@echo "  make run      - Build and run with mGBA emulator"
 	@echo "  make quick    - Quick build (no optimization)"
+	@echo "  make font     - Regenerate the font from the characters used in the game"
 	@echo "  make clean    - Remove built files"
 	@echo "  make size     - Show ROM size"
 	@echo "  make help     - Show this help message"
