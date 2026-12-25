@@ -1,0 +1,103 @@
+// Package field は、マス目のマップと、その上の移動、野生のモンスターとの出会いを決める。
+// 描画にもハードウェアにも依存しない。
+package field
+
+// Tile は、1マスの地形。
+type Tile uint8
+
+const (
+	Ground Tile = iota
+	Path
+	Flower
+	TallGrass // 野生のモンスターに出会う
+	Tree
+	Water
+	Roof
+	Wall
+	Door
+	TileCount
+)
+
+// Walkable は、入れるマスかを返す。
+func (t Tile) Walkable() bool {
+	return t <= TallGrass
+}
+
+// MapID はマップの番号。
+type MapID uint8
+
+const (
+	Town MapID = iota
+	Grassland
+	mapCount
+)
+
+// Position は、マップの中の1マス。左上が (0, 0)。
+type Position struct {
+	Map  MapID
+	X, Y int
+}
+
+// Map は1つのマップ。
+type Map struct {
+	rows  []string // 1文字が1マス。文字の意味は tileOf にある
+	exits []exit
+	wilds []wild // 草むらの出現表
+}
+
+// exit は出入り口。(x, y) に入ると to に移る。
+type exit struct {
+	x, y int
+	to   Position
+}
+
+// Get は id のマップを返す。
+func (id MapID) Get() *Map {
+	return &maps[id]
+}
+
+// Size は、横と縦のマスの数を返す。
+func (m *Map) Size() (width, height int) {
+	return len(m.rows[0]), len(m.rows)
+}
+
+// At は (x, y) の地形を返す。マップの外は、入れない地形として返す。
+func (m *Map) At(x, y int) Tile {
+	width, height := m.Size()
+	if x < 0 || x >= width || y < 0 || y >= height {
+		return Tree
+	}
+	return tileOf(m.rows[y][x])
+}
+
+func tileOf(symbol byte) Tile {
+	switch symbol {
+	case ':':
+		return Path
+	case '*':
+		return Flower
+	case 'w':
+		return TallGrass
+	case 'T':
+		return Tree
+	case '~':
+		return Water
+	case '^':
+		return Roof
+	case '#':
+		return Wall
+	case 'D':
+		return Door
+	}
+	return Ground
+}
+
+// exitAt は、(x, y) が出入り口なら行き先を返す。
+func (m *Map) exitAt(x, y int) (to Position, ok bool) {
+	for _, e := range m.exits {
+		if e.x == x && e.y == y {
+			return e.to, true
+		}
+	}
+	return Position{}, false
+}
