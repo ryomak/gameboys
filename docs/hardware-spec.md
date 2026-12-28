@@ -66,6 +66,15 @@ GameBoy Advance (GBA)は任天堂が2001年にリリースした携帯型ゲー�
 ### ゲームパックRAM (SRAM/Flash)
 - **アドレス**: 0x0E000000 - （可変）
 - **用途**: セーブデータ
+- **種類**: カートリッジにより異なる
+
+| 種類 | 容量 | 読み書き |
+|---|---|---|
+| SRAM | 32 KB が一般的 | CPU から1バイトずつ。16bit、32bit と DMA では読み書きできない |
+| Flash | 64 KB / 128 KB | 0x0E000000 から |
+| EEPROM | 512 バイト / 8 KB | データバスの1ビットを使うシリアル通信。0x0E000000 には現れない |
+
+出典: [GBATEK](https://doc.kodewerx.org/documents/gbatek.html)、[EEPROM Save Type](https://densinh.github.io/DenSinH/emulation/2021/02/01/gba-eeprom.html)、[stdgba: Save](https://felixjones.github.io/stdgba/advanced/save.html)
 
 ## グラフィックス
 

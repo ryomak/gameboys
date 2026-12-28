@@ -72,17 +72,38 @@ type ActionKind uint8
 const (
 	UseMove  ActionKind = iota // 場の個体の Moves の Index 番の技を使う
 	SwitchTo                   // 手持ちの Index 番の個体と交代する
+	Catch                      // CatchBell で野生の相手を捕まえようとする
+	UseItem                    // Item を、手持ちの Index 番の個体に使う
+	Flee                       // 野生との戦闘から逃げる。必ず成功する
 )
 
 // Action は、1ターンの行動。
 type Action struct {
 	Kind  ActionKind
 	Index int
+	Item  Item // UseItem で使う道具
 }
+
+// Refusal は、行動を選べない理由。
+type Refusal uint8
+
+const (
+	Allowed      Refusal = iota
+	NoSuchChoice         // ない技や道具、CanSwitchTo が false の交代など、選択肢にないものを指している
+	NotWild              // 野生との戦闘でないので、捕まえることも逃げることもできない
+	NoRoom               // 手持ちも預かり所もいっぱいで、捕まえても入らない
+	OutOfItem            // 道具の個数が 0
+	Useless              // 道具を使っても効果がない
+)
 
 // Battle は戦闘の状態。場に出るのは1匹ずつ。Parties は Side で引く。
 type Battle struct {
 	Parties [2]Party
+	Bag     Bag  // Player の道具
+	Wild    bool // 野生との戦闘か
+	HasRoom bool // 捕まえた個体の入る所があるか
+	Caught  bool // Enemy の場の個体を捕まえて終わった
+	Fled    bool // Player が逃げて終わった
 }
 
 // NewBattle は、それぞれの手持ちで始める戦闘を返す。手持ちは1匹以上。
@@ -91,7 +112,21 @@ func NewBattle(player, enemy []Monster) Battle {
 	return Battle{Parties: [2]Party{Player: newParty(player), Enemy: newParty(enemy)}}
 }
 
-// Winner は勝った側を返す。決着していなければ false を返す。
+// NewWildBattle は、野生の1匹との戦闘を返す。
+// hasRoom は、捕まえた個体の入る所が、手持ちか預かり所にあるか。
+func NewWildBattle(player []Monster, wild Monster, bag Bag, hasRoom bool) Battle {
+	b := NewBattle(player, []Monster{wild})
+	b.Bag, b.Wild, b.HasRoom = bag, true, hasRoom
+	return b
+}
+
+// Over は、戦闘が終わったかを返す。勝ち負けのほか、捕まえたときと逃げたときも終わる。
+func (b Battle) Over() bool {
+	_, won := b.Winner()
+	return won || b.Caught || b.Fled
+}
+
+// Winner は勝った側を返す。勝ち負けが決まっていなければ false を返す。
 // 両者の全員が同時にひんしになったときは、相手側の勝ちとする。
 func (b Battle) Winner() (Side, bool) {
 	for _, s := range sides {
@@ -104,21 +139,20 @@ func (b Battle) Winner() (Side, bool) {
 
 // NeedsReplacement は、side が Replace で次の個体を出すまでターンを進められないかを返す。
 func (b Battle) NeedsReplacement(side Side) bool {
-	_, over := b.Winner()
-	return !over && b.Parties[side].Current().Fainted()
+	return !b.Over() && b.Parties[side].Current().Fainted()
 }
 
 // Turn は1ターンを進め、進めた後の状態と、起きた順の出来事を返す。b は変わらない。
 // 次のときはターンを進めず、b と空の出来事を返す。
-//   - 決着している
+//   - 戦闘が終わっている
 //   - どちらかの側が、ひんしの個体の代わりを出していない
-//   - どちらかの行動が、ない技か、CanSwitchTo が false の交代を指している
+//   - どちらかの行動について、Check が Allowed を返さない
 func (b Battle) Turn(actions [2]Action, rng *math.Source) (Battle, []Event) {
-	if _, over := b.Winner(); over {
+	if b.Over() {
 		return b, nil
 	}
 	for _, s := range sides {
-		if b.NeedsReplacement(s) || !b.Parties[s].accepts(actions[s]) {
+		if b.NeedsReplacement(s) || b.Check(s, actions[s]) != Allowed {
 			return b, nil
 		}
 	}
@@ -138,11 +172,52 @@ func (b Battle) Replace(side Side, index int) (Battle, []Event) {
 	return p.Battle, p.events
 }
 
-func (p Party) accepts(a Action) bool {
-	if a.Kind == SwitchTo {
-		return p.CanSwitchTo(a.Index)
+// Check は、side が行動 a を選べるかを返す。選べないときは、その理由を返す。
+// 捕まえる、道具を使う、逃げる、を選べるのは Player だけ。
+func (b Battle) Check(side Side, a Action) Refusal {
+	party := b.Parties[side]
+	switch {
+	case a.Kind == UseMove:
+		return allowedIf(a.Index >= 0 && a.Index < len(party.Current().Moves), NoSuchChoice)
+	case a.Kind == SwitchTo:
+		return allowedIf(party.CanSwitchTo(a.Index), NoSuchChoice)
+	case side != Player:
+		return NoSuchChoice
+	case a.Kind == Catch:
+		return b.checkCatch()
+	case a.Kind == UseItem:
+		return b.checkItem(party, a)
+	case a.Kind == Flee:
+		return allowedIf(b.Wild, NotWild)
 	}
-	return a.Index >= 0 && a.Index < len(p.Current().Moves)
+	return NoSuchChoice
+}
+
+func (b Battle) checkCatch() Refusal {
+	switch {
+	case !b.Wild:
+		return NotWild
+	case !b.HasRoom:
+		return NoRoom
+	}
+	return allowedIf(b.Bag[CatchBell] > 0, OutOfItem)
+}
+
+func (b Battle) checkItem(party Party, a Action) Refusal {
+	switch {
+	case a.Item >= itemCount || a.Index < 0 || a.Index >= len(party.Members):
+		return NoSuchChoice
+	case b.Bag[a.Item] == 0:
+		return OutOfItem
+	}
+	return allowedIf(a.Item.useful(party.Members[a.Index]), Useless)
+}
+
+func allowedIf(ok bool, otherwise Refusal) Refusal {
+	if ok {
+		return Allowed
+	}
+	return otherwise
 }
 
 func (b Battle) clone() Battle {
