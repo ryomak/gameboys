@@ -35,9 +35,9 @@ type Ending struct {
 type tale struct {
 	// page は number 番目の場面を返す。
 	page func(number int, p past) page
-	// bridge は、別の物語から number 番目の場面へ移るときの文章を返す。
-	bridge func(number int) string
-	ending func(kind engine.Ending, p past) Ending
+	// handover は、別の物語から number 番目の場面へ移るときの文章を返す。
+	handover func(number int) string
+	ending   func(kind engine.Ending, p past) Ending
 }
 
 // page は1つの場面。options は慎重、大胆、意外の順に並べる。
@@ -82,11 +82,11 @@ func Stages() []engine.Stage {
 func find(stage engine.Stage) (tale, error) {
 	switch stage.Name {
 	case mansionName:
-		return tale{mansionPage, mansionBridge, mansionEnding}, nil
+		return tale{mansionPage, mansionHandover, mansionEnding}, nil
 	case shipName:
-		return tale{shipPage, shipBridge, shipEnding}, nil
+		return tale{shipPage, shipHandover, shipEnding}, nil
 	case kingdomName:
-		return tale{kingdomPage, kingdomBridge, kingdomEnding}, nil
+		return tale{kingdomPage, kingdomHandover, kingdomEnding}, nil
 	default:
 		return tale{}, ErrUnknownStage
 	}
@@ -108,7 +108,7 @@ func (Source) Scene(s engine.State) (engine.Scene, error) {
 		if lead, ours = t.lastResult(s); !ours {
 			lead = paragraphs(
 				"「"+journey[len(journey)-1].Choice.Text+"」。そう決めて動きだした、そのときだった。",
-				t.bridge(s.SceneNumber()),
+				t.handover(s.SceneNumber()),
 				when(len(s.Items()) > 0, "手もとの持ち物だけは、さっきまでと変わらない。"),
 			)
 		}

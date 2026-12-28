@@ -16,7 +16,6 @@ const (
 	staff       = "魔法の杖"
 	dragonScale = "竜のうろこ"
 
-	tellJoke  = "とっておきの笑い話をする"
 	enterCave = "氷の洞くつに入る"
 )
 
@@ -41,7 +40,7 @@ func kingdomPage(number int, p past) page {
 		return kingdomStorm(p)
 	case 8:
 		if p.distant() {
-			return kingdomLonelyDoor()
+			return kingdomLonelyDoor(p)
 		}
 		return kingdomFlowerDoor(p)
 	case 9:
@@ -84,7 +83,7 @@ func kingdomGiant() page {
 				"ほこりの下から、銀の笛が出てきた。「おお、なくしたと思っていた笛だ。」巨人は、うす目をあけた。「おまえたちにやろう。心残りが、これで一つ減った。」橋が、しっかりと安定した。"},
 			{"橋を使わず谷を飛びこえる", engine.Effect{Health: -2, Trust: 1},
 				"助走をつけて、あなたは谷へ飛んだ。向こう岸に、指がかかる。胸を強く打って、息ができない。ルゥが小さな羽で、けんめいに引っぱりあげてくれた。"},
-			{tellJoke, engine.Effect{Health: 2, Trust: -2},
+			{"とっておきの笑い話をする", engine.Effect{Health: 2, Trust: -2},
 				"巨人の肩がふるえ、やがて谷じゅうに笑い声がひびいた。あなたも腹をかかえて笑い、体が軽くなる。けれど、ルゥはふくれていた。「今の、ぼくが転んだ話じゃないか。」"},
 		},
 	}
@@ -236,17 +235,21 @@ func kingdomFlowerDoor(p past) page {
 	}
 }
 
-func kingdomLonelyDoor() page {
+func kingdomLonelyDoor(p past) page {
 	return page{
 		text: paragraphs(
 			"塔のてっぺんに着いたとき、ルゥはあなたからはなれてすわった。",
 			"「ねえ。きみは、早く帰りたいだけなんでしょ。」小さな声だった。「ぼく、ひとりで行くよ。勇者じゃない人を、もうまきこめない。」",
 			"花のもようのとびらには、取っ手も鍵穴もない。人の手形と、竜の足形だけが、ならんでおしてある。ひとりでは、開かないとびらだった。",
+			when(p.has(ring), "約束の指輪が、手の中で温かくなった。からみあった二つの輪は、引いてもはなれない。"),
 			"灰の風が、二人のあいだを吹きぬけていく。",
 		),
 		options: [3]option{
-			{"だまって手形に手をあてる", engine.Effect{Trust: 1},
-				"あなたは手をあてたまま、待った。腕がしびれるころ、となりに小さな足がのびてきた。「……ずっと待ってるから、しかたなくだよ。」とびらが、ゆっくり開いた。"},
+			pick(p.has(ring),
+				option{"約束の指輪をルゥにわたす", engine.Effect{Trust: 1, Lose: ring},
+					"ルゥは指輪をしばらく見つめ、とびらにそっとあてた。二つの輪がほどけ、すいこまれていく。「……約束なら、しかたないな。」二人がならんで立つと、とびらはゆっくり開いた。"},
+				option{"だまって手形に手をあてる", engine.Effect{Trust: 1},
+					"あなたは手をあてたまま、待った。腕がしびれるころ、となりに小さな足がのびてきた。「……ずっと待ってるから、しかたなくだよ。」とびらが、ゆっくり開いた。"}),
 			{"力ずくでとびらをこわす", engine.Effect{Health: -2, Trust: -1},
 				"こぶしがはれあがったころ、花のもようにひびが入り、とびらがくずれた。「そういうところが、いやなんだ。」ルゥはあなたの横をすりぬけ、先に部屋へ入っていった。"},
 			{"帰りたいと正直に話す", engine.Effect{Trust: 2},
@@ -304,7 +307,7 @@ func kingdomPromise(p past) page {
 	}
 }
 
-func kingdomBridge(number int) string {
+func kingdomHandover(number int) string {
 	situation := ""
 	switch {
 	case number <= 5:

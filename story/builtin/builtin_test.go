@@ -261,6 +261,24 @@ func TestItemsChangeLaterScenes(t *testing.T) {
 	}
 }
 
+// 相手の心がはなれて別の場面になっても、とびらを開ける物は使える。
+func TestDoorItemsStayUsefulWhenTrustIsLow(t *testing.T) {
+	tests := []struct {
+		stage int
+		item  string
+	}{{0, "銀の鍵"}, {2, "約束の指輪"}}
+	for _, tt := range tests {
+		t.Run(tt.item, func(t *testing.T) {
+			got := scene(t, outside(t, builtin.Stages()[tt.stage], 8, engine.Effect{Trust: -3, Gain: tt.item}))
+			checkScene(t, got)
+			usable := slices.ContainsFunc(got.Choices, func(c engine.Choice) bool { return c.Effect.Lose == tt.item })
+			if !strings.Contains(got.Text, tt.item) || !usable {
+				t.Errorf("%s に触れないか、使う選択肢がない: %+v", tt.item, got)
+			}
+		})
+	}
+}
+
 func TestSaysSoWhenPocketsAreFull(t *testing.T) {
 	for _, stage := range builtin.Stages() {
 		empty := engine.New(stage)

@@ -42,7 +42,7 @@ func mansionPage(number int, p past) page {
 		return mansionStairs(p)
 	case 8:
 		if p.distant() {
-			return mansionSilentDoor()
+			return mansionSilentDoor(p)
 		}
 		return mansionTowerDoor(p)
 	case 9:
@@ -240,19 +240,25 @@ func mansionTowerDoor(p past) page {
 	}
 }
 
-func mansionSilentDoor() page {
+func mansionSilentDoor(p past) page {
 	return page{
 		text: paragraphs(
 			"気がつくと、サヨの姿がなかった。階段には、あなたの足音だけがひびく。",
 			"のぼりきった先に、時計塔の機械室へ続く鉄のとびらがあった。その前で、サヨがひざをかかえてすわっている。",
 			"「あなたも、お父さまと同じ。わたしの気持ちは聞かないで、先に決めてしまうの。」",
-			"とびらの奥から、歯車の音がもれてくる。押してみても、わずかにきしむだけだ。サヨなら開け方を知っているのかもしれない。けれど彼女は、こちらを見ようとしなかった。",
+			"とびらの奥から、歯車の音がもれてくる。押してみても、わずかにきしむだけだ。",
+			pick(p.has(silverKey),
+				"銀の鍵を出すと、とびらの鍵穴とぴたり同じ形をしていた。これがあれば、サヨを待たずに開けられる。けれど彼女は、こちらを見ようとしなかった。",
+				"サヨなら開け方を知っているのかもしれない。けれど彼女は、こちらを見ようとしなかった。"),
 		),
 		options: [3]option{
 			{"となりにすわって待つ", engine.Effect{Trust: 1},
 				"何も言わず、あなたはとなりに腰をおろした。どれほどたったころか、サヨがぽつりと言った。「わたし、外の朝が見たかったの。」彼女が手をあてると、とびらは音もなく開いた。"},
-			{"ひとりでとびらを押し開ける", engine.Effect{Health: -2, Trust: -1},
-				"肩が悲鳴をあげるまで押し、ようやく人ひとり分のすきまができた。ふり向いても、サヨは目を合わせない。足音だけが、間をあけてついてきた。"},
+			pick(p.has(silverKey),
+				option{"銀の鍵で先に開けてしまう", engine.Effect{Trust: -1, Lose: silverKey},
+					"鍵はなめらかに回り、役目を終えると、砂になって指からこぼれた。「やっぱり、聞かないのね。」サヨは立ちあがり、間をあけてついてきた。"},
+				option{"ひとりでとびらを押し開ける", engine.Effect{Health: -2, Trust: -1},
+					"肩が悲鳴をあげるまで押し、ようやく人ひとり分のすきまができた。ふり向いても、サヨは目を合わせない。足音だけが、間をあけてついてきた。"}),
 			{"自分の秘密を一つ話す", engine.Effect{Trust: 2},
 				"だれにも言えずにいたことを、あなたは小さな声で話した。サヨは、ようやく顔を上げる。「幽霊に打ち明けるなんて、変な人。」その手がふれると、とびらはひとりでに開いた。"},
 		},
@@ -304,7 +310,7 @@ func mansionDawn(p past) page {
 	}
 }
 
-func mansionBridge(number int) string {
+func mansionHandover(number int) string {
 	situation := ""
 	switch {
 	case number <= 4:

@@ -28,7 +28,7 @@ func shipPage(number int, p past) page {
 	case 2:
 		return shipLeak(p)
 	case 3:
-		return shipBridgeRoom()
+		return shipCockpit()
 	case 4:
 		return shipShaft(p)
 	case 5:
@@ -93,7 +93,7 @@ func shipLeak(p past) page {
 	}
 }
 
-func shipBridgeRoom() page {
+func shipCockpit() page {
 	return page{
 		text: paragraphs(
 			"操縦室の窓いっぱいに、見知らぬ星雲が広がっていた。緑と金のうずが、息をするように明るくなったり、暗くなったりしている。",
@@ -300,7 +300,7 @@ func shipFarewell(p past) page {
 	}
 }
 
-func shipBridge(number int) string {
+func shipHandover(number int) string {
 	situation := ""
 	switch {
 	case number <= 4:
