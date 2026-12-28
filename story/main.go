@@ -14,11 +14,13 @@ import (
 func main() {
 	memory.EnableFastROM()
 	graphics.InitMode4Palette()
+	loadBackgroundPalettes()
 	screen.Init()
 
 	keys := input.NewKeyState()
 	game := play.Game{}
-	show(game.View())
+	view := newRenderer()
+	view.show(game.View())
 	for {
 		display.WaitForVBlank()
 		keys.Update()
@@ -30,12 +32,12 @@ func main() {
 			Start: keys.IsPressed(input.KeyStart),
 		})
 		if err != nil {
-			show(play.View{Screen: play.ScreenText, Heading: "エラー", Lines: []string{"物語を続けられません。", "電源を入れ直してください。"}})
+			view.show(play.View{Screen: play.ScreenText, Heading: "エラー", Lines: []string{"物語を続けられません。", "電源を入れ直してください。"}})
 			return
 		}
 		game = next
 		if changed {
-			show(game.View())
+			view.show(game.View())
 		}
 	}
 }

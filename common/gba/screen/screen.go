@@ -21,18 +21,22 @@ func Init() {
 }
 
 // Present は作業用バッファを裏の面へ送り終えてから、次の VBlank の始まりで表示を切り替える。
-// 転送中の面は表示されないので、転送は VBlank の外で始めてよい。
+func Present(c *canvas.Canvas) {
+	Copy(c)
+	Flip()
+}
+
+// Copy は作業用バッファを裏の面へ送る。表示は切り替えないので、続けて裏の面に描き足せる。
+// 転送中の面は表示されないので、VBlank の外で呼んでよい。
 //
 // noinline は、DMA が読む前に作業用バッファへの書き込みを終わらせるために付ける。
 // DMA の読み取りはコンパイラから見えず、展開されると書き込みを後ろへ動かされうる。
 //
 //go:noinline
-func Present(c *canvas.Canvas) {
+func Copy(c *canvas.Canvas) {
 	backBuffer := unsafe.Pointer(graphics.GetMode4BackBuffer())
 	memory.DMA3Copy32(backBuffer, unsafe.Pointer(&c.Pix), uint32(unsafe.Sizeof(c.Pix)/4))
 	memory.WaitDMA3()
-
-	Flip()
 }
 
 // Flip は、描き終えた裏の面を次の VBlank の始まりで表示し、もう一方の面を描画先にする。

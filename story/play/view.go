@@ -3,6 +3,7 @@ package play
 import (
 	"strconv"
 
+	"github.com/ryomak/gameboys/story/background"
 	"github.com/ryomak/gameboys/story/builtin"
 	"github.com/ryomak/gameboys/story/engine"
 )
@@ -26,6 +27,7 @@ type View struct {
 	Selected   int // Menu の選択位置。Menu がなければ 0
 	Hint       string
 	PageNumber string // Hint と同じ行の右端に出す
+	Background background.ID
 }
 
 // View は、いまの画面に出す内容を返す。
@@ -42,9 +44,11 @@ func (g Game) View() View {
 		v.Hint = "上下:えらぶ A:決める"
 	case ScreenText:
 		v.Heading, v.Progress = g.sceneHeading()
+		v.Background = g.scene.Background
 		v = g.withPage(v, "A:次へ")
 	case ScreenChoices:
 		v.Heading, v.Progress = g.sceneHeading()
+		v.Background = g.scene.Background
 		v.Lines = []string{"どうする？"}
 		v.Menu, v.Selected = g.menu(), g.selected
 		v.Hint = "上下:えらぶ A:決める B:読み返す"

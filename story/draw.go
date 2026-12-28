@@ -3,9 +3,11 @@
 package main
 
 import (
+	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/common/font"
 	"github.com/ryomak/gameboys/common/gba/graphics"
 	"github.com/ryomak/gameboys/common/gba/screen"
+	"github.com/ryomak/gameboys/story/background"
 	"github.com/ryomak/gameboys/story/play"
 )
 
@@ -27,20 +29,75 @@ const (
 	menuTextX      = (graphics.Mode4Width - play.MenuTextWidth) / 2
 	menuTextY      = (menuItemHeight - font.Height) / 2
 
+	// 背景の上で文字が読めるよう、暗くする範囲。OrRectMode4 のため、横の位置と幅は4の倍数にする。
+	shadeX       = 8
+	shadeWidth   = graphics.Mode4Width - shadeX*2
+	shadePadding = 3
+
 	titleY      = 56
 	titleRuleY  = 80
 	titleStartY = 104
 )
 
+// renderer は画面を描く。背景は広げるのに時間がかかるので、最後に使った1枚を取っておく。
+type renderer struct {
+	picture *canvas.Canvas
+	loaded  background.ID
+}
+
+func newRenderer() *renderer {
+	return &renderer{picture: canvas.New()}
+}
+
+// loadBackgroundPalettes は、すべての背景の色を書く。表示を始める前に1回だけ呼ぶ。
+func loadBackgroundPalettes() {
+	for id := background.ID(1); id.Valid(); id++ {
+		first := background.FirstColor(id)
+		for i, color := range background.Palette(id) {
+			graphics.SetMode4Palette(first+uint8(i), color)
+		}
+	}
+}
+
 // show は1画面を裏のバッファに描いてから、表示を切り替える。
-func show(v play.View) {
-	graphics.ClearMode4Screen(graphics.PalUIBG)
+func (r *renderer) show(v play.View) {
+	if r.drawBackground(v.Background) {
+		shadeText(v)
+	} else {
+		graphics.ClearMode4Screen(graphics.PalUIBG)
+	}
 	if v.Screen == play.ScreenTitle {
 		drawTitle(v)
 	} else {
 		drawPage(v)
 	}
 	screen.Flip()
+}
+
+// drawBackground は背景を画面全体に描く。一覧にない番号なら、何も描かずに false を返す。
+func (r *renderer) drawBackground(id background.ID) bool {
+	if !id.Valid() {
+		return false
+	}
+	if id != r.loaded {
+		background.Draw(r.picture, id)
+		r.loaded = id
+	}
+	screen.Copy(r.picture)
+	return true
+}
+
+// shadeText は、文字を置く所だけ背景を暗くする。
+func shadeText(v play.View) {
+	shadeRows(bodyY-shadePadding, len(v.Lines)*lineHeight+shadePadding)
+	if len(v.Menu) > 0 {
+		shadeRows(menuY-shadePadding, len(v.Menu)*menuItemHeight+shadePadding*2)
+	}
+	graphics.OrRectMode4(0, ruleY, graphics.Mode4Width, graphics.Mode4Height-ruleY, background.DimBit)
+}
+
+func shadeRows(y, height int) {
+	graphics.OrRectMode4(shadeX, y, shadeWidth, height, background.DimBit)
 }
 
 func drawTitle(v play.View) {

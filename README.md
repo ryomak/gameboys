@@ -67,13 +67,16 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
     ├── roundtrip/       # 往復確認で返す文章の決まり
     ├── engine/          # 物語の状態、選択、結末の判定
     ├── builtin/         # ROMに入れる3つの物語
+    ├── background/      # 背景の一覧とROM用の絵
     ├── bridge/          # mGBAで動かすLua
     ├── cmd/storyd/      # PC側の補助プログラム
     ├── cmd/roundtrip/   # storydとの往復確認のROM
+    ├── cmd/backgrounds/ # 背景を描き、ROM用のデータに変換する道具
     └── docs/
         ├── README.md    # 操作、画面の流れ、構成
         ├── story-rules.md # 物語の規則
-        └── builtin-stories.md # 内蔵の物語の作り
+        ├── builtin-stories.md # 内蔵の物語の作り
+        └── backgrounds.md # 背景の一覧と作り方
 
 ```
 

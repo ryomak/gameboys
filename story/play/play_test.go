@@ -169,6 +169,29 @@ func TestChosenStageAndChoiceDecideTheNextText(t *testing.T) {
 	}
 }
 
+// 背景は場面の本文と選択肢で同じものが出て、場面の外では出ない。
+func TestSceneShowsItsBackground(t *testing.T) {
+	stage := builtin.Stages()[1]
+	scene, err := builtin.Source{}.Scene(engine.New(stage))
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := begin(t, play.Game{}, 1)
+	if got := g.View().Background; got != scene.Background {
+		t.Errorf("本文の背景 %d, want %d", got, scene.Background)
+	}
+	g = toChoices(t, g)
+	if got := g.View().Background; got != scene.Background {
+		t.Errorf("選択肢の背景 %d, want %d", got, scene.Background)
+	}
+	ending, _ := finish(t, g, func() int { return 0 })
+	for name, outside := range map[string]play.Game{"タイトル": {}, "舞台の選択": press(t, play.Game{}, start), "結末": ending} {
+		if got := outside.View().Background; got.Valid() {
+			t.Errorf("%sに背景 %d が出る", name, got)
+		}
+	}
+}
+
 func TestReviewKeepsSelectionAndStory(t *testing.T) {
 	choices := press(t, toChoices(t, begin(t, play.Game{}, 0)), down)
 	before := choices.View()

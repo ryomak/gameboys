@@ -46,6 +46,7 @@ make run-story
 
 - 読み返しは本文の最後のページから始まる。A で進むと選択肢に戻り、選択位置も物語の状態も変わらない
 - 結末の名前は、結末のどのページでも見出しに出る
+- 場面の本文と選択肢には、場面に合う背景が付く。一覧と作り方は [`backgrounds.md`](backgrounds.md)
 - タイトルに戻ると、状態はすべて消える
 
 画面の状態と移り変わりは `play/` にあり、描画に依存しません。`main.go` がキーを渡し、`draw.go` が `play.View` を描きます。
@@ -111,6 +112,8 @@ ROM は成功するまで約3秒おきに送り直します。赤になっても
 | `roundtrip/` | 往復確認で返す文章の決まり |
 | `engine/` | 物語の状態、選択、結末の判定。規則は [`story-rules.md`](story-rules.md) |
 | `builtin/` | ROM に入れる3つの物語。作りは [`builtin-stories.md`](builtin-stories.md) |
+| `background/` | 背景の番号、一覧、ROM 用の絵 |
+| `cmd/backgrounds/` | 背景を描き、ROM 用のデータに変換する道具 |
 | `cmd/storyd/` | 補助プログラム。127.0.0.1 だけで待ち受ける |
 
 ### スタックの配置
