@@ -119,7 +119,7 @@ func (g *Game) drawCombatant(c *canvas.Canvas, side battle.Side, m battle.Combat
 	at, hp := standings[side], g.fight.bars[side]
 	gone := side == battle.Enemy && len(g.fight.pages) > 0 && g.fight.pages[0].enemyGone
 	if hp > 0 && !gone {
-		c.DrawImage(g.monsterImage(m.Species, side), at.x, at.y)
+		c.DrawImage(g.pictureOf(m.Species, side), at.x, at.y)
 	}
 
 	panel := window(at.panelX, at.panelY, panelWidth, panelHeight)

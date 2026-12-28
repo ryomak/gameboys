@@ -168,8 +168,15 @@ func refusalText(r battle.Refusal, a battle.Action, party battle.Party) string {
 		return a.Item.Name() + "をもう持っていない"
 	case battle.Useless:
 		return "いま使っても効果がない"
+	case battle.NoSuchChoice:
+		if a.Kind == battle.SwitchTo {
+			return cannotSwitchText(party.Members[a.Index])
+		}
 	}
-	m := party.Members[a.Index]
+	panic("game: no message for refusal " + strconv.Itoa(int(r)) + " of action kind " + strconv.Itoa(int(a.Kind)))
+}
+
+func cannotSwitchText(m battle.Combatant) string {
 	if m.Fainted() {
 		return m.Species.Name + "は倒れていて戦えない"
 	}

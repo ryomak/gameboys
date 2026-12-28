@@ -36,7 +36,8 @@ func monsterImage(pix []uint8) canvas.Image {
 	return canvas.Image{Width: monsterSize, Height: monsterSize, Transparent: colorNone, Pix: pix}
 }
 
-func (g *Game) monsterImage(s *battle.Species, side battle.Side) *canvas.Image {
+// pictureOf は、side の側に出す s の絵を返す。
+func (g *Game) pictureOf(s *battle.Species, side battle.Side) *canvas.Image {
 	for i := range g.looks {
 		if g.looks[i].species == s {
 			return &g.looks[i].images[side]

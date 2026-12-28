@@ -289,16 +289,26 @@ func TestMoveMenuShowsNameAndElement(t *testing.T) {
 
 func TestAffinityIsTold(t *testing.T) {
 	for _, tt := range []struct {
-		target *battle.Species
-		want   string
+		target       *battle.Species
+		strong, weak bool
 	}{
-		{&battle.Watapoko, "有利な技"}, {&battle.Shizukurage, "不利な技"}, {&battle.Soyosuzume, "しっぽび！\n"},
+		{target: &battle.Watapoko, strong: true}, {target: &battle.Shizukurage, weak: true}, {target: &battle.Soyosuzume},
 	} {
 		g := newBattle(t, battle.NewMonster(tt.target, 50), battle.NewMonster(&battle.Hidaneko, 99))
 		choose(t, g, commandFight)
 		choose(t, g, 0)
-		if got := read(t, g); !strings.Contains(got, tt.want) {
-			t.Errorf("against %s: messages = %q, want %q", tt.target.Name, got, tt.want)
+		// 相手の技にも相性の文章が付くので、自分の技のページだけを見る。
+		var got string
+		for _, p := range g.fight.pages {
+			if message := strings.Join(p.lines, ""); strings.HasPrefix(message, "ヒダネコのしっぽび！") {
+				got = message
+			}
+		}
+		if got == "" {
+			t.Fatalf("against %s: the move was not told", tt.target.Name)
+		}
+		if strings.Contains(got, "有利な技") != tt.strong || strings.Contains(got, "不利な技") != tt.weak {
+			t.Errorf("against %s: message = %q, want strong %t, weak %t", tt.target.Name, got, tt.strong, tt.weak)
 		}
 	}
 }
@@ -370,7 +380,7 @@ func TestEveryMonsterHasItsOwnPicture(t *testing.T) {
 	seen := map[string]string{}
 	for _, s := range allSpecies {
 		for _, side := range []battle.Side{battle.Player, battle.Enemy} {
-			img := g.monsterImage(s, side)
+			img := g.pictureOf(s, side)
 			if len(img.Pix) != monsterSize*monsterSize {
 				t.Fatalf("%s: %d pixels", s.Name, len(img.Pix))
 			}
