@@ -88,7 +88,7 @@ func ending() message.Ending {
 	return message.Ending{Name: "夜明け", Text: "朝が来た。\nあなたは本をとじた。"}
 }
 
-func open(t *testing.T, frame []byte) protocol.Message {
+func open(t testing.TB, frame []byte) protocol.Message {
 	t.Helper()
 	m, _, err := protocol.Decode(frame)
 	if err != nil {
@@ -351,17 +351,18 @@ func mustPayload(t testing.TB, frame []byte, err error) []byte {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m, _, err := protocol.Decode(frame)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return m.Payload
+	return open(t, frame).Payload
 }
 
-func payloads(t testing.TB) [][]byte {
+func requestPayload(t testing.TB) []byte {
 	t.Helper()
 	frame, err := message.EncodeRequest(fullRequest())
-	all := [][]byte{mustPayload(t, frame, err)}
+	return mustPayload(t, frame, err)
+}
+
+func replyPayloads(t testing.TB) [][]byte {
+	t.Helper()
+	var all [][]byte
 	for _, body := range []message.Body{scene(), ending(), message.FailureTimeout} {
 		frame, err := message.EncodeReply(message.Reply{Body: body})
 		all = append(all, mustPayload(t, frame, err))
@@ -369,16 +370,19 @@ func payloads(t testing.TB) [][]byte {
 	return all
 }
 
+func decodeRequest(payload []byte) error {
+	_, err := message.DecodeRequest(protocol.Message{Payload: payload})
+	return err
+}
+
+func decodeReply(payload []byte) error {
+	_, err := message.DecodeReply(protocol.Message{Payload: payload})
+	return err
+}
+
 func TestDecodeRejectsBrokenPayload(t *testing.T) {
-	for _, payload := range payloads(t) {
-		decode := func(p []byte) error {
-			_, requestErr := message.DecodeRequest(protocol.Message{Payload: p})
-			_, replyErr := message.DecodeReply(protocol.Message{Payload: p})
-			if requestErr == nil || replyErr == nil {
-				return nil
-			}
-			return errors.Join(requestErr, replyErr)
-		}
+	check := func(payload []byte, decode func([]byte) error) {
+		t.Helper()
 		if err := decode(payload); err != nil {
 			t.Fatal(err)
 		}
@@ -389,6 +393,21 @@ func TestDecodeRejectsBrokenPayload(t *testing.T) {
 		}
 		if err := decode(append(slices.Clone(payload), 0)); !errors.Is(err, message.ErrMalformed) {
 			t.Errorf("種類 %d に余分なバイト: err = %v", payload[0], err)
+		}
+	}
+	check(requestPayload(t), decodeRequest)
+	for _, payload := range replyPayloads(t) {
+		check(payload, decodeReply)
+	}
+}
+
+func TestDecodeRejectsOtherKind(t *testing.T) {
+	if err := decodeReply(requestPayload(t)); !errors.Is(err, message.ErrMalformed) {
+		t.Errorf("依頼を応答として読んだ: err = %v", err)
+	}
+	for _, payload := range replyPayloads(t) {
+		if err := decodeRequest(payload); !errors.Is(err, message.ErrMalformed) {
+			t.Errorf("種類 %d を依頼として読んだ: err = %v", payload[0], err)
 		}
 	}
 }
@@ -402,8 +421,7 @@ func TestDecodeValidates(t *testing.T) {
 		if changed == string(payload) {
 			t.Fatalf("%q がない", old)
 		}
-		_, err = message.DecodeReply(protocol.Message{Payload: []byte(changed)})
-		return err
+		return decodeReply([]byte(changed))
 	}
 	if err := replace("鍵", "\xff\xff\xff"); !errors.Is(err, message.ErrCharacter) {
 		t.Errorf("不正な UTF-8: err = %v", err)
@@ -415,7 +433,7 @@ func TestDecodeValidates(t *testing.T) {
 }
 
 func FuzzDecode(f *testing.F) {
-	for _, payload := range payloads(f) {
+	for _, payload := range append(replyPayloads(f), requestPayload(f)) {
 		f.Add(payload)
 	}
 	f.Fuzz(func(t *testing.T, payload []byte) {
