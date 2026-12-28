@@ -84,6 +84,7 @@ if keys.IsHeld(input.KeyRight) {
 - `Canvas.Clear`、`SetPixel`、`FillRect`、`DrawImage` - 画面外を切り落として描画
 - `screen.Init()` - Mode 4 を有効化
 - `screen.Present(c)` - 裏の面へ転送し、VBlank で表示を切り替え
+- `screen.Flip()` - 裏の面へ直接描いた画面を、VBlank で表示する（`Present` は中で呼ぶ）
 
 **使用例:**
 ```go

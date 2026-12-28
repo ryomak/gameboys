@@ -3,6 +3,8 @@ package graphics
 import (
 	"runtime/volatile"
 	"unsafe"
+
+	"github.com/ryomak/gameboys/common/gba/memory"
 )
 
 // Mode 4: 8bitカラー、240x160、ダブルバッファリング対応
@@ -65,16 +67,12 @@ func GetMode4Pixel(x, y int) uint8 {
 }
 
 // ClearMode4Screen Mode 4の画面全体をクリア（バックバッファ）
+//
+// CPU で塗ると数フレームかかるので、DMA で塗り、終わってから戻る。
 func ClearMode4Screen(colorIndex uint8) {
-	addr := GetMode4BackBuffer()
-
-	// 16bit単位で高速クリア
-	color16 := uint16(colorIndex) | (uint16(colorIndex) << 8)
-
-	for i := uintptr(0); i < Mode4Width*Mode4Height/2; i++ {
-		ptr := (*volatile.Register16)(unsafe.Pointer(addr + i*2))
-		ptr.Set(color16)
-	}
+	fourPixels := uint32(colorIndex) * 0x01010101
+	memory.DMA3Fill32(unsafe.Pointer(GetMode4BackBuffer()), fourPixels, Mode4Width*Mode4Height/4)
+	memory.WaitDMA3()
 }
 
 // SetMode4Palette パレットに色を設定
