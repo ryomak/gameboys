@@ -77,7 +77,10 @@ func (f *fight) shareExp() {
 		}
 		f.say(levelUpText(before, after))
 		for _, move := range after.Species.MovesLearned(before.Level, after.Level) {
-			f.lessons = append(f.lessons, lesson{member: i, move: move})
+			// 合成で受け継いだ技は、覚えるレベルより先に持っていることがある。
+			if !after.Knows(move) {
+				f.lessons = append(f.lessons, lesson{member: i, move: move})
+			}
 		}
 	}
 	if !shared {

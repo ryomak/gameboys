@@ -53,18 +53,9 @@ func Child(a, b battle.Monster, moveA, moveB battle.Move) battle.Monster {
 	own := child.Moves
 	child.Moves = []battle.Move{moveA}
 	for _, m := range append([]battle.Move{moveB}, own...) {
-		if !knows(child, m) {
+		if !child.Knows(m) {
 			child, _ = child.Learn(m)
 		}
 	}
 	return child
-}
-
-func knows(m battle.Monster, move battle.Move) bool {
-	for _, known := range m.Moves {
-		if known == move {
-			return true
-		}
-	}
-	return false
 }

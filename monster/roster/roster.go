@@ -16,7 +16,8 @@ type Roster struct {
 	Storage []battle.Monster
 }
 
-// Place は、加えた個体の行き先。
+// Place は、個体のいる場所。加えた個体の行き先と、合成の親の指定に使う。
+// Nowhere は、どこにも加えなかったことを表し、親の指定には使えない。
 type Place uint8
 
 const (

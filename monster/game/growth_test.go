@@ -8,6 +8,7 @@ import (
 
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/font"
+	"github.com/ryomak/gameboys/monster/fusion"
 )
 
 // almost は、あと1の経験値で次のレベルに上がる個体を返す。
@@ -183,6 +184,34 @@ func TestSeveralMovesAndMembersLearnInTurn(t *testing.T) {
 		t.Errorf("party = %+v", got)
 	}
 	assertBackAt(t, g, meadow)
+}
+
+// 合成で生まれた個体は、覚えるレベルより先に、親から受け継いだ技を持っていることがある。
+func TestInheritedMoveIsNotLearnedAgain(t *testing.T) {
+	lesson := battle.Hidaneko.Learnset[2]
+	parent, ok := battle.NewMonster(&battle.Hidaneko, lesson.Level).Learn(lesson.Move)
+	if !ok {
+		t.Fatal("could not learn")
+	}
+	other := battle.NewMonster(&battle.Soyosuzume, 5)
+	full := fusion.Child(parent, other, lesson.Move, other.Moves[0])
+	roomy := fusion.Child(parent, parent, lesson.Move, parent.Moves[0])
+	roomy.Moves = roomy.Moves[:battle.MaxMoves-1]
+	for name, child := range map[string]battle.Monster{"four moves": full, "room for a move": roomy} {
+		if child.Species != &battle.Hidaneko || child.Level > lesson.Level {
+			t.Fatalf("%s: child = %+v", name, child)
+		}
+		grown := almost(child.Species, lesson.Level-1)
+		grown.Moves = child.Moves
+		g := newBattle(t, weakWild(2), grown)
+		if got := win(t, g); !strings.Contains(got, "に上がった") || strings.Contains(got, lesson.Move.Name+"を覚え") {
+			t.Errorf("%s: messages = %q", name, got)
+		}
+		if got := g.roster.Party[0]; got.Level != lesson.Level || !reflect.DeepEqual(got.Moves, child.Moves) {
+			t.Errorf("%s: Lv%d with %+v, want Lv%d with %+v", name, got.Level, got.Moves, lesson.Level, child.Moves)
+		}
+		assertBackAt(t, g, meadow)
+	}
 }
 
 func TestMaxLevelBattleEndsNormally(t *testing.T) {

@@ -61,6 +61,16 @@ func (m Monster) GainExp(exp int) Monster {
 	return m
 }
 
+// Knows は、move を覚えているかを返す。
+func (m Monster) Knows(move Move) bool {
+	for _, known := range m.Moves {
+		if known == move {
+			return true
+		}
+	}
+	return false
+}
+
 // Learn は、技を1つ加えた個体を返す。技が MaxMoves あるときは断る。
 func (m Monster) Learn(move Move) (Monster, bool) {
 	if len(m.Moves) >= MaxMoves {
