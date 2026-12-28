@@ -1,11 +1,9 @@
 package game
 
 import (
-	"strconv"
-
 	"github.com/ryomak/gameboys/common/canvas"
+	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
-	"github.com/ryomak/gameboys/monster/font"
 )
 
 // walkSpeed は、1回の更新で進む画素数。Canvas.DrawTile に合わせて4の倍数にする。
@@ -37,8 +35,8 @@ func (g *Game) arrive() {
 	walker, wild, met := g.walker.Arrive(g.rng)
 	g.walker = walker
 	if met {
-		g.wild = wild
-		g.scene = encounterScene
+		g.fight = newFight(battle.NewWildBattle(g.roster.Party, wild, g.bag, g.roster.HasRoom()))
+		g.scene = battleScene
 	}
 }
 
@@ -70,14 +68,6 @@ func (in Input) directions() [field.DirectionCount]bool {
 	}
 }
 
-func (g *Game) updateEncounter(in Input) bool {
-	if !in.Confirm && !in.Cancel {
-		return false
-	}
-	g.scene = walkScene
-	return true
-}
-
 func (g *Game) drawField(c *canvas.Canvas) {
 	const size = canvas.TileSize
 	m := g.walker.Map.Get()
@@ -99,9 +89,4 @@ func (g *Game) drawField(c *canvas.Canvas) {
 // scroll は、主人公を画面の中央に置く表示の始まりを返す。マップの外は映さない。
 func scroll(hero, screen, size int) int {
 	return min(max(hero+canvas.TileSize/2-screen/2, 0), size-screen)
-}
-
-func (g *Game) drawEncounter(c *canvas.Canvas) {
-	message := "野生の" + g.wild.Species.Name + "に出会った！\nレベル" + strconv.Itoa(g.wild.Level)
-	messageBox.Draw(c, &font.Font, messageBox.Pages(&font.Font, message)[0])
 }

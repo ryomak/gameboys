@@ -200,15 +200,17 @@ func meet(t *testing.T, frames, count int) (met []battle.Monster) {
 		for g.walkLeft > 0 {
 			g.Update(in)
 		}
-		if g.scene != encounterScene {
+		if g.scene != battleScene {
 			continue
 		}
 		at := g.walker.Position
-		if g.Update(Input{Right: true, Left: true}) || g.walker.Position != at {
-			t.Fatal("walked on before the encounter was closed")
+		if g.Update(Input{Right: true, Left: true}); g.walker.Position != at {
+			t.Fatal("walked on before the battle was over")
 		}
-		met = append(met, g.wild)
-		play(t, g, pressA)
+		met = append(met, g.fight.battle.Parties[battle.Enemy].Current().Monster)
+		read(t, g)
+		choose(t, g, commandFlee)
+		read(t, g)
 	}
 	return met
 }

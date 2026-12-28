@@ -1,0 +1,147 @@
+package game
+
+import (
+	"strconv"
+
+	"github.com/ryomak/gameboys/common/canvas"
+	"github.com/ryomak/gameboys/common/text"
+	"github.com/ryomak/gameboys/monster/battle"
+	"github.com/ryomak/gameboys/monster/field"
+	"github.com/ryomak/gameboys/monster/font"
+	"github.com/ryomak/gameboys/monster/roster"
+)
+
+var (
+	promptBox  = window(4, 100, 96, 56)
+	commandBox = window(100, 100, 136, 56)
+	partyBox   = window(4, 4, 232, 96)
+)
+
+func (g *Game) updateBattle(in text.MenuInput) bool {
+	wasOver := g.fight.battle.Over()
+	changed := g.fight.update(in, g.rng)
+	if !wasOver && g.fight.battle.Over() {
+		g.settle()
+	}
+	if g.fight.finished() {
+		g.scene = walkScene
+		return true
+	}
+	return changed
+}
+
+// settle は、終わった戦闘の結果を手持ちと道具に映す。負けていたら、全員を回復して町に戻す。
+func (g *Game) settle() {
+	b := g.fight.battle
+	var place roster.Place
+	g.roster, place = g.roster.AfterBattle(b)
+	g.bag = b.Bag
+	switch place {
+	case roster.InParty:
+		g.fight.conclude("手持ちに加わった！")
+	case roster.InStorage:
+		g.fight.conclude("手持ちがいっぱいなので、預かり所に送った")
+	}
+	if winner, decided := b.Winner(); decided && winner == battle.Enemy {
+		g.roster = g.roster.Rested()
+		g.walker = field.Start()
+		g.fight.conclude("町に戻って休んだ。\nみんな元気になった！")
+	}
+}
+
+func (g *Game) drawBattle(c *canvas.Canvas) {
+	f := g.fight
+	drawBattlefield(c)
+	for side, p := range f.shown() {
+		g.drawCombatant(c, battle.Side(side), p.Current())
+	}
+	if len(f.pages) > 0 {
+		messageBox.Draw(c, &font.Font, f.pages[0].lines)
+		return
+	}
+	menu := f.menus[f.choice]
+	switch f.choice {
+	case chooseCommand:
+		name := f.battle.Parties[battle.Player].Current().Species.Name
+		bells := strconv.Itoa(f.battle.Bag[battle.CatchBell])
+		promptBox.Draw(c, &font.Font, []string{name + "は", "どうする？", "すず " + bells + "個"})
+		menu.Draw(c, &font.Font, commandBox)
+	case chooseMove:
+		menu.Draw(c, &font.Font, messageBox)
+	case chooseItem:
+		promptBox.Draw(c, &font.Font, []string{"どれを使う？"})
+		menu.Draw(c, &font.Font, commandBox)
+	default:
+		menu.Draw(c, &font.Font, partyBox)
+		messageBox.Draw(c, &font.Font, []string{partyPrompt(f.choice)})
+	}
+}
+
+func partyPrompt(c choice) string {
+	switch c {
+	case chooseTarget:
+		return "だれに使う？"
+	case chooseReplacement:
+		return "次はだれが戦う？"
+	}
+	return "だれと交代する？"
+}
+
+const horizon = 40
+
+func drawBattlefield(c *canvas.Canvas) {
+	c.FillRect(0, 0, canvas.Width, horizon, colorSky)
+	c.FillRect(0, horizon, canvas.Width, canvas.Height-horizon, colorGrass)
+	drawPatch(c, battle.Enemy)
+	drawPatch(c, battle.Player)
+}
+
+// standings は、モンスターの絵と、名前と HP の枠の置き場所。
+var standings = [2]struct{ x, y, panelX, panelY int }{
+	battle.Player: {x: 32, y: 48, panelX: 112, panelY: 53},
+	battle.Enemy:  {x: 164, y: 2, panelX: 4, panelY: 4},
+}
+
+// drawPatch は、足元の丸い地面を描く。
+func drawPatch(c *canvas.Canvas, side battle.Side) {
+	at := standings[side]
+	for i, inset := range [...]int{14, 6, 2, 0, 0, 2, 6, 14} {
+		c.FillRect(at.x-12+inset, at.y+monsterSize-6+i, monsterSize+24-2*inset, 1, colorTuft)
+	}
+}
+
+const (
+	panelWidth, panelHeight = 124, 44
+	gaugeWidth              = panelWidth - 12
+)
+
+func (g *Game) drawCombatant(c *canvas.Canvas, side battle.Side, m battle.Combatant) {
+	at, hp := standings[side], g.fight.bars[side]
+	gone := side == battle.Enemy && len(g.fight.pages) > 0 && g.fight.pages[0].enemyGone
+	if hp > 0 && !gone {
+		c.DrawImage(g.monsterImage(m.Species, side), at.x, at.y)
+	}
+
+	panel := window(at.panelX, at.panelY, panelWidth, panelHeight)
+	panel.Draw(c, &font.Font, nil)
+	x, y := panel.X+6, panel.Y+4
+	font.Font.Draw(c, m.Species.Name, x, y, colorText)
+	level := "Lv" + strconv.Itoa(m.Level)
+	font.Font.Draw(c, level, x+gaugeWidth-font.Font.Width(level), y, colorText)
+	font.Font.Draw(c, "HP "+strconv.Itoa(hp)+"/"+strconv.Itoa(m.Stats.MaxHP), x, y+22, colorText)
+	ailment := m.Ailment.Name()
+	font.Font.Draw(c, ailment, x+gaugeWidth-font.Font.Width(ailment), y+22, colorHPHalf)
+
+	c.FillRect(x, y+16, gaugeWidth, 4, colorGauge)
+	c.FillRect(x, y+16, (hp*gaugeWidth+m.Stats.MaxHP-1)/m.Stats.MaxHP, 4, hpColor(hp, m.Stats.MaxHP))
+}
+
+func hpColor(hp, maxHP int) uint8 {
+	switch {
+	case hp*5 <= maxHP:
+		return colorHPLow
+	case hp*2 <= maxHP:
+		return colorHPHalf
+	}
+	return colorHPHigh
+}

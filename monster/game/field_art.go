@@ -24,7 +24,7 @@ func newFieldArt() *fieldArt {
 	art.hero = [field.DirectionCount]canvas.Image{
 		field.Down:  heroImage(pixels(heroDown)),
 		field.Up:    heroImage(pixels(heroUp)),
-		field.Left:  heroImage(mirrored(right)),
+		field.Left:  heroImage(mirrored(right, canvas.TileSize)),
 		field.Right: heroImage(right),
 	}
 	return art
@@ -42,10 +42,11 @@ func pixels(drawing string) []uint8 {
 	return pix
 }
 
-func mirrored(pix []uint8) []uint8 {
+// mirrored は、横幅が width の絵を左右に返す。
+func mirrored(pix []uint8, width int) []uint8 {
 	flipped := make([]uint8, len(pix))
 	for i := range pix {
-		flipped[i] = pix[i^(canvas.TileSize-1)]
+		flipped[i] = pix[i-i%width+width-1-i%width]
 	}
 	return flipped
 }
@@ -84,6 +85,22 @@ func colorOf(symbol byte) uint8 {
 		return colorHat
 	case 'k':
 		return colorOutline
+	case 'e':
+		return colorEye
+	case 'o':
+		return colorOrange
+	case 'O':
+		return colorRust
+	case 'v':
+		return colorFlame
+	case 'b':
+		return colorDeepWater
+	case 'm':
+		return colorMint
+	case 'M':
+		return colorTeal
+	case 'd':
+		return colorShell
 	}
 	return colorNone
 }

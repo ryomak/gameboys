@@ -57,6 +57,15 @@ func (r Roster) AfterBattle(b battle.Battle) (Roster, Place) {
 	return r.Add(b.Parties[battle.Enemy].Current().Monster)
 }
 
+// Rested は、手持ちの全員の HP を満タンにした Roster を返す。
+func (r Roster) Rested() Roster {
+	r.Party = with(r.Party)
+	for i := range r.Party {
+		r.Party[i].HP = r.Party[i].Stats.MaxHP
+	}
+	return r
+}
+
 // Deposit は、手持ちの index 番を預かり所の最後に預ける。
 // 預かり所がいっぱいのときと、手持ちに戦える個体が残らないときは断る。
 func (r Roster) Deposit(index int) (Roster, bool) {

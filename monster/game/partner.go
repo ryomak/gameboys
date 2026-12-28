@@ -11,6 +11,9 @@ import (
 
 const partnerLevel = 5
 
+// startingBag は、最初に持っている道具。道具を増やす方法はまだない。
+var startingBag = battle.Bag{battle.CatchBell: 10, battle.HealBerry: 5, battle.CureHerb: 3}
+
 var (
 	partnerBox = window(4, 32, 136, 56)
 	yesNoBox   = window(164, 32, 72, 40)
@@ -56,6 +59,7 @@ func (g *Game) updateConfirm(in text.MenuInput) bool {
 		g.scene = partnerScene
 	default:
 		g.roster, _ = roster.Roster{}.Add(battle.NewMonster(g.partner(), partnerLevel))
+		g.bag = startingBag
 		g.walker = field.Start()
 		g.scene = walkScene
 	}

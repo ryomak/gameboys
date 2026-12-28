@@ -20,11 +20,11 @@ type Input struct {
 type scene uint8
 
 const (
-	titleScene     scene = iota
-	partnerScene         // 相棒を選んでいる
-	confirmScene         // 選んだ相棒でよいかを確かめている
-	walkScene            // マップを歩いている
-	encounterScene       // 野生のモンスターに出会った
+	titleScene   scene = iota
+	partnerScene       // 相棒を選んでいる
+	confirmScene       // 選んだ相棒でよいかを確かめている
+	walkScene          // マップを歩いている
+	battleScene        // 野生のモンスターと戦っている
 )
 
 // Game は画面の状態。
@@ -32,6 +32,7 @@ type Game struct {
 	scene scene
 	prev  Input // 前のフレームの入力
 	art   *fieldArt
+	looks []look
 
 	titleFrames uint32 // タイトルを出していたフレーム数。乱数の種にする
 	rng         *math.Source
@@ -39,22 +40,25 @@ type Game struct {
 	partners text.Menu
 	yesNo    text.Menu
 	roster   roster.Roster
+	bag      battle.Bag
 
 	walker   field.Walker
 	heading  field.Direction // 最後に押した向き
 	walkLeft int             // いまのマスに着くまでの残りの画素数
-	wild     battle.Monster  // 出会った野生のモンスター
+
+	fight *fight // 最後に始めた戦闘
 }
 
 // New は、タイトル画面を出した状態を返す。
 func New() *Game {
-	return &Game{art: newFieldArt()}
+	return &Game{art: newFieldArt(), looks: newLooks()}
 }
 
 // Update は状態を1フレーム進め、描き直しが要るかを返す。
 func (g *Game) Update(in Input) bool {
 	menu := text.MenuInput{
 		Up: in.Up && !g.prev.Up, Down: in.Down && !g.prev.Down,
+		Left: in.Left && !g.prev.Left, Right: in.Right && !g.prev.Right,
 		Confirm: in.Confirm, Cancel: in.Cancel,
 	}
 	changed := false
@@ -67,8 +71,8 @@ func (g *Game) Update(in Input) bool {
 		changed = g.updateConfirm(menu)
 	case walkScene:
 		changed = g.updateWalk(in)
-	case encounterScene:
-		changed = g.updateEncounter(in)
+	case battleScene:
+		changed = g.updateBattle(menu)
 	}
 	g.prev = in
 	return changed
@@ -83,8 +87,7 @@ func (g *Game) Draw(c *canvas.Canvas) {
 		g.drawPartner(c)
 	case walkScene:
 		g.drawField(c)
-	case encounterScene:
-		g.drawField(c)
-		g.drawEncounter(c)
+	case battleScene:
+		g.drawBattle(c)
 	}
 }

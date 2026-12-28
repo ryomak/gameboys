@@ -2,16 +2,17 @@ package text
 
 import "github.com/ryomak/gameboys/common/canvas"
 
-// Menu は、縦に並んだ項目から1つを選ぶ選択メニュー。
+// Menu は、並んだ項目から1つを選ぶ選択メニュー。
 type Menu struct {
 	Items    []string
 	Selected int // 選んでいる項目の番号
+	Columns  int // 横に並べる数。左上から行ごとに並べる。0 なら縦1列
 }
 
 // MenuInput は1フレーム分の入力。どれも、押した瞬間だけ true にする。
 type MenuInput struct {
-	Up, Down        bool
-	Confirm, Cancel bool
+	Up, Down, Left, Right bool
+	Confirm, Cancel       bool
 }
 
 // MenuResult は、入力を受けたあとのメニューの状態。
@@ -30,12 +31,37 @@ func (m Menu) Update(in MenuInput) (Menu, MenuResult) {
 		return m, MenuConfirmed
 	case in.Cancel:
 		return m, MenuCanceled
-	case in.Up && !in.Down:
-		m.Selected = (m.Selected + len(m.Items) - 1) % len(m.Items)
-	case in.Down && !in.Up:
-		m.Selected = (m.Selected + 1) % len(m.Items)
+	case in.Up != in.Down:
+		m.Selected = m.vertical(in.Down)
+	case in.Left != in.Right:
+		m.Selected = m.horizontal(in.Right)
 	}
 	return m, MenuOpen
+}
+
+// vertical は、同じ列の隣の項目を返す。
+func (m Menu) vertical(forward bool) int {
+	column := m.Selected % m.columns()
+	rows := (len(m.Items) - column + m.columns() - 1) / m.columns()
+	return next(m.Selected/m.columns(), rows, forward)*m.columns() + column
+}
+
+// horizontal は、同じ行の隣の項目を返す。
+func (m Menu) horizontal(forward bool) int {
+	column := m.Selected % m.columns()
+	start := m.Selected - column
+	return start + next(column, min(m.columns(), len(m.Items)-start), forward)
+}
+
+func (m Menu) columns() int {
+	return max(m.Columns, 1)
+}
+
+func next(i, count int, forward bool) int {
+	if forward {
+		return (i + 1) % count
+	}
+	return (i + count - 1) % count
 }
 
 const (
@@ -43,15 +69,20 @@ const (
 	markIndent = 10
 )
 
-// Draw は b の枠に項目を1行ずつ描き、選んでいる項目の左に印を付ける。
+// Draw は b の枠に項目を描き、選んでいる項目の左に印を付ける。
 func (m Menu) Draw(c *canvas.Canvas, f *Font, b Box) {
 	b.Draw(c, f, nil)
-	x, y := b.X+boxPaddingX, b.Y+boxPaddingY
+	columnWidth := (b.Width - 2*boxPaddingX) / m.columns()
+	position := func(i int) (x, y int) {
+		return b.X + boxPaddingX + i%m.columns()*columnWidth, b.Y + boxPaddingY + i/m.columns()*LineHeight
+	}
 	for i, item := range m.Items {
-		f.Draw(c, item, x+markIndent, y+i*LineHeight, b.Ink)
+		x, y := position(i)
+		f.Draw(c, item, x+markIndent, y, b.Ink)
 	}
 	// 印を文字にすると、ゲームごとのフォントに収録されず、欠けることがある。
-	top := y + m.Selected*LineHeight + (GlyphHeight-markHeight)/2
+	x, top := position(m.Selected)
+	top += (GlyphHeight - markHeight) / 2
 	for row := 0; row < markHeight; row++ {
 		c.FillRect(x, top+row, min(row, markHeight-1-row)+1, 1, b.Ink)
 	}
