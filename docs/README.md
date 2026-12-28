@@ -61,6 +61,9 @@ Mode 4 の画面を作業用バッファ経由で描く理由と、その仕様�
 - 表示の切り替えと処理時間の目安
 - TinyGo のメモリ配置
 
+### 6. [mgba-scripting.md](./mgba-scripting.md)
+mGBA の Lua で ROM のメモリと PC のプログラムをつなぐための仕様と実測結果です。
+
 ## 開発の始め方
 
 1. **環境構築**: `tinygo-implementation.md` の「環境構築」セクションを参照
