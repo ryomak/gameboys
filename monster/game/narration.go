@@ -1,6 +1,7 @@
 package game
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/ryomak/gameboys/monster/battle"
@@ -129,22 +130,23 @@ func describe(e battle.Event, parties [2]battle.Party) string {
 		return name + "は抜け出した！"
 	case battle.Fled:
 		return "うまく逃げきれた！"
+	case battle.AilmentStarted:
+		return name + ailmentStartLine(e.Ailment)
+	case battle.AilmentHurt:
+		return name + "は" + e.Ailment.Name() + "で弱った！"
+	case battle.AilmentEnded:
+		return name + "の" + e.Ailment.Name() + "が治った！"
+	case battle.Immobilized:
+		return name + "はしびれて動けない！"
 	}
-	return describeAilment(e, name)
+	panic("game: no message for event kind " + strconv.Itoa(int(e.Kind)))
 }
 
-func describeAilment(e battle.Event, name string) string {
-	switch {
-	case e.Kind == battle.AilmentEnded:
-		return name + "の" + e.Ailment.Name() + "が治った！"
-	case e.Kind == battle.AilmentHurt:
-		return name + "はどくで弱った！"
-	case e.Kind == battle.Immobilized:
-		return name + "はしびれて動けない！"
-	case e.Ailment == battle.Poisoned:
-		return name + "はどくになった！"
+func ailmentStartLine(a battle.Ailment) string {
+	if a == battle.Numbed {
+		return "はしびれた！"
 	}
-	return name + "はしびれた！"
+	return "は" + a.Name() + "になった！"
 }
 
 func affinityLine(a battle.Affinity) string {
