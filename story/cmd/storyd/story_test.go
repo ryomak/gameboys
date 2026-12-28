@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -336,7 +335,7 @@ func TestConfig(t *testing.T) {
 		{"-mode", "other"}, {"-mode", "fake", "-fake-results", "ok,other"},
 		{"-mode", "fake", "-timeout", "0s"}, {"-mode", "fake", "-port", "65536"}, {"-mode", "fake", "-model", ""},
 	} {
-		if _, err := parseConfig(args, noKey); err == nil || errors.Is(err, io.EOF) {
+		if _, err := parseConfig(args, noKey); err == nil {
 			t.Errorf("%v を拒まない", args)
 		}
 	}

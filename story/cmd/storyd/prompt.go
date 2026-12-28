@@ -100,8 +100,10 @@ func endingMeaning(kind engine.Ending) string {
 		return "ひとりになる。相手の信頼を失う"
 	case engine.EndingTreasure:
 		return "宝を持ち帰る。集めた多くの物とともに帰る"
-	default:
+	case engine.EndingReturn:
 		return "静かに帰る。大きな得も失いもなく旅を終える"
+	default:
+		panic("説明のない結末の種類です: " + string(kind))
 	}
 }
 
