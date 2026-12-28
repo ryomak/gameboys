@@ -10,6 +10,13 @@ const (
 	statCount
 )
 
+var statNames = [statCount]string{AttackStat: "攻撃", DefenseStat: "防御", SpeedStat: "素早さ"}
+
+// Name は、画面に出す名前を返す。
+func (s Stat) Name() string {
+	return statNames[s]
+}
+
 // 能力の変化の下限と上限。
 const (
 	MinStage = -2
@@ -34,6 +41,13 @@ const (
 	Poisoned         // どく。ターンの終わりに HP が減る
 	Numbed           // しびれ。技を使えないことがある
 )
+
+var ailmentNames = [...]string{Healthy: "", Poisoned: "どく", Numbed: "しびれ"}
+
+// Name は、画面に出す名前を返す。異常がなければ空になる。
+func (a Ailment) Name() string {
+	return ailmentNames[a]
+}
 
 const (
 	ailmentTurns       = 4

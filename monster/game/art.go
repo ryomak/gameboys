@@ -25,6 +25,17 @@ const (
 	colorHair
 	colorShirt
 	colorHat
+	colorOrange
+	colorRust
+	colorFlame
+	colorDeepWater
+	colorMint
+	colorTeal
+	colorShell
+	colorGauge
+	colorHPHigh
+	colorHPHalf
+	colorHPLow
 )
 
 // Palette は色番号ごとの RGB（各 0〜255）。
@@ -52,6 +63,18 @@ var Palette = [...][3]uint8{
 	colorHair:     {96, 56, 40},
 	colorShirt:    {56, 104, 184},
 	colorHat:      {240, 208, 88},
+
+	colorOrange:    {240, 136, 56},
+	colorRust:      {200, 88, 40},
+	colorFlame:     {224, 56, 40},
+	colorDeepWater: {48, 88, 168},
+	colorMint:      {168, 224, 200},
+	colorTeal:      {96, 176, 160},
+	colorShell:     {168, 120, 80},
+	colorGauge:     {80, 88, 128},
+	colorHPHigh:    {104, 216, 104},
+	colorHPHalf:    {248, 200, 64},
+	colorHPLow:     {240, 80, 72},
 }
 
 var monster = newMonster()

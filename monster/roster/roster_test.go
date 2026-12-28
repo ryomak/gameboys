@@ -135,6 +135,18 @@ func TestDepositWithdrawAndSwapMoveMonsters(t *testing.T) {
 	assertLevels(t, r, []int{1, 2, 3}, []int{50, 51})
 }
 
+func TestRestedHealsTheWholeParty(t *testing.T) {
+	r := Roster{Party: numbered(3, 1), Storage: numbered(1, 50)}
+	want := Roster{Party: numbered(3, 1), Storage: numbered(1, 50)}
+	r.Party[0].HP, r.Party[1].HP = 0, 1
+	if got := r.Rested(); !reflect.DeepEqual(got, want) {
+		t.Errorf("Rested() = %+v, want %+v", got, want)
+	}
+	if r.Party[0].HP != 0 || r.Party[1].HP != 1 {
+		t.Error("Rested() changed the original")
+	}
+}
+
 func TestMovesThatBreakRosterAreRefused(t *testing.T) {
 	fainted := battle.NewMonster(&battle.Hidaneko, 5)
 	fainted.HP = 0

@@ -27,6 +27,39 @@ func TestMenuMovesOneItemPerPressAndWrapsAround(t *testing.T) {
 	}
 }
 
+func TestMenuWithColumnsMovesWithinTheRowOrColumn(t *testing.T) {
+	// 0 1
+	// 2 3
+	// 4
+	m := Menu{Items: []string{"a", "b", "c", "d", "e"}, Columns: 2}
+	up, down := MenuInput{Up: true}, MenuInput{Down: true}
+	left, right := MenuInput{Left: true}, MenuInput{Right: true}
+	for i, tt := range []struct {
+		from int
+		in   MenuInput
+		want int
+	}{
+		{0, right, 1}, {1, right, 0}, {0, left, 1}, {3, left, 2},
+		{0, down, 2}, {4, down, 0}, {0, up, 4},
+		{3, down, 1}, {1, up, 3},
+		{4, right, 4}, {4, left, 4},
+	} {
+		m.Selected = tt.from
+		if got, _ := m.Update(tt.in); got.Selected != tt.want {
+			t.Errorf("case %d: %+v from %d moved to %d, want %d", i, tt.in, tt.from, got.Selected, tt.want)
+		}
+	}
+}
+
+func TestSingleColumnMenuIgnoresLeftAndRight(t *testing.T) {
+	m := Menu{Items: []string{"a", "b"}}
+	for _, in := range []MenuInput{{Left: true}, {Right: true}} {
+		if got, _ := m.Update(in); got.Selected != 0 {
+			t.Errorf("%+v moved to %d", in, got.Selected)
+		}
+	}
+}
+
 func TestMenuReportsConfirmAndCancelWithoutMoving(t *testing.T) {
 	m := Menu{Items: []string{"a", "b"}, Selected: 1}
 	for in, want := range map[MenuInput]MenuResult{
