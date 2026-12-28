@@ -342,7 +342,7 @@ func TestLongestTextsFit(t *testing.T) {
 			}
 		}
 		for _, side := range []battle.Side{battle.Player, battle.Enemy} {
-			for _, m := range s.Moves {
+			for _, m := range append(s.MovesLearned(0, battle.MaxLevel), s.Moves...) {
 				used := battle.Event{Kind: battle.MoveUsed, Side: side, Move: m}
 				hit := battle.Event{Kind: battle.Damaged, Side: side.Opponent(), Affinity: battle.Weak}
 				onePage(used, hit, battle.Event{Kind: battle.Fainted, Side: side.Opponent()})
@@ -359,6 +359,15 @@ func TestLongestTextsFit(t *testing.T) {
 
 		f := &fight{battle: battle.Battle{Parties: parties, Bag: battle.Bag{99, 99, 99}}}
 		fits(messageBox, f.newMenu(chooseMove).Items, 1)
+		for _, m := range s.MovesLearned(0, battle.MaxLevel) {
+			four, _ := c.Learn(m)
+			f := newFight(battle.NewBattle([]battle.Monster{four}, []battle.Monster{four}))
+			f.lessons = []lesson{{move: m}}
+			moves := f.newMenu(chooseMove).Items
+			fits(moveBox(len(moves)), moves, 1)
+			fits(partyBox, f.newMenu(chooseForget).Items, 1)
+			fits(messageBox, f.forgetPrompt(), 1)
+		}
 		fits(commandBox, f.newMenu(chooseItem).Items, 1)
 		fits(commandBox, f.newMenu(chooseCommand).Items, 2)
 		c.HP = 0

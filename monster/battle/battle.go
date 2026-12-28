@@ -24,6 +24,7 @@ type Combatant struct {
 	Ailment      Ailment
 	AilmentTurns int  // Ailment が治るまでに、場で迎えるターンの終わりの回数
 	Faltered     bool // 前に技を使おうとしたとき、しびれで動けなかった
+	Fought       bool // 場に出て、まだ倒れていない
 }
 
 // Party は、片方の側の手持ち。
@@ -60,6 +61,7 @@ func newParty(monsters []Monster) Party {
 	for i, m := range monsters {
 		if !m.Fainted() {
 			p.Active = i
+			p.Members[i].Fought = true
 			break
 		}
 	}

@@ -19,6 +19,7 @@ const (
 	chooseTarget      // 道具を使う相手
 	chooseSwitch      // 交代する相手
 	chooseReplacement // 倒れた個体の代わり。必ず出すので、取り消せない
+	chooseForget      // 新しい技のかわりに忘れる技。最後の項目は、覚えずに済ませる
 	choiceCount
 )
 
@@ -50,6 +51,8 @@ type fight struct {
 	choice choice
 	menus  [choiceCount]text.Menu
 
+	lessons []lesson // 戦闘のあと、まだ覚えていない技。先頭から順に覚える
+
 	bars       [2]int // HP の棒が示している値。shown の HP に少しずつ近づける
 	barMembers [2]int // 棒がどの個体のものか
 }
@@ -72,7 +75,15 @@ func (f *fight) shown() [2]battle.Party {
 }
 
 func (f *fight) finished() bool {
-	return f.battle.Over() && len(f.pages) == 0
+	return f.battle.Over() && len(f.pages) == 0 && len(f.lessons) == 0
+}
+
+// enemyGone は、相手が捕まって、もう画面にいないかを返す。
+func (f *fight) enemyGone() bool {
+	if len(f.pages) > 0 {
+		return f.pages[0].enemyGone
+	}
+	return f.battle.Caught
 }
 
 func (f *fight) update(in text.MenuInput, rng *math.Source) bool {
@@ -141,12 +152,11 @@ func (f *fight) newMenu(c choice) text.Menu {
 			commandFight: "戦う", commandCatch: "捕まえる", commandItem: "道具", commandSwitch: "交代", commandFlee: "逃げる",
 		}}
 	case chooseMove:
-		moves := party.Current().Moves
-		items := make([]string, len(moves))
-		for i, m := range moves {
-			items[i] = padRight(m.Name, moveLetters) + " " + padRight(m.Element.Name(), 2) + " " + moveNote(m)
-		}
-		return text.Menu{Items: items}
+		return text.Menu{Items: moveLines(party.Current().Moves)}
+	case chooseForget:
+		// 文章を送る勢いで技を忘れないよう、「覚えない」から選び始める。
+		moves := f.member(f.lessons[0].member).Moves
+		return text.Menu{Items: append(moveLines(moves), "新しい技を覚えない"), Selected: len(moves)}
 	case chooseItem:
 		items := make([]string, len(usableItems))
 		for i, item := range usableItems {
@@ -167,6 +177,11 @@ func (f *fight) cancel() bool {
 		f.choice = chooseCommand
 	case chooseTarget:
 		f.choice = chooseItem
+	case chooseForget:
+		menu := &f.menus[chooseForget]
+		before := menu.Selected
+		menu.Selected = len(menu.Items) - 1
+		return menu.Selected != before
 	default:
 		return false
 	}
@@ -194,6 +209,8 @@ func (f *fight) confirm(rng *math.Source) {
 		f.act(battle.Action{Kind: battle.SwitchTo, Index: selected}, rng)
 	case chooseReplacement:
 		f.replace(selected)
+	case chooseForget:
+		f.forget(selected)
 	}
 }
 
@@ -257,6 +274,18 @@ func (f *fight) conclude(message string) {
 		pages[i].enemyGone = last.enemyGone
 	}
 	f.pages = append(rest, pages...)
+}
+
+func moveLines(moves []battle.Move) []string {
+	lines := make([]string, len(moves))
+	for i, m := range moves {
+		lines[i] = moveLine(m)
+	}
+	return lines
+}
+
+func moveLine(m battle.Move) string {
+	return padRight(m.Name, moveLetters) + " " + padRight(m.Element.Name(), 2) + " " + moveNote(m)
 }
 
 // moveNote は、技の効き目を短く表す。

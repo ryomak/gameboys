@@ -28,31 +28,24 @@ type Species struct {
 	Element     Element
 	Base        Stats // レベルによる成長を足す前の能力
 	CatchRate   int   // 捕まえやすさ。1 以上 100 以下。CatchChance で使う
+	ExpYield    int   // 倒した相手に入る経験値の、レベル1あたりの値
 	Moves       []Move
+	Learnset    []Lesson // レベルが上がると覚える技。Level の順に並べる
 }
 
 // Monster はモンスターの個体。
 type Monster struct {
 	Species *Species
 	Level   int
+	Exp     int // いまのレベルになってから得た経験値
 	Stats   Stats
 	HP      int
 	Moves   []Move
 }
 
-const (
-	hpPerLevel   = 6
-	statPerLevel = 2
-)
-
-// NewMonster は、HP が満タンの個体を返す。level は 1 以上。
+// NewMonster は、HP が満タンで、種類の最初の技だけを覚えた個体を返す。level は 1 以上。
 func NewMonster(s *Species, level int) Monster {
-	stats := Stats{
-		MaxHP:   s.Base.MaxHP + hpPerLevel*level,
-		Attack:  s.Base.Attack + statPerLevel*level,
-		Defense: s.Base.Defense + statPerLevel*level,
-		Speed:   s.Base.Speed + statPerLevel*level,
-	}
+	stats := s.statsAt(level)
 	return Monster{Species: s, Level: level, Stats: stats, HP: stats.MaxHP, Moves: s.Moves}
 }
 

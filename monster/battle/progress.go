@@ -123,6 +123,7 @@ func (p *progress) tryMove(side Side, index int) {
 func (p *progress) switchTo(side Side, index int) {
 	p.current(side).Stages = Stages{}
 	p.Parties[side].Active = index
+	p.current(side).Fought = true
 	p.emit(Event{Kind: Switched, Side: side, Member: index, HP: p.current(side).HP})
 }
 

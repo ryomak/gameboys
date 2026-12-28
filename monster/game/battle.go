@@ -8,22 +8,24 @@ import (
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
 	"github.com/ryomak/gameboys/monster/font"
-	"github.com/ryomak/gameboys/monster/roster"
 )
 
 var (
 	promptBox  = window(4, 100, 96, 56)
 	commandBox = window(100, 100, 136, 56)
 	partyBox   = window(4, 4, 232, 96)
+	fourMoves  = window(4, 89, 232, 70) // messageBox に入らない4行の技のメニュー
 )
 
 func (g *Game) updateBattle(in text.MenuInput) bool {
 	wasOver := g.fight.battle.Over()
 	changed := g.fight.update(in, g.rng)
 	if !wasOver && g.fight.battle.Over() {
-		g.settle()
+		_, place := g.roster.AfterBattle(g.fight.battle)
+		g.fight.wrapUp(place)
 	}
 	if g.fight.finished() {
+		g.settle()
 		g.scene = walkScene
 		return true
 	}
@@ -33,19 +35,11 @@ func (g *Game) updateBattle(in text.MenuInput) bool {
 // settle は、終わった戦闘の結果を手持ちと道具に映す。負けていたら、全員を回復して町に戻す。
 func (g *Game) settle() {
 	b := g.fight.battle
-	var place roster.Place
-	g.roster, place = g.roster.AfterBattle(b)
+	g.roster, _ = g.roster.AfterBattle(b)
 	g.bag = b.Bag
-	switch place {
-	case roster.InParty:
-		g.fight.conclude("手持ちに加わった！")
-	case roster.InStorage:
-		g.fight.conclude("手持ちがいっぱいなので、預かり所に送った")
-	}
-	if winner, decided := b.Winner(); decided && winner == battle.Enemy {
+	if g.fight.lost() {
 		g.roster = g.roster.Rested()
 		g.walker = field.Start()
-		g.fight.conclude("町に戻って休んだ。\nみんな元気になった！")
 	}
 }
 
@@ -67,14 +61,24 @@ func (g *Game) drawBattle(c *canvas.Canvas) {
 		promptBox.Draw(c, &font.Font, []string{name + "は", "どうする？", "すず " + bells + "個"})
 		menu.Draw(c, &font.Font, commandBox)
 	case chooseMove:
-		menu.Draw(c, &font.Font, messageBox)
+		menu.Draw(c, &font.Font, moveBox(len(menu.Items)))
 	case chooseItem:
 		promptBox.Draw(c, &font.Font, []string{"どれを使う？"})
 		menu.Draw(c, &font.Font, commandBox)
+	case chooseForget:
+		menu.Draw(c, &font.Font, partyBox)
+		messageBox.Draw(c, &font.Font, f.forgetPrompt())
 	default:
 		menu.Draw(c, &font.Font, partyBox)
 		messageBox.Draw(c, &font.Font, []string{partyPrompt(f.choice)})
 	}
+}
+
+func moveBox(moves int) text.Box {
+	if moves == battle.MaxMoves {
+		return fourMoves
+	}
+	return messageBox
 }
 
 func partyPrompt(c choice) string {
@@ -98,7 +102,7 @@ func drawBattlefield(c *canvas.Canvas) {
 
 // standings は、モンスターの絵と、名前と HP の枠の置き場所。
 var standings = [2]struct{ x, y, panelX, panelY int }{
-	battle.Player: {x: 32, y: 48, panelX: 112, panelY: 53},
+	battle.Player: {x: 32, y: 48, panelX: 112, panelY: 50},
 	battle.Enemy:  {x: 164, y: 2, panelX: 4, panelY: 4},
 }
 
@@ -117,7 +121,7 @@ const (
 
 func (g *Game) drawCombatant(c *canvas.Canvas, side battle.Side, m battle.Combatant) {
 	at, hp := standings[side], g.fight.bars[side]
-	gone := side == battle.Enemy && len(g.fight.pages) > 0 && g.fight.pages[0].enemyGone
+	gone := side == battle.Enemy && g.fight.enemyGone()
 	if hp > 0 && !gone {
 		c.DrawImage(g.pictureOf(m.Species, side), at.x, at.y)
 	}
