@@ -8,8 +8,6 @@ import (
 	"github.com/ryomak/gameboys/monster/roster"
 )
 
-const goodsLetters = 7 // 道具の名前の最大の文字数
-
 var quantities = [...]int{1, 5, 10}
 
 var (
@@ -51,7 +49,7 @@ func (g *Game) examine() {
 func (g *Game) openRest() {
 	g.open(sheet{
 		box:   restBox,
-		items: fixed("はい", "いいえ"),
+		items: fixed(yesNoItems...),
 		prompt: func(int) string {
 			return "ここは休み所。お金はいらないよ。\nモンスターたちを休ませる？"
 		},
@@ -71,7 +69,7 @@ func (g *Game) openShop() {
 		items: func() []string {
 			lines := make([]string, len(battle.Items))
 			for i, item := range battle.Items {
-				lines[i] = padRight(item.Name(), goodsLetters) + " " + padLeft(item.Price(), 3) + "コイン " +
+				lines[i] = padRight(item.Name(), allItemLetters) + " " + padLeft(item.Price(), 3) + "コイン " +
 					padLeft(g.bag[item], 2) + "個"
 			}
 			return lines
@@ -167,7 +165,7 @@ func (g *Game) openWithdraw() {
 		name := g.roster.Storage[stored].Species.Name
 		next, ok := g.roster.Withdraw(stored)
 		if !ok {
-			g.announce("手持ちが4匹なので引き取れない。\n入れ替えることはできる")
+			g.announce("手持ちが" + strconv.Itoa(roster.MaxParty) + "匹なので引き取れない。\n入れ替えることはできる")
 			return
 		}
 		g.roster = next

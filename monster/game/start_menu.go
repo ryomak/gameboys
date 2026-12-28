@@ -76,7 +76,7 @@ func (g *Game) openBag() {
 		items: func() []string {
 			lines := make([]string, len(battle.Items))
 			for i, item := range battle.Items {
-				lines[i] = padRight(item.Name(), goodsLetters) + " " + padLeft(g.bag[item], 2) + "個"
+				lines[i] = padRight(item.Name(), allItemLetters) + " " + padLeft(g.bag[item], 2) + "個"
 			}
 			return lines
 		},

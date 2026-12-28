@@ -35,13 +35,15 @@ const (
 	no
 )
 
+var yesNoItems = []string{yes: "はい", no: "いいえ"}
+
 func (g *Game) updatePartner(in text.MenuInput) bool {
 	before := g.partners.Selected
 	var result text.MenuResult
 	g.partners, result = g.partners.Update(in)
 	switch result {
 	case text.MenuConfirmed:
-		g.yesNo = text.Menu{Items: []string{yes: "はい", no: "いいえ"}}
+		g.yesNo = text.Menu{Items: yesNoItems}
 		g.scene = confirmScene
 	case text.MenuCanceled:
 		g.scene = titleScene

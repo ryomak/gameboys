@@ -37,7 +37,9 @@ var usableItems = [...]battle.Item{battle.HealBerry, battle.CureHerb}
 const (
 	nameLetters = 6 // モンスターの名前の最大の文字数
 	moveLetters = 8 // 技の名前の最大の文字数
-	itemLetters = 6 // 道具のメニューに並べる道具の名前の最大の文字数
+
+	allItemLetters    = 7 // すべての道具の名前の最大の文字数。道具屋と START のメニューで使う
+	battleItemLetters = 6 // usableItems の名前の最大の文字数。戦闘の道具のメニューで使う
 
 	// barSteps は、HP の棒が満タンから空になるまでの更新の回数。
 	// 1回の描き直しに約7フレームかかるので、増やすと文章を待つ時間が延びる。
@@ -160,7 +162,7 @@ func (f *fight) newMenu(c choice) text.Menu {
 	case chooseItem:
 		items := make([]string, len(usableItems))
 		for i, item := range usableItems {
-			items[i] = padRight(item.Name(), itemLetters) + " " + padLeft(f.battle.Bag[item], 2) + "個"
+			items[i] = padRight(item.Name(), battleItemLetters) + " " + padLeft(f.battle.Bag[item], 2) + "個"
 		}
 		return text.Menu{Items: items}
 	}

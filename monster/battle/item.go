@@ -1,5 +1,7 @@
 package battle
 
+import "strconv"
+
 // Item は道具の種類。
 type Item uint8
 
@@ -26,7 +28,7 @@ func (i Item) Name() string {
 
 var itemDescriptions = [itemCount]string{
 	CatchBell: "野生のモンスターを捕まえる",
-	HealBerry: "HPを40回復する",
+	HealBerry: "HPを" + strconv.Itoa(HealAmount) + "回復する",
 	CureHerb:  "戦いの中で、どくやしびれを治す",
 }
 
