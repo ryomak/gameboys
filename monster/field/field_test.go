@@ -175,3 +175,30 @@ func TestGrasslandTableHasExactlyTheGrasslandSpecies(t *testing.T) {
 		t.Errorf("%s is in the table but not in battle.GrasslandSpecies", s.Name)
 	}
 }
+
+func TestEverySpotCanBeExaminedFromTheRoad(t *testing.T) {
+	reached := map[Spot]bool{}
+	seen := map[Position]bool{}
+	queue := []Position{Start().Position}
+	for len(queue) > 0 {
+		p := queue[0]
+		queue = queue[1:]
+		if seen[p] {
+			continue
+		}
+		seen[p] = true
+		for d := Down; d < DirectionCount; d++ {
+			next, moved := Walker{Position: p}.Step(d)
+			if !moved {
+				reached[next.Ahead()] = true
+				continue
+			}
+			queue = append(queue, next.Position)
+		}
+	}
+	for _, want := range []Spot{RestHouse, ItemShop, StorageHouse, TownGuide, GateGuide} {
+		if !reached[want] {
+			t.Errorf("spot %d cannot be examined", want)
+		}
+	}
+}

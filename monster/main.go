@@ -36,6 +36,7 @@ func main() {
 			Right:   keys.IsHeld(input.KeyRight),
 			Confirm: keys.IsPressed(input.KeyA) || keys.IsPressed(input.KeyStart),
 			Cancel:  keys.IsPressed(input.KeyB),
+			Menu:    keys.IsPressed(input.KeyStart),
 		})
 	}
 }

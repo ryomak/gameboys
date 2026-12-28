@@ -7,6 +7,7 @@ type Menu struct {
 	Items    []string
 	Selected int // 選んでいる項目の番号
 	Columns  int // 横に並べる数。左上から行ごとに並べる。0 なら縦1列
+	Rows     int // 一度に見せる行の数。超えた分は次のページに送る。0 なら全部を見せる
 }
 
 // MenuInput は1フレーム分の入力。どれも、押した瞬間だけ true にする。
@@ -46,11 +47,25 @@ func (m Menu) vertical(forward bool) int {
 	return next(m.Selected/m.columns(), rows, forward)*m.columns() + column
 }
 
-// horizontal は、同じ行の隣の項目を返す。
+// horizontal は、同じ行の隣の項目を返す。縦1列でページに分かれていれば、隣のページの同じ高さの項目を返す。
 func (m Menu) horizontal(forward bool) int {
+	if m.columns() == 1 && m.Rows > 0 {
+		page := next(m.Selected/m.Rows, (len(m.Items)+m.Rows-1)/m.Rows, forward)
+		return min(page*m.Rows+m.Selected%m.Rows, len(m.Items)-1)
+	}
 	column := m.Selected % m.columns()
 	start := m.Selected - column
 	return start + next(column, min(m.columns(), len(m.Items)-start), forward)
+}
+
+// visible は、選んでいる項目があるページの、最初の項目と、最後の次の項目の番号を返す。
+func (m Menu) visible() (first, end int) {
+	if m.Rows == 0 {
+		return 0, len(m.Items)
+	}
+	size := m.Rows * m.columns()
+	first = m.Selected / size * size
+	return first, min(first+size, len(m.Items))
 }
 
 func (m Menu) columns() int {
@@ -73,12 +88,14 @@ const (
 func (m Menu) Draw(c *canvas.Canvas, f *Font, b Box) {
 	b.Draw(c, f, nil)
 	columnWidth := (b.Width - 2*boxPaddingX) / m.columns()
+	first, end := m.visible()
 	position := func(i int) (x, y int) {
+		i -= first
 		return b.X + boxPaddingX + i%m.columns()*columnWidth, b.Y + boxPaddingY + i/m.columns()*LineHeight
 	}
-	for i, item := range m.Items {
+	for i := first; i < end; i++ {
 		x, y := position(i)
-		f.Draw(c, item, x+markIndent, y, b.Ink)
+		f.Draw(c, m.Items[i], x+markIndent, y, b.Ink)
 	}
 	// 印を文字にすると、ゲームごとのフォントに収録されず、欠けることがある。
 	x, top := position(m.Selected)

@@ -16,7 +16,8 @@ type Roster struct {
 	Storage []battle.Monster
 }
 
-// Place は、加えた個体の行き先。
+// Place は、個体のいる場所。加えた個体の行き先と、合成の親の指定に使う。
+// Nowhere は、どこにも加えなかったことを表し、親の指定には使えない。
 type Place uint8
 
 const (
@@ -44,7 +45,7 @@ func (r Roster) Add(m battle.Monster) (Roster, Place) {
 }
 
 // AfterBattle は、r.Party で始めた戦闘の結果を映した Roster と、捕まえた個体の行き先を返す。
-// 手持ちの HP は戦闘が終わったときの値になる。捕まえていなければ、行き先は Nowhere。
+// 手持ちの HP、経験値、レベル、能力、技は、b が持つ値になる。捕まえていなければ、行き先は Nowhere。
 func (r Roster) AfterBattle(b battle.Battle) (Roster, Place) {
 	members := b.Parties[battle.Player].Members
 	r.Party = make([]battle.Monster, len(members))
@@ -99,6 +100,23 @@ func (r Roster) Swap(party, storage int) (Roster, bool) {
 		return r, false
 	}
 	return swapped, true
+}
+
+// Reorder は、手持ちの a 番と b 番の順番を入れ替える。
+func (r Roster) Reorder(a, b int) (Roster, bool) {
+	if !inRange(r.Party, a) || !inRange(r.Party, b) {
+		return r, false
+	}
+	r.Party = with(r.Party)
+	r.Party[a], r.Party[b] = r.Party[b], r.Party[a]
+	return r, true
+}
+
+// WithMember は、手持ちの index 番を m に置き換えた Roster を返す。
+func (r Roster) WithMember(index int, m battle.Monster) Roster {
+	r.Party = with(r.Party)
+	r.Party[index] = m
+	return r
 }
 
 func canFight(party []battle.Monster) bool {

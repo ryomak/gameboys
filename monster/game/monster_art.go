@@ -21,6 +21,8 @@ func newLooks() []look {
 		newLook(&battle.Soyosuzume, soyosuzumeDrawing),
 		newLook(&battle.Tsuchikoron, tsuchikoronDrawing),
 		newLook(&battle.Watapoko, watapokoDrawing),
+		newLook(&battle.Mokuhitsuji, mokuhitsujiDrawing),
+		newLook(&battle.Sunafukuro, sunafukuroDrawing),
 	}
 }
 
