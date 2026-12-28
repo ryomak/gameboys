@@ -34,6 +34,8 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   │   ├── input/      # キー入力
 │   │   ├── memory/     # メモリ操作・DMA
 │   │   └── screen/     # 作業用バッファの表示（Mode 4）
+│   ├── font/            # 全文字入りの日本語フォント（東雲）と出典
+│   ├── cmd/fontgen/     # common/font のデータを作る道具
 │   ├── math/            # 数学関数（固定小数点演算）
 │   ├── text/            # 日本語の文字と文章枠、折り返し、選択メニュー（ハードウェア非依存）
 │   └── util/            # ユーティリティ（衝突判定など）
@@ -61,10 +63,14 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
     ├── protocol/        # 受け渡すデータの形式
     ├── mailbox/         # ROM側の受け渡し領域
     ├── roundtrip/       # 往復確認で返す文章の決まり
+    ├── engine/          # 物語の状態、選択、結末の判定
+    ├── builtin/         # ROMに入れる3つの物語
     ├── bridge/          # mGBAで動かすLua
     ├── cmd/storyd/      # PC側の補助プログラム
     └── docs/
-        └── README.md    # 起動手順と構成
+        ├── README.md    # 起動手順と構成
+        ├── story-rules.md # 物語の規則
+        └── builtin-stories.md # 内蔵の物語の作り
 
 ```
 
@@ -198,6 +204,7 @@ AI とつながる物語ゲームの土台。いまは mGBA の Lua を通して
 - **gba/input**: キー入力処理
 - **gba/memory**: DMA転送、メモリ操作
 - **gba/screen**: 作業用バッファの表示（Mode 4）
+- **font**: 全文字入りの12ドット日本語フォント（東雲フォント）
 - **math**: 固定小数点演算、ベクトル、乱数
 - **text**: 日本語の文字と文章枠の描画、折り返し、ページ分け、選択メニュー
 - **util**: 衝突判定、ユーティリティ関数

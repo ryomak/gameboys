@@ -7,19 +7,25 @@ import (
 
 const (
 	notAtLineStart = "、。，．・：；！？」』）］｝〉》】〕”’ー〜～…‥々ゝゞヽヾ" +
-		"ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ" + ",.:;!?)]}%％"
-	notAtLineEnd = "「『（［｛〈《【〔“‘" + "([{"
+		"゛゜〻ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ" + ",.:;!?)]}%％" +
+		"｡､｣･ｰﾞﾟｧｨｩｪｫｬｭｮｯ"
+	notAtLineEnd = "「『（［｛〈《【〔“‘" + "([{｢"
 )
 
-// Wrap は s を width 以下の行に分ける。行は s を切り分けたもので、つなぐと s に戻る。
+// Wrap は、f で描いたときに width 以下になるように s を行に分ける。決まりは WrapFunc と同じ。
+func (f *Font) Wrap(s string, width int) []string {
+	return WrapFunc(s, width, f.advance)
+}
+
+// WrapFunc は、1文字の幅を advance で測り、s を width 以下の行に分ける。行は s を切り分けたもので、つなぐと s に戻る。
 // 改行は、その行の末尾に残る。空の s では行を返さない。
 //
 // 句読点や閉じ括弧は行の先頭に、開き括弧は行の末尾に置かず、半角の英数字の並びは途中で分けない。
 // 幅が狭くて守れないときは、幅に収めることを優先する。1文字も入らない幅では1行に1文字ずつ置く。
-func (f *Font) Wrap(s string, width int) []string {
+func WrapFunc(s string, width int, advance func(rune) int) []string {
 	var lines []string
 	for s != "" {
-		end := f.lineEnd(s, width)
+		end := lineEnd(s, width, advance)
 		lines = append(lines, s[:end])
 		s = s[end:]
 	}
@@ -27,13 +33,13 @@ func (f *Font) Wrap(s string, width int) []string {
 }
 
 // lineEnd は、s の最初の行の終わりを返す。
-func (f *Font) lineEnd(s string, width int) int {
+func lineEnd(s string, width int, advance func(rune) int) int {
 	used := 0
 	for i, r := range s {
 		if r == '\n' {
 			return i + 1
 		}
-		used += f.advance(r)
+		used += advance(r)
 		if used > width && i > 0 {
 			return breakBefore(s, i)
 		}
