@@ -101,7 +101,7 @@ func (p *progress) useItem(side Side, item Item, member int) {
 	c := &p.Parties[side].Members[member]
 	switch item {
 	case HealBerry:
-		c.HP = min(c.HP+HealAmount, c.Stats.MaxHP)
+		c.Monster = c.eatBerry()
 		p.emit(Event{Kind: Healed, Side: side, Member: member, HP: c.HP})
 	case CureHerb:
 		p.emit(Event{Kind: Cured, Side: side, Member: member, Ailment: c.Ailment})
@@ -123,6 +123,7 @@ func (p *progress) tryMove(side Side, index int) {
 func (p *progress) switchTo(side Side, index int) {
 	p.current(side).Stages = Stages{}
 	p.Parties[side].Active = index
+	p.current(side).Fought = true
 	p.emit(Event{Kind: Switched, Side: side, Member: index, HP: p.current(side).HP})
 }
 
@@ -155,7 +156,7 @@ func (p *progress) hurt(side Side, damage int, e Event) {
 	e.Side, e.Damage, e.HP = side, damage, c.HP
 	p.emit(e)
 	if c.Fainted() {
-		*c = Combatant{Monster: c.Monster}
+		*c = Combatant{Monster: c.Monster, Fought: c.Fought}
 		p.emit(Event{Kind: Fainted, Side: side})
 	}
 }

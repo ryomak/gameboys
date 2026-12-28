@@ -8,10 +8,10 @@ var maps = [mapCount]Map{
 		rows: []string{
 			"TTTTTTTTTTTTTTTTTTTT",
 			"T..................T",
-			"T..^^^^......^^^^..T",
-			"T..^^^^......^^^^..T",
-			"T..#D##..*...##D#..T",
-			"T...:.........*:...T",
+			"T..^^^^.^^^^.^^^^..T",
+			"T..^^^^.^^^^.^^^^..T",
+			"T..#DS#.#DR#.#DK#..T",
+			"T...:..V.:..*.:..V.T",
 			"T...::::::::::::::::",
 			"T.*.::::::::::::::::",
 			"T....*...::.......*T",
@@ -24,6 +24,13 @@ var maps = [mapCount]Map{
 		exits: []exit{
 			{19, 6, Position{Grassland, 1, 9}},
 			{19, 7, Position{Grassland, 1, 10}},
+		},
+		spots: []spot{
+			{4, 4, ItemShop}, {5, 4, ItemShop},
+			{9, 4, RestHouse}, {10, 4, RestHouse},
+			{14, 4, StorageHouse}, {15, 4, StorageHouse},
+			{7, 5, TownGuide},
+			{17, 5, GateGuide},
 		},
 	},
 	Grassland: {

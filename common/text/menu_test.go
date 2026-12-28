@@ -90,3 +90,33 @@ func TestMenuDrawShowsWhichItemIsSelected(t *testing.T) {
 		t.Errorf("mark moved from y=%d to y=%d, want one line", first, second)
 	}
 }
+
+func TestMenuWithRowsShowsThePageOfTheSelectedItem(t *testing.T) {
+	box := Box{X: 10, Y: 20, Width: 60, Height: 40, Border: 1, Fill: 2, Ink: ink}
+	draw := func(m Menu) [canvas.Width * canvas.Height]uint8 {
+		c := canvas.New()
+		m.Draw(c, &Font{}, box)
+		return c.Pix
+	}
+	// 収録されていない文字は四角になるので、文字数で項目を見分ける。
+	m := Menu{Items: []string{"a", "bb", "ccc", "dddd", ""}, Rows: 2}
+	for selected, page := range [][]string{{"a", "bb"}, {"a", "bb"}, {"ccc", "dddd"}, {"ccc", "dddd"}, {""}} {
+		m.Selected = selected
+		if draw(m) != draw(Menu{Items: page, Selected: selected % 2}) {
+			t.Errorf("item %d is not shown as %q", selected, page)
+		}
+	}
+	for _, tt := range []struct {
+		from int
+		in   MenuInput
+		want int
+	}{
+		{1, MenuInput{Right: true}, 3}, {3, MenuInput{Right: true}, 4}, {4, MenuInput{Right: true}, 0},
+		{0, MenuInput{Left: true}, 4}, {1, MenuInput{Down: true}, 2}, {0, MenuInput{Up: true}, 4},
+	} {
+		m.Selected = tt.from
+		if got, _ := m.Update(tt.in); got.Selected != tt.want {
+			t.Errorf("%+v from %d moved to %d, want %d", tt.in, tt.from, got.Selected, tt.want)
+		}
+	}
+}

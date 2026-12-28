@@ -11,7 +11,12 @@ const walkSpeed = 4
 
 func (g *Game) updateWalk(in Input) bool {
 	d, held := g.steer(in)
+	g.asked.Menu = g.asked.Menu || in.Menu
+	g.asked.Confirm = g.asked.Confirm || in.Confirm
 	if g.walkLeft == 0 {
+		if g.answer() {
+			return true
+		}
 		if !held {
 			return false
 		}
@@ -31,12 +36,26 @@ func (g *Game) updateWalk(in Input) bool {
 	return true
 }
 
+// answer は、押されていた START か A に応え、歩く画面から移ったかを返す。
+func (g *Game) answer() bool {
+	asked := g.asked
+	g.asked = Input{}
+	switch {
+	case asked.Menu:
+		g.openStartMenu()
+	case asked.Confirm:
+		g.examine()
+	}
+	return g.scene != walkScene
+}
+
 func (g *Game) arrive() {
 	walker, wild, met := g.walker.Arrive(g.rng)
 	g.walker = walker
 	if met {
 		g.fight = newFight(battle.NewWildBattle(g.roster.Party, wild, g.bag, g.roster.HasRoom()))
 		g.scene = battleScene
+		g.asked = Input{}
 	}
 }
 

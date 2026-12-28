@@ -180,3 +180,16 @@ func TestMovesThatBreakRosterAreRefused(t *testing.T) {
 		t.Error("could not swap when both are full")
 	}
 }
+
+func TestReorderSwapsTwoPartyMembers(t *testing.T) {
+	r := Roster{Party: numbered(3, 1), Storage: numbered(1, 50)}
+	got, ok := r.Reorder(0, 2)
+	if !ok {
+		t.Fatal("Reorder was refused")
+	}
+	assertLevels(t, got, []int{3, 2, 1}, []int{50})
+	assertLevels(t, r, []int{1, 2, 3}, []int{50})
+	if _, ok := r.Reorder(0, 3); ok {
+		t.Error("reordered with nobody")
+	}
+}
