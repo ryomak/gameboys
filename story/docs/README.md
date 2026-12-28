@@ -58,6 +58,7 @@ ROM (main.go) ⇔ メモリ (mailbox) ⇔ Lua (bridge) ⇔ TCP 127.0.0.1:8765 �
 | `bridge/bridge.lua` | メモリとソケットの間でバイト列をそのまま渡す |
 | `roundtrip/` | 往復確認で返す文章の決まり |
 | `engine/` | 物語の状態、選択、結末の判定。まだ ROM からは使っていない。規則は [`story-rules.md`](story-rules.md) |
+| `builtin/` | ROM に入れる3つの物語。まだ ROM からは使っていない。作りは [`builtin-stories.md`](builtin-stories.md) |
 | `cmd/storyd/` | 補助プログラム。127.0.0.1 だけで待ち受ける |
 
 ### データの形式
