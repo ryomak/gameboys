@@ -16,17 +16,12 @@ var (
 )
 
 func (g *Game) openStartMenu() {
+	actions := [...]func(){g.openParty, g.openBag}
 	g.open(sheet{
 		box:    startBox,
 		items:  fixed("手持ち", "道具"),
 		prompt: func(int) string { return g.purse() },
-		pick: func(selected int) {
-			if selected == 0 {
-				g.openParty()
-				return
-			}
-			g.openBag()
-		},
+		pick:   func(selected int) { actions[selected]() },
 	})
 }
 
@@ -40,18 +35,17 @@ func (g *Game) openParty() {
 }
 
 func (g *Game) openMember(member int) {
+	actions := [...]func(member int){g.openStatus, g.openReorder}
 	g.open(sheet{
 		box:    memberBox,
 		items:  fixed("能力と技を見る", "並べ替える"),
 		prompt: func(int) string { return g.roster.Party[member].Species.Name + "をどうする？" },
-		pick: func(selected int) {
-			if selected == 0 {
-				g.open(sheet{paint: func(c *canvas.Canvas) { g.drawStatus(c, g.roster.Party[member]) }})
-				return
-			}
-			g.openReorder(member)
-		},
+		pick:   func(selected int) { actions[selected](member) },
 	})
+}
+
+func (g *Game) openStatus(member int) {
+	g.open(sheet{paint: func(c *canvas.Canvas) { g.drawStatus(c, g.roster.Party[member]) }})
 }
 
 func (g *Game) openReorder(member int) {
@@ -87,7 +81,7 @@ func (g *Game) openBag() {
 
 func (g *Game) useItem(item battle.Item) {
 	switch {
-	case item != battle.HealBerry:
+	case !item.UsableOutsideBattle():
 		g.announce(item.Name() + "は、\n戦いの中で使う道具だ")
 		return
 	case g.bag[item] == 0:

@@ -10,21 +10,26 @@ import (
 // listRows は、一度に見せる項目の数。partyBox に入る行の数に合わせる。
 const listRows = 5
 
-// sheet は、マップの上に開くメニュー1つ分。
+// sheet は、マップの上に開く画面1つ分。項目を選ぶメニューか、見せるだけの画面のどちらかになる。
+// 見せるだけの画面は paint だけを持ち、ほかの項目は使わない。どちらかは viewOnly で分かる。
 type sheet struct {
 	box    text.Box
 	items  func() []string           // 手持ちや道具が変わるたびに呼び直す
 	prompt func(selected int) string // 下の枠に出す文章。1ページに収める
 	pick   func(selected int)        // 決めたときにすること
 
-	paint func(*canvas.Canvas) // あれば、メニューのかわりに見せるだけの画面を描く
-
 	menu text.Menu
+
+	paint func(*canvas.Canvas) // 見せるだけの画面を描く
+}
+
+func (s sheet) viewOnly() bool {
+	return s.paint != nil
 }
 
 // open は s を一番上に開く。
 func (g *Game) open(s sheet) {
-	if s.paint == nil {
+	if !s.viewOnly() {
 		s.menu = text.Menu{Items: s.items(), Rows: listRows}
 	}
 	g.sheets = append(g.sheets, s)
@@ -60,7 +65,7 @@ func (g *Game) operate(in text.MenuInput) bool {
 		return in.Confirm
 	}
 	top := &g.sheets[len(g.sheets)-1]
-	if top.paint != nil {
+	if top.viewOnly() {
 		if in.Confirm || in.Cancel {
 			g.back(1)
 		}
@@ -85,13 +90,13 @@ func (g *Game) operate(in text.MenuInput) bool {
 func (g *Game) refresh() {
 	for i := range g.sheets {
 		s := &g.sheets[i]
-		if s.paint != nil {
+		if s.viewOnly() {
 			continue
 		}
 		s.menu.Items = s.items()
 		s.menu.Selected = max(min(s.menu.Selected, len(s.menu.Items)-1), 0)
 	}
-	if last := len(g.sheets) - 1; last >= 0 && g.sheets[last].paint == nil && len(g.sheets[last].menu.Items) == 0 {
+	if last := len(g.sheets) - 1; last >= 0 && !g.sheets[last].viewOnly() && len(g.sheets[last].menu.Items) == 0 {
 		g.back(1)
 	}
 }
@@ -101,7 +106,7 @@ func (g *Game) drawSheets(c *canvas.Canvas) {
 	var lines []string
 	if len(g.sheets) > 0 {
 		top := g.sheets[len(g.sheets)-1]
-		if top.paint != nil {
+		if top.viewOnly() {
 			top.paint(c)
 			return
 		}

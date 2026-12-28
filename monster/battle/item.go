@@ -67,10 +67,15 @@ func (i Item) useful(c Combatant) bool {
 	return false
 }
 
-// UseOn は、戦闘の外で m に道具を使った個体を返す。効果がなければ、m と false を返す。
-// 状態の異常は戦闘の外に残らないので、効くのは HealBerry だけ。
+// UsableOutsideBattle は、戦闘の外で使える道具かを返す。
+// 状態の異常は戦闘の外に残らないので、CureHerb は使えない。
+func (i Item) UsableOutsideBattle() bool {
+	return i == HealBerry
+}
+
+// UseOn は、戦闘の外で m に道具を使った個体を返す。使えない道具か、効果がなければ、m と false を返す。
 func (i Item) UseOn(m Monster) (Monster, bool) {
-	if i != HealBerry || !i.useful(Combatant{Monster: m}) {
+	if !i.UsableOutsideBattle() || !i.useful(Combatant{Monster: m}) {
 		return m, false
 	}
 	return m.eatBerry(), true
