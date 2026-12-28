@@ -23,14 +23,14 @@ type View struct {
 	Progress   string // Heading と同じ行の右端に出す
 	Lines      []string
 	Menu       []string
-	Selected   int // Menu の選択位置
+	Selected   int // Menu の選択位置。Menu がなければ 0
 	Hint       string
 	PageNumber string // Hint と同じ行の右端に出す
 }
 
 // View は、いまの画面に出す内容を返す。
 func (g Game) View() View {
-	v := View{Screen: g.screen, Menu: g.menu(), Selected: g.selected}
+	v := View{Screen: g.screen}
 	switch g.screen {
 	case ScreenTitle:
 		v.Heading = "とびらの向こうの物語"
@@ -38,6 +38,7 @@ func (g Game) View() View {
 	case ScreenStages:
 		v.Heading = "物語の舞台"
 		v.Lines = wrap(builtin.Stages()[g.selected].Description)
+		v.Menu, v.Selected = g.menu(), g.selected
 		v.Hint = "上下:えらぶ A:決める"
 	case ScreenText:
 		v.Heading, v.Progress = g.sceneHeading()
@@ -45,6 +46,7 @@ func (g Game) View() View {
 	case ScreenChoices:
 		v.Heading, v.Progress = g.sceneHeading()
 		v.Lines = []string{"どうする？"}
+		v.Menu, v.Selected = g.menu(), g.selected
 		v.Hint = "上下:えらぶ A:決める B:読み返す"
 	case ScreenEnding:
 		v.Heading = "結末「" + g.endingName + "」"
@@ -63,7 +65,6 @@ func (g Game) sceneHeading() (heading, progress string) {
 
 // withPage は、いまのページの文章と操作の案内を加えた v を返す。
 func (g Game) withPage(v View, hint string) View {
-	v.Selected = 0
 	v.Lines = g.pages[g.page]
 	v.Hint = hint
 	if g.page > 0 {

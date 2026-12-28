@@ -3,12 +3,9 @@
 package main
 
 import (
-	"unsafe"
-
 	"github.com/ryomak/gameboys/common/font"
 	"github.com/ryomak/gameboys/common/gba/display"
 	"github.com/ryomak/gameboys/common/gba/graphics"
-	"github.com/ryomak/gameboys/common/gba/memory"
 	"github.com/ryomak/gameboys/story/play"
 )
 
@@ -37,7 +34,7 @@ const (
 
 // show は1画面を裏のバッファに描いてから、表示を切り替える。
 func show(v play.View) {
-	clearScreen()
+	graphics.ClearMode4Screen(graphics.PalUIBG)
 	if v.Screen == play.ScreenTitle {
 		drawTitle(v)
 	} else {
@@ -46,14 +43,6 @@ func show(v play.View) {
 	display.WaitForVBlank()
 	display.SetFrameBuffer(graphics.GetCurrentDrawBuffer())
 	graphics.SwapBuffers()
-}
-
-// clearScreen は、描画先の面を背景の色で塗る。
-func clearScreen() {
-	const fourPixels = graphics.PalUIBG * 0x01010101
-	screen := unsafe.Pointer(graphics.GetMode4BackBuffer())
-	memory.DMA3Fill32(screen, fourPixels, graphics.Mode4Width*graphics.Mode4Height/4)
-	memory.WaitDMA3()
 }
 
 func drawTitle(v play.View) {
