@@ -34,6 +34,7 @@ func fullRequest() message.Request {
 		Health: engine.StatMax,
 		Trust:  engine.StatMin,
 		Last:   fullChoice(-engine.MaxChange, engine.MaxChange),
+		Ending: engine.EndingReturn,
 	}
 	for i := 0; i < engine.MaxItems; i++ {
 		r.Items = append(r.Items, full(message.MaxItem-1)+string(rune('０'+i)))
@@ -116,6 +117,33 @@ func TestRequestRoundTrip(t *testing.T) {
 				t.Errorf("got  %+v\nwant %+v", got, want)
 			}
 		})
+	}
+}
+
+func TestRequestCarriesEveryEnding(t *testing.T) {
+	for _, kind := range engine.Endings() {
+		want := fullRequest()
+		want.Ending = kind
+		frame, err := message.EncodeRequest(want)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := message.DecodeRequest(open(t, frame))
+		if err != nil || got.Ending != kind {
+			t.Errorf("got %q, %v, want %q", got.Ending, err, kind)
+		}
+	}
+}
+
+func TestRequestEndingMatchesScene(t *testing.T) {
+	missing, unknown, early := fullRequest(), fullRequest(), firstRequest()
+	missing.Ending = ""
+	unknown.Ending = "happy"
+	early.Ending = engine.EndingBond
+	for name, r := range map[string]message.Request{"種類がない": missing, "一覧にない": unknown, "場面の依頼": early} {
+		if _, err := message.EncodeRequest(r); !errors.Is(err, message.ErrRange) {
+			t.Errorf("%s: err = %v, want ErrRange", name, err)
+		}
 	}
 }
 
@@ -334,9 +362,10 @@ func TestBuiltinStoriesFitInRequest(t *testing.T) {
 					t.Fatal(err)
 				}
 				events = append(events, "出来事")
+				kind, _ := s.Ending()
 				_, err = message.EncodeRequest(message.Request{
 					Stage: stage, Scene: len(events) + 1, Health: s.Health(), Trust: s.Trust(),
-					Items: s.Items(), Events: events, Last: current.Choices[pick],
+					Items: s.Items(), Events: events, Last: current.Choices[pick], Ending: kind,
 				})
 				if err != nil {
 					t.Errorf("%s の %d 場面目の後: %v", stage.Name, len(events), err)

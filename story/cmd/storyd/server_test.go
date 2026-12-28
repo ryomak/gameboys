@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"io"
-	"log"
 	"net"
 	"strings"
 	"sync"
@@ -12,6 +11,8 @@ import (
 
 	"github.com/ryomak/gameboys/story/protocol"
 )
+
+const testKey = "sk-ant-test-0123456789"
 
 type syncBuffer struct {
 	mu  sync.Mutex
@@ -30,7 +31,7 @@ func (b *syncBuffer) String() string {
 	return b.buf.String()
 }
 
-func start(t *testing.T) (net.Addr, *syncBuffer) {
+func start(t *testing.T, args ...string) (net.Addr, *syncBuffer) {
 	t.Helper()
 	l, err := listen(0)
 	if err != nil {
@@ -38,7 +39,17 @@ func start(t *testing.T) (net.Addr, *syncBuffer) {
 	}
 	t.Cleanup(func() { l.Close() })
 	logs := &syncBuffer{}
-	go serve(l, log.New(logs, "", 0))
+	c, err := parseConfig(append([]string{"-port", "0"}, args...), func(name string) string {
+		if name == keyVariable {
+			return testKey
+		}
+		return ""
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	logger := newLogger(logs, c.key)
+	go serve(l, newResponder(c, logger), logger)
 	return l.Addr(), logs
 }
 
@@ -76,7 +87,7 @@ func readReply(t *testing.T, conn net.Conn, want string) protocol.Message {
 }
 
 func TestReplyKeepsNumberAndAddsWords(t *testing.T) {
-	addr, logs := start(t)
+	addr, logs := start(t, "-mode", "roundtrip")
 	conn := dial(t, addr)
 	for _, b := range encode(t, 7, "こんにちは") {
 		if _, err := conn.Write([]byte{b}); err != nil {
@@ -93,7 +104,7 @@ func TestReplyKeepsNumberAndAddsWords(t *testing.T) {
 }
 
 func TestBrokenDataIsLoggedAndSkipped(t *testing.T) {
-	addr, logs := start(t)
+	addr, logs := start(t, "-mode", "roundtrip")
 	conn := dial(t, addr)
 	broken := encode(t, 1, "壊れた文章")
 	broken[len(broken)-1] ^= 1
@@ -111,7 +122,7 @@ func TestBrokenDataIsLoggedAndSkipped(t *testing.T) {
 }
 
 func TestListensOnLoopbackOnly(t *testing.T) {
-	addr, _ := start(t)
+	addr, _ := start(t, "-mode", "roundtrip")
 	tcp := addr.(*net.TCPAddr)
 	if !tcp.IP.Equal(net.IPv4(127, 0, 0, 1)) {
 		t.Errorf("待ち受け先 = %v, want 127.0.0.1", tcp.IP)

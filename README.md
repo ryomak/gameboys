@@ -76,6 +76,7 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
     └── docs/
         ├── README.md    # 操作、画面の流れ、構成
         ├── story-rules.md # 物語の規則
+        ├── ai-generation.md # 補助プログラムとAIの物語
         ├── builtin-stories.md # 内蔵の物語の作り
         └── backgrounds.md # 背景の一覧と作り方
 
@@ -85,8 +86,8 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 
 ### 必須
 
-- **Go**: 1.21以上
-- **TinyGo**: 0.30以上（GBAターゲットサポート）
+- **Go**: 1.25（1.21以上が入っていれば、`go.work` の指定で自動的に取得される）
+- **TinyGo**: 0.39以上（GBAターゲットと Go 1.25 に対応）
 
 ### 推奨
 

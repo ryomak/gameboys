@@ -39,6 +39,11 @@ const (
 	EndingReturn    Ending = "return"    // 静かに帰る
 )
 
+// Endings は、結末の種類のすべてを返す。依頼では並びの番号で送るので、足すときは後ろに加える。
+func Endings() []Ending {
+	return []Ending{EndingFallen, EndingSacrifice, EndingBond, EndingAlone, EndingTreasure, EndingReturn}
+}
+
 // Ending は、最終状態と道のりから結末を決める。まだ終わっていなければ false を返す。
 func (s State) Ending() (Ending, bool) {
 	if !s.Finished() {

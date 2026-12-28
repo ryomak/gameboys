@@ -6,7 +6,8 @@
 ## 起動手順
 
 必要なものは TinyGo、mGBA、Go です。補助プログラムは要りません。
-TinyGo は Go の版に合うものを使います。Go 1.23 では TinyGo 0.39.0 で確かめました。0.42 以降は Go 1.25 以上が必要です。
+Go は `go.work` の指定で 1.25 が使われます。TinyGo は 1.25 に対応する 0.39 以上が必要で、0.39.0 で確かめました。
+AI の物語を作る補助プログラムの使い方は [`ai-generation.md`](ai-generation.md) にあります。
 
 ```bash
 make run-story
@@ -60,7 +61,7 @@ mGBA は 0.11.0 以上が必要です。
 1. storyd を起動する
 
    ```bash
-   make -C story storyd
+   make -C story storyd-roundtrip
    ```
 
 2. 別の端末で、ROM をビルドし、Lua を付けて mGBA を起動する
@@ -115,7 +116,7 @@ ROM は成功するまで約3秒おきに送り直します。赤になっても
 | `builtin/` | ROM に入れる3つの物語。作りは [`builtin-stories.md`](builtin-stories.md) |
 | `background/` | 背景の番号、一覧、ROM 用の絵 |
 | `cmd/backgrounds/` | 背景を描き、ROM 用のデータに変換する道具 |
-| `cmd/storyd/` | 補助プログラム。127.0.0.1 だけで待ち受ける |
+| `cmd/storyd/` | 補助プログラム。127.0.0.1 だけで待ち受け、Claude API で物語を作る。使い方は [`ai-generation.md`](ai-generation.md) |
 
 ### スタックの配置
 
