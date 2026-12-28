@@ -19,8 +19,8 @@ func main() {
 
 	keys := input.NewKeyState()
 	game := play.Game{}
-	view := newRenderer()
-	view.show(game.View())
+	r := newRenderer()
+	r.show(game.View())
 	for {
 		display.WaitForVBlank()
 		keys.Update()
@@ -32,12 +32,12 @@ func main() {
 			Start: keys.IsPressed(input.KeyStart),
 		})
 		if err != nil {
-			view.show(play.View{Screen: play.ScreenText, Heading: "エラー", Lines: []string{"物語を続けられません。", "電源を入れ直してください。"}})
+			r.show(play.View{Screen: play.ScreenText, Heading: "エラー", Lines: []string{"物語を続けられません。", "電源を入れ直してください。"}})
 			return
 		}
 		game = next
 		if changed {
-			view.show(game.View())
+			r.show(game.View())
 		}
 	}
 }
