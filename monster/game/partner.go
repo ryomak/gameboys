@@ -11,7 +11,10 @@ import (
 
 const partnerLevel = 5
 
-// startingBag は、最初に持っている道具。道具を増やす方法はまだない。
+// startingMoney は、最初に持っているお金。
+const startingMoney = 100
+
+// startingBag は、最初に持っている道具。
 var startingBag = battle.Bag{battle.CatchBell: 10, battle.HealBerry: 5, battle.CureHerb: 3}
 
 var (
@@ -32,13 +35,15 @@ const (
 	no
 )
 
+var yesNoItems = []string{yes: "はい", no: "いいえ"}
+
 func (g *Game) updatePartner(in text.MenuInput) bool {
 	before := g.partners.Selected
 	var result text.MenuResult
 	g.partners, result = g.partners.Update(in)
 	switch result {
 	case text.MenuConfirmed:
-		g.yesNo = text.Menu{Items: []string{yes: "はい", no: "いいえ"}}
+		g.yesNo = text.Menu{Items: yesNoItems}
 		g.scene = confirmScene
 	case text.MenuCanceled:
 		g.scene = titleScene
@@ -60,6 +65,7 @@ func (g *Game) updateConfirm(in text.MenuInput) bool {
 	default:
 		g.roster, _ = roster.Roster{}.Add(battle.NewMonster(g.partner(), partnerLevel))
 		g.bag = startingBag
+		g.money = startingMoney
 		g.walker = field.Start()
 		g.scene = walkScene
 	}
