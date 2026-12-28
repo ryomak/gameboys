@@ -1,4 +1,5 @@
-// Package screen は、作業用バッファ（canvas.Canvas）を Mode 4 の画面に表示する。
+// Package screen は、Mode 4 の2つの面を切り替えて表示する。
+// 作業用バッファ（canvas.Canvas）は Present で、裏の面へ直接描いた画面は Flip で出す。
 package screen
 
 import (
@@ -31,6 +32,11 @@ func Present(c *canvas.Canvas) {
 	memory.DMA3Copy32(backBuffer, unsafe.Pointer(&c.Pix), uint32(unsafe.Sizeof(c.Pix)/4))
 	memory.WaitDMA3()
 
+	Flip()
+}
+
+// Flip は、描き終えた裏の面を次の VBlank の始まりで表示し、もう一方の面を描画先にする。
+func Flip() {
 	display.WaitForVBlank()
 	display.SetFrameBuffer(graphics.GetCurrentDrawBuffer())
 	graphics.SwapBuffers()

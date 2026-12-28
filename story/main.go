@@ -7,15 +7,14 @@ import (
 	"github.com/ryomak/gameboys/common/gba/graphics"
 	"github.com/ryomak/gameboys/common/gba/input"
 	"github.com/ryomak/gameboys/common/gba/memory"
+	"github.com/ryomak/gameboys/common/gba/screen"
 	"github.com/ryomak/gameboys/story/play"
 )
 
 func main() {
 	memory.EnableFastROM()
-	display.SetMode(display.Mode4 | display.EnableBG2)
 	graphics.InitMode4Palette()
-	// 起動直後は、表示中の面と描画先がどちらもフレーム0になっている。
-	graphics.SwapBuffers()
+	screen.Init()
 
 	keys := input.NewKeyState()
 	game := play.Game{}

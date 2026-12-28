@@ -10,6 +10,7 @@ import (
 	"github.com/ryomak/gameboys/common/gba/graphics"
 	"github.com/ryomak/gameboys/common/gba/input"
 	"github.com/ryomak/gameboys/common/gba/memory"
+	"github.com/ryomak/gameboys/common/gba/screen"
 	"github.com/ryomak/gameboys/common/text"
 	"github.com/ryomak/gameboys/story/mailbox"
 	"github.com/ryomak/gameboys/story/protocol"
@@ -55,10 +56,8 @@ const (
 
 func main() {
 	memory.EnableFastROM()
-	display.SetMode(display.Mode4 | display.EnableBG2)
 	graphics.InitMode4Palette()
-	// 起動直後は、表示中の面と描画先がどちらもフレーム0になっている。
-	graphics.SwapBuffers()
+	screen.Init()
 
 	pages := text.Pages(text.WrapFunc(sample, textWidth, font.Width), textRows)
 	page := 0
@@ -140,9 +139,7 @@ func show(lines []string, status uint8) {
 	for i, line := range lines {
 		graphics.DrawTextMode4(boxX+boxPadding, boxY+boxPadding+i*lineHeight, line, graphics.PalWhite)
 	}
-	display.WaitForVBlank()
-	display.SetFrameBuffer(graphics.GetCurrentDrawBuffer())
-	graphics.SwapBuffers()
+	screen.Flip()
 }
 
 func isExpected(reply protocol.Message) bool {

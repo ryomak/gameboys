@@ -1,4 +1,4 @@
-/* TinyGo 0.39.0 の targets/gameboy-advance.ld から、スタックの位置と大きさだけを変えたもの。
+/* TinyGo 0.39.0 の targets/gameboy-advance.ld から、スタックの位置と大きさ、その説明だけを変えたもの。
  * 元の配置は、スタックの先頭を領域の終わりではなく始まりに置く。そのため 1KB を超えると
  * IWRAM の手前にあふれ、EWRAM の末尾にある GC の管理表を壊す。
  *
@@ -37,9 +37,8 @@ SECTIONS
         . = ALIGN(4);
     } >rom
 
-    /* Put the stack at the bottom of RAM, so that the application will
-     * crash on stack overflow instead of silently corrupting memory.
-     * See: http://blog.japaric.io/stack-overflow-protection/ */
+    /* GBA では、スタックがあふれても止まらず、EWRAM の末尾が黙って壊れる。
+     * 検出できないので、大きさには実測の最大値より十分な余裕を持たせる。 */
     .stack (NOLOAD) :
     {
         . = ALIGN(4);

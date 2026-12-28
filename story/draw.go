@@ -4,8 +4,8 @@ package main
 
 import (
 	"github.com/ryomak/gameboys/common/font"
-	"github.com/ryomak/gameboys/common/gba/display"
 	"github.com/ryomak/gameboys/common/gba/graphics"
+	"github.com/ryomak/gameboys/common/gba/screen"
 	"github.com/ryomak/gameboys/story/play"
 )
 
@@ -40,9 +40,7 @@ func show(v play.View) {
 	} else {
 		drawPage(v)
 	}
-	display.WaitForVBlank()
-	display.SetFrameBuffer(graphics.GetCurrentDrawBuffer())
-	graphics.SwapBuffers()
+	screen.Flip()
 }
 
 func drawTitle(v play.View) {
