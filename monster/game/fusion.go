@@ -41,16 +41,24 @@ func (g *Game) openSecondParent(a roster.Parent) {
 			b := others()[selected]
 			return nameAndLevel(g.monsterAt(a)) + "と、だれを合わせる？\n" + g.whereabouts(b) + "\n" + g.forecast(a, b)
 		},
-		pick: func(selected int) {
-			b := others()[selected]
-			g.openInheritance(a, func() string { return g.forecast(a, b) }, func(move int) {
-				a := roster.Parent{Place: a.Place, Index: a.Index, Move: move}
-				kept := "1つ目は　" + g.monsterAt(a).Moves[move].Name + "\n"
-				g.openInheritance(b, func() string { return kept + g.forecast(a, b) }, func(move int) {
-					g.confirmFusion(a, roster.Parent{Place: b.Place, Index: b.Index, Move: move})
-				})
-			})
-		},
+		pick: func(selected int) { g.openFirstMove(a, others()[selected]) },
+	})
+}
+
+func (g *Game) openFirstMove(a, b roster.Parent) {
+	note := func() string { return g.forecast(a, b) }
+	g.openInheritance(a, note, func(move int) {
+		g.openSecondMove(roster.Parent{Place: a.Place, Index: a.Index, Move: move}, b)
+	})
+}
+
+// openSecondMove は、b から受け継ぐ技を選ぶメニューを開く。a の技は選び終えているものとする。
+func (g *Game) openSecondMove(a, b roster.Parent) {
+	note := func() string {
+		return "1つ目は　" + g.monsterAt(a).Moves[a.Move].Name + "\n" + g.forecast(a, b)
+	}
+	g.openInheritance(b, note, func(move int) {
+		g.confirmFusion(a, roster.Parent{Place: b.Place, Index: b.Index, Move: move})
 	})
 }
 

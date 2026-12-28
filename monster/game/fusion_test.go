@@ -81,32 +81,26 @@ func TestForecastNamesOnlyDiscoveredSpecies(t *testing.T) {
 	r.Party = append(r.Party, battle.NewMonster(&battle.Hidaneko, 7))
 	r.Storage = append(r.Storage, battle.NewMonster(&battle.Watapoko, 4))
 	g := visitFusion(t, r)
-	forecast := func(known bool) {
+	// forecast は、2匹を選んで確認の画面まで進み、どの画面の予告も want であることを確かめる。
+	forecast := func(first, second int, want string) {
 		t.Helper()
-		for _, p := range []int{0, 2, 0, 0} { // ヒダネコとワタポコ
-			pick(t, g, p)
-			got := asked(g)
-			if strings.Contains(got, "モクヒツジ") != known {
-				t.Errorf("known = %v, but said %q", known, got)
-			}
+		pick(t, g, first)
+		for n := 0; n < second; n++ {
+			play(t, g, pressDown, release)
 		}
-		assertContains(t, asked(g), "生まれるのは", "Lv5")
-		if strings.Contains(asked(g), "生まれるのは　？") == known {
-			t.Errorf("known = %v, but said %q", known, asked(g))
+		assertContains(t, asked(g), want)
+		for n := 0; n < 3; n++ { // 相手の決定、1つ目の技、2つ目の技
+			play(t, g, pressA, release)
+			assertContains(t, asked(g), want)
 		}
+		assertContains(t, asked(g), "ヒダネコLv7", "ワタポコLv4")
 	}
-	forecast(false)
+	forecast(0, 2, "生まれるのは　？ Lv5")
 	pick(t, g, yes)
 	hear(t, g)
 	play(t, g, pressA, release, pressA, release)
 	// 残りは、手持ちがソヨスズメ、ヒダネコ、モクヒツジ、預かり所がツチコロン、ワタポコ。
-	pick(t, g, 1)
-	for n := 0; !strings.Contains(asked(g), "モクヒツジ"); n++ {
-		if n > 5 {
-			t.Fatal("the discovered species is never named")
-		}
-		play(t, g, pressDown, release)
-	}
+	forecast(1, 3, "生まれるのは　モクヒツジ Lv5")
 }
 
 func TestMetAndChosenSpeciesAreDiscovered(t *testing.T) {
