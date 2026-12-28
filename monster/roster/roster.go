@@ -101,6 +101,23 @@ func (r Roster) Swap(party, storage int) (Roster, bool) {
 	return swapped, true
 }
 
+// Reorder は、手持ちの a 番と b 番の順番を入れ替える。
+func (r Roster) Reorder(a, b int) (Roster, bool) {
+	if !inRange(r.Party, a) || !inRange(r.Party, b) {
+		return r, false
+	}
+	r.Party = with(r.Party)
+	r.Party[a], r.Party[b] = r.Party[b], r.Party[a]
+	return r, true
+}
+
+// WithMember は、手持ちの index 番を m に置き換えた Roster を返す。
+func (r Roster) WithMember(index int, m battle.Monster) Roster {
+	r.Party = with(r.Party)
+	r.Party[index] = m
+	return r
+}
+
 func canFight(party []battle.Monster) bool {
 	for _, m := range party {
 		if !m.Fainted() {
