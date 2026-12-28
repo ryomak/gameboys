@@ -105,3 +105,26 @@ func TestDrawImageClipsAndKeepsBackgroundUnderTransparentPixels(t *testing.T) {
 		})
 	}
 }
+
+func TestDrawTileMatchesDrawImage(t *testing.T) {
+	pix := make([]uint8, TileSize*TileSize)
+	for i := range pix {
+		pix[i] = uint8(i%251 + 1)
+	}
+	tile := NewTile(pix)
+	img := Image{Width: TileSize, Height: TileSize, Pix: pix}
+	for name, at := range map[string][2]int{
+		"inside": {20, 30}, "top left": {-4, -5}, "bottom right": {Width - 12, Height - 3},
+		"left of screen": {-TileSize, 0}, "right of screen": {Width, 0},
+		"above screen": {0, -TileSize}, "below screen": {0, Height},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got, want := New(), New()
+			got.DrawTile(&tile, at[0], at[1])
+			want.DrawImage(&img, at[0], at[1])
+			if got.Pix != want.Pix {
+				t.Fatalf("DrawTile at %v differs from DrawImage", at)
+			}
+		})
+	}
+}

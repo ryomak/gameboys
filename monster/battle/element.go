@@ -12,6 +12,15 @@ const (
 	elementCount
 )
 
+var elementNames = [elementCount]string{
+	Fire: "ひ", Grass: "くさ", Earth: "つち", Wind: "かぜ", Water: "みず",
+}
+
+// Name は、画面に出す名前を返す。
+func (e Element) Name() string {
+	return elementNames[e]
+}
+
 // Affinity は、技の属性と受ける側の属性の相性。
 type Affinity uint8
 

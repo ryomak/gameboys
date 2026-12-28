@@ -81,6 +81,7 @@ if keys.IsHeld(input.KeyRight) {
 **主な機能:**
 - `canvas.New()` - 作業用バッファを確保（起動時に関数の中で1回だけ呼ぶ）
 - `Canvas.Clear`、`SetPixel`、`FillRect`、`DrawImage` - 画面外を切り落として描画
+- `Canvas.DrawTile` - 透過しない 16x16 の絵（`NewTile` で作る）を高速に描画。x は4の倍数に切り捨てる
 - `screen.Init()` - Mode 4 を有効化
 - `screen.Present(c)` - 裏の面へ転送し、VBlank で表示を切り替え
 
@@ -103,6 +104,7 @@ screen.Present(c)
 - `Font.Wrap(s, width)` - 幅に合わせて折り返す。句読点や閉じ括弧を行頭に置かない
 - `Pages(lines, rows)` - 行数ごとにページへ分ける
 - `Box` - 文章枠。`Pages` で枠に合わせて分け、`Draw` で1ページを描く
+- `Menu` - 選択メニュー。`Update` に押した瞬間の入力を渡すと、決定か取り消しかを返す
 
 **使用例:**
 ```go

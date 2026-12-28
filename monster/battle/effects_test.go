@@ -242,7 +242,7 @@ func TestSwitchUsesTurnAndNewMonsterIsHit(t *testing.T) {
 	b, _ = turn(t, b, use(raiseAttack, poison), 1)
 	hpBefore := b.Parties[Player].Members[0].HP
 
-	next, events := turn(t, b, [2]Action{{SwitchTo, 1}, {UseMove, attack}}, 1)
+	next, events := turn(t, b, [2]Action{{Kind: SwitchTo, Index: 1}, {Kind: UseMove, Index: attack}}, 1)
 
 	if want := (Event{Kind: Switched, Side: Player, Member: 1, HP: 100}); events[0] != want {
 		t.Errorf("events[0] = %+v, want %+v", events[0], want)
@@ -258,7 +258,7 @@ func TestSwitchUsesTurnAndNewMonsterIsHit(t *testing.T) {
 		t.Error("Turn changed the battle it was called on")
 	}
 
-	back, events := turn(t, next, [2]Action{{SwitchTo, 0}, {UseMove, wait}}, 1)
+	back, events := turn(t, next, [2]Action{{Kind: SwitchTo, Index: 0}, {Kind: UseMove, Index: wait}}, 1)
 	returned := back.Parties[Player].Current()
 	if returned.Stages[AttackStat] != 0 {
 		t.Errorf("attack stage = %d after switching, want 0", returned.Stages[AttackStat])
@@ -274,12 +274,12 @@ func TestInvalidActionsAreRejected(t *testing.T) {
 	fainted.HP = 0
 	b := NewBattle([]Monster{versatile(1), fainted, versatile(1)}, []Monster{versatile(1)})
 	for name, a := range map[string]Action{
-		"active":          {SwitchTo, 0},
-		"fainted":         {SwitchTo, 1},
-		"negative member": {SwitchTo, -1},
-		"no such member":  {SwitchTo, 3},
-		"no such move":    {UseMove, 8},
-		"negative move":   {UseMove, -1},
+		"active":          {Kind: SwitchTo, Index: 0},
+		"fainted":         {Kind: SwitchTo, Index: 1},
+		"negative member": {Kind: SwitchTo, Index: -1},
+		"no such member":  {Kind: SwitchTo, Index: 3},
+		"no such move":    {Kind: UseMove, Index: 8},
+		"negative move":   {Kind: UseMove, Index: -1},
 	} {
 		rng := math.NewSource(1)
 		next, events := b.Turn([2]Action{a, {}}, rng)
@@ -404,7 +404,7 @@ func TestRandomBattlesAlwaysEnd(t *testing.T) {
 			}
 			var actions [2]Action
 			for s := range actions {
-				actions[s] = Action{ActionKind(pick.Intn(2)), pick.Intn(4)}
+				actions[s] = Action{Kind: ActionKind(pick.Intn(2)), Index: pick.Intn(4)}
 			}
 			b, _ = b.Turn(actions, rng)
 			_, over = b.Winner()

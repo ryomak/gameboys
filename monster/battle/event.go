@@ -15,6 +15,12 @@ const (
 	AilmentEnded                    // Side の Ailment が治った
 	Immobilized                     // Side が Ailment で技を使えなかった
 	NoEffect                        // 直前の技の効果が、Side に対して何も起きなかった
+	ItemUsed                        // Side が Item を使った。味方に使う道具なら、相手は手持ちの Member 番の個体
+	Healed                          // Side の手持ちの Member 番の個体が回復し、残りが HP になった
+	Cured                           // Side の手持ちの Member 番の個体の Ailment が、道具で治った
+	Caught                          // Side の場の個体が捕まった
+	BrokeFree                       // Side の場の個体が、捕まらずに抜け出した
+	Fled                            // Side が逃げた
 )
 
 // Event は、画面が順に表示する出来事。Kind の説明にない項目はゼロ値になる。
@@ -29,4 +35,5 @@ type Event struct {
 	Stat        Stat
 	StageChange int
 	Ailment     Ailment
+	Item        Item
 }

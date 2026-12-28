@@ -1,0 +1,299 @@
+package game
+
+import (
+	"github.com/ryomak/gameboys/common/canvas"
+	"github.com/ryomak/gameboys/monster/field"
+)
+
+// fieldArt は、マップの画面で使う絵。
+type fieldArt struct {
+	tiles [field.TileCount]canvas.Tile
+	hero  [field.DirectionCount]canvas.Image
+}
+
+// newFieldArt は、文字で書いた絵を色番号に直す。
+//
+// 絵を文字列の定数で持ち、起動時に直すのは、IWRAM を使わないため。
+// 文字列は ROM に、直した結果はヒープ（EWRAM）に置かれる。
+func newFieldArt() *fieldArt {
+	art := &fieldArt{}
+	for i, drawing := range tileDrawings {
+		art.tiles[i] = canvas.NewTile(pixels(drawing))
+	}
+	right := pixels(heroRight)
+	art.hero = [field.DirectionCount]canvas.Image{
+		field.Down:  heroImage(pixels(heroDown)),
+		field.Up:    heroImage(pixels(heroUp)),
+		field.Left:  heroImage(mirrored(right)),
+		field.Right: heroImage(right),
+	}
+	return art
+}
+
+func heroImage(pix []uint8) canvas.Image {
+	return canvas.Image{Width: canvas.TileSize, Height: canvas.TileSize, Transparent: colorNone, Pix: pix}
+}
+
+func pixels(drawing string) []uint8 {
+	pix := make([]uint8, len(drawing))
+	for i := range pix {
+		pix[i] = colorOf(drawing[i])
+	}
+	return pix
+}
+
+func mirrored(pix []uint8) []uint8 {
+	flipped := make([]uint8, len(pix))
+	for i := range pix {
+		flipped[i] = pix[i^(canvas.TileSize-1)]
+	}
+	return flipped
+}
+
+func colorOf(symbol byte) uint8 {
+	switch symbol {
+	case 'g':
+		return colorGrass
+	case 'G':
+		return colorTuft
+	case 'p':
+		return colorPath
+	case 'P':
+		return colorPebble
+	case 'w':
+		return colorWater
+	case 'W':
+		return colorWave
+	case 't':
+		return colorTrunk
+	case 'r':
+		return colorRoof
+	case 'R':
+		return colorRoofLine
+	case 'c':
+		return colorWall
+	case 'f':
+		return colorPetal
+	case 's':
+		return colorSkin
+	case 'h':
+		return colorHair
+	case 'u':
+		return colorShirt
+	case 'y':
+		return colorHat
+	case 'k':
+		return colorOutline
+	}
+	return colorNone
+}
+
+var tileDrawings = [field.TileCount]string{
+	field.Ground: "" +
+		"gggggggggggggggg" +
+		"gggggggggggggggg" +
+		"gggGgggggggggggg" +
+		"ggggGgGggggggggg" +
+		"gggggGgggggggggg" +
+		"gggggggggggggggg" +
+		"gggggggggggggggg" +
+		"gggggggggggggggg" +
+		"gggggggggggggggg" +
+		"ggggggggggGggggg" +
+		"gggggggggggGgGgg" +
+		"ggggggggggggGggg" +
+		"gggggggggggggggg" +
+		"gggggggggggggggg" +
+		"gggggggggggggggg" +
+		"gggggggggggggggg",
+	field.Path: "" +
+		"pppppppppppppppp" +
+		"pppppppppppppppp" +
+		"ppPPpppppppppppp" +
+		"pppppppppppppppp" +
+		"pppppppppppPpppp" +
+		"pppppppppppppppp" +
+		"pppppppppppppppp" +
+		"pppppPpppppppppp" +
+		"pppppppppppppppp" +
+		"pppppppppppppPPp" +
+		"pppppppppppppppp" +
+		"pppppppppppppppp" +
+		"pppPpppppppppppp" +
+		"ppppppppPPpppppp" +
+		"pppppppppppppppp" +
+		"pppppppppppppppp",
+	field.Flower: "" +
+		"gggggggggggggggg" +
+		"gggffggggggggggg" +
+		"ggfyyfgggggggggg" +
+		"ggfyyfgggggggggg" +
+		"gggffggggggggggg" +
+		"gggGgggggggffggg" +
+		"gggGGgggggfyyfgg" +
+		"gggGggggggfyyfgg" +
+		"gggggggggggffggg" +
+		"ggggggggggggGggg" +
+		"gggggffggggGGggg" +
+		"ggggfyyfggggGggg" +
+		"ggggfyyfgggggggg" +
+		"gggggffggggggggg" +
+		"gggggGgggggggggg" +
+		"gggggGGggggggggg",
+	field.TallGrass: "" +
+		"gggGggggggggGggg" +
+		"gGgGgGgggGggGggG" +
+		"gGGGgGgggGGgGgGG" +
+		"ggGGGGggggGGGGGg" +
+		"GgGGGgGgGgGGGGgg" +
+		"GGgGGGGgGGgGGgGG" +
+		"gGGGGGgggGGGGGGg" +
+		"ggGGGggggggGGGgg" +
+		"ggggGgggggggGggg" +
+		"gGggGgGgggGgGgGg" +
+		"gGGgGGGgggGGGgGg" +
+		"ggGGGGggGgGGGGgg" +
+		"GgGGGGgGGGgGGGgG" +
+		"GGgGGgGGgGGGGgGG" +
+		"gGGGGGGgggGGGGGg" +
+		"ggGGGGggggggGGgg",
+	field.Tree: "" +
+		"gggggkkkkkkggggg" +
+		"gggkkGGGGGGkkggg" +
+		"ggkGGGgGGGGGGkgg" +
+		"gkGGgggGGGGGGGkg" +
+		"gkGGGgGGGGgGGGkg" +
+		"kGGGGGGGGgggGGGk" +
+		"kGGgGGGGGGgGGGGk" +
+		"kGgggGGGGGGGGGGk" +
+		"kGGgGGGGGGGGgGGk" +
+		"gkGGGGGgGGGgggkg" +
+		"gkkGGGgggGGGgkkg" +
+		"ggkkkGGgGGGkkkgg" +
+		"ggGGkkkttkkkGGgg" +
+		"ggGGGGkttkGGGGgg" +
+		"gggGGkttttkGGggg" +
+		"gggggkkkkkkggggg",
+	field.Water: "" +
+		"wwwwwwwwwwwwwwww" +
+		"wwwwwwwwwwwwwwww" +
+		"wwwWWWwwwwwwwwww" +
+		"wwWwwwWwwwwwwwww" +
+		"wwwwwwwwwwwwwwww" +
+		"wwwwwwwwwwwwwwww" +
+		"wwwwwwwwwwWWWwww" +
+		"wwwwwwwwwWwwwWww" +
+		"wwwwwwwwwwwwwwww" +
+		"wwwwwwwwwwwwwwww" +
+		"wwwwWWWwwwwwwwww" +
+		"wwwWwwwWwwwwwwww" +
+		"wwwwwwwwwwwwwwww" +
+		"wwwwwwwwwwwwwwww" +
+		"wwwwwwwwwwwwWWww" +
+		"wwwwwwwwwwwWwwWw",
+	field.Roof: "" +
+		"rrrrrrrRrrrrrrrR" +
+		"rrrrrrrRrrrrrrrR" +
+		"rrrrrrrRrrrrrrrR" +
+		"RRRRRRRRRRRRRRRR" +
+		"rrrRrrrrrrrRrrrr" +
+		"rrrRrrrrrrrRrrrr" +
+		"rrrRrrrrrrrRrrrr" +
+		"RRRRRRRRRRRRRRRR" +
+		"rrrrrrrRrrrrrrrR" +
+		"rrrrrrrRrrrrrrrR" +
+		"rrrrrrrRrrrrrrrR" +
+		"RRRRRRRRRRRRRRRR" +
+		"rrrRrrrrrrrRrrrr" +
+		"rrrRrrrrrrrRrrrr" +
+		"rrrRrrrrrrrRrrrr" +
+		"RRRRRRRRRRRRRRRR",
+	field.Wall: "" +
+		"kkkkkkkkkkkkkkkk" +
+		"cccccccccccccccc" +
+		"cccccccccccccccc" +
+		"ccccttttttttcccc" +
+		"cccctWWttWWtcccc" +
+		"cccctWWttWWtcccc" +
+		"ccccttttttttcccc" +
+		"cccctWWttWWtcccc" +
+		"cccctWWttWWtcccc" +
+		"ccccttttttttcccc" +
+		"cccccccccccccccc" +
+		"cccccccccccccccc" +
+		"cccccccccccccccc" +
+		"PPPPPPPPPPPPPPPP" +
+		"PPPPPPPPPPPPPPPP" +
+		"kkkkkkkkkkkkkkkk",
+	field.Door: "" +
+		"kkkkkkkkkkkkkkkk" +
+		"cccccccccccccccc" +
+		"ccckkkkkkkkkkkcc" +
+		"cccktttttttttkcc" +
+		"cccktttttttttkcc" +
+		"cccktttttttttkcc" +
+		"cccktttttttttkcc" +
+		"cccktttttttttkcc" +
+		"cccktttttttytkcc" +
+		"cccktttttttytkcc" +
+		"cccktttttttttkcc" +
+		"cccktttttttttkcc" +
+		"cccktttttttttkcc" +
+		"PPPktttttttttkPP" +
+		"PPPktttttttttkPP" +
+		"kkkkkkkkkkkkkkkk",
+}
+
+const (
+	heroDown = "" +
+		"................" +
+		".....kkkkkk....." +
+		"....kyyyyyyk...." +
+		"...kyyyyyyyyk..." +
+		"...kyyyyyyyyk..." +
+		".kkkkkkkkkkkkkk." +
+		"...khsssssshk..." +
+		"...kskssssksk..." +
+		"...kskssssksk..." +
+		"....kssssssk...." +
+		"...kuuuuuuuuk..." +
+		"..kskuuuuuuksk.." +
+		"..kkkuuuuuukkk.." +
+		"....kuukkuuk...." +
+		"....kttkkttk...." +
+		".....kk..kk....."
+	heroUp = "" +
+		"................" +
+		".....kkkkkk....." +
+		"....kyyyyyyk...." +
+		"...kyyyyyyyyk..." +
+		"...kyyyyyyyyk..." +
+		".kkkkkkkkkkkkkk." +
+		"...khhhhhhhhk..." +
+		"...khhhhhhhhk..." +
+		"...khhhhhhhhk..." +
+		"....khhhhhhk...." +
+		"...kuuuuuuuuk..." +
+		"..kskuuuuuuksk.." +
+		"..kkkuuuuuukkk.." +
+		"....kuukkuuk...." +
+		"....kttkkttk...." +
+		".....kk..kk....."
+	heroRight = "" +
+		"................" +
+		".....kkkkkk....." +
+		"....kyyyyyyk...." +
+		"...kyyyyyyyyk..." +
+		"...kyyyyyyyyk..." +
+		"..kkkkkkkkkkkkk." +
+		"....khhhsssk...." +
+		"....khhhsksk...." +
+		"....khhsskskk..." +
+		".....ksssssk...." +
+		"....kuuuuuuk...." +
+		"....kuuksuuk...." +
+		"....kuuksuuk...." +
+		"....kuukkuuk...." +
+		"....kttkktttk..." +
+		".....kk..kkk...."
+)

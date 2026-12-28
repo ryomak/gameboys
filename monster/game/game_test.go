@@ -1,10 +1,11 @@
 package game
 
 import (
-	"image"
 	"testing"
 
 	"github.com/ryomak/gameboys/common/canvas"
+	"github.com/ryomak/gameboys/monster/battle"
+	"github.com/ryomak/gameboys/monster/field"
 )
 
 func render(g *Game) [canvas.Width * canvas.Height]uint8 {
@@ -14,104 +15,215 @@ func render(g *Game) [canvas.Width * canvas.Height]uint8 {
 	return c.Pix
 }
 
-// newField は、タイトルで決定を押して始めた状態を返す。
-func newField() *Game {
+var (
+	pressA    = Input{Confirm: true}
+	pressB    = Input{Cancel: true}
+	pressDown = Input{Down: true}
+	release   = Input{}
+)
+
+// play は入力を順に渡す。描き直しが要らないと返したのに画面が変わったら失敗にする。
+func play(t *testing.T, g *Game, inputs ...Input) {
+	t.Helper()
+	before := render(g)
+	for i, in := range inputs {
+		changed := g.Update(in)
+		after := render(g)
+		if !changed && after != before {
+			t.Fatalf("input %d %+v: screen changed although Update() = false", i, in)
+		}
+		before = after
+	}
+}
+
+// newWalk は、相棒を選び終えて町に立った状態を返す。
+func newWalk(t *testing.T) *Game {
+	t.Helper()
 	g := New()
-	g.Update(Input{Confirm: true})
+	play(t, g, pressA, pressA, pressA)
 	return g
 }
 
-func TestTitleWaitsForConfirmThenStartsField(t *testing.T) {
+// hold は、in を押したまま、主人公が1マス歩き終えるか、動けないと分かるまで進める。
+func hold(t *testing.T, g *Game, in Input) {
+	t.Helper()
+	play(t, g, in)
+	for g.walkLeft > 0 {
+		play(t, g, in)
+	}
+}
+
+func TestTitleWaitsForConfirm(t *testing.T) {
 	g := New()
 	title := render(g)
-	if g.Update(Input{Up: true, Left: true}) || render(g) != title {
+	play(t, g, Input{Up: true, Left: true}, pressB)
+	if render(g) != title {
 		t.Fatal("title screen changed without confirm")
 	}
-	if !g.Update(Input{Confirm: true}) {
-		t.Fatal("Update() = false, want true when the game starts")
-	}
+	play(t, g, pressA)
 	if render(g) == title {
 		t.Fatal("title screen is still shown after confirm")
 	}
 }
 
-// visibleMonster は、モンスターのいない画面と違う画素を囲む範囲を返す。
-func visibleMonster(g *Game) image.Rectangle {
-	field := render(&Game{x: -monster.Width})
-	var visible image.Rectangle
-	for i, color := range render(g) {
-		if color != field[i] {
-			x, y := i%canvas.Width, i/canvas.Width
-			visible = visible.Union(image.Rect(x, y, x+1, y+1))
+func TestOnlyTheChosenPartnerJoinsAndTheGameStartsInTown(t *testing.T) {
+	for i, want := range battle.Starters {
+		g := New()
+		play(t, g, pressA)
+		for n := 0; n < i; n++ {
+			play(t, g, pressDown, release)
+		}
+		play(t, g, pressA)
+		if len(g.roster.Party) != 0 {
+			t.Fatal("the partner joined before the choice was confirmed")
+		}
+		play(t, g, pressA)
+		if party := g.roster.Party; len(party) != 1 || party[0].Species != want || len(g.roster.Storage) != 0 {
+			t.Errorf("choice %d: roster = %+v, want only %s", i, g.roster, want.Name)
+		}
+		if g.walker.Map != field.Town {
+			t.Errorf("choice %d: started on map %d, want the town", i, g.walker.Map)
 		}
 	}
-	return visible
 }
 
-func TestHeldDirectionMovesMonsterOnePixelPerFrame(t *testing.T) {
-	for name, tt := range map[string]struct {
-		in   Input
-		move image.Point
-	}{
-		"up":        {Input{Up: true}, image.Pt(0, -1)},
-		"down":      {Input{Down: true}, image.Pt(0, 1)},
-		"left":      {Input{Left: true}, image.Pt(-1, 0)},
-		"right":     {Input{Right: true}, image.Pt(1, 0)},
-		"up right":  {Input{Up: true, Right: true}, image.Pt(1, -1)},
-		"down left": {Input{Down: true, Left: true}, image.Pt(-1, 1)},
+func TestPartnerChoiceCanBeTakenBack(t *testing.T) {
+	g := New()
+	title := render(g)
+	play(t, g, pressA, pressDown)
+	choosing := render(g)
+	for name, back := range map[string][]Input{
+		"cancel": {pressA, pressB}, "choose no": {pressA, pressDown, release, pressA},
 	} {
-		t.Run(name, func(t *testing.T) {
-			g := newField()
-			want := visibleMonster(g)
-			for frame := 1; frame <= 3; frame++ {
-				if !g.Update(tt.in) {
-					t.Fatal("Update() = false, want true when the monster moves")
-				}
-				want = want.Add(tt.move)
-				if got := visibleMonster(g); got != want {
-					t.Fatalf("frame %d: monster at %v, want %v", frame, got, want)
-				}
-			}
-		})
+		play(t, g, release)
+		play(t, g, back...)
+		if render(g) != choosing || len(g.roster.Party) != 0 {
+			t.Fatalf("%s: did not return to the same choice", name)
+		}
+	}
+	play(t, g, pressB)
+	if render(g) != title {
+		t.Fatal("cancel on the list did not return to the title")
 	}
 }
 
-func TestNoRedrawNeededWhenNothingMoves(t *testing.T) {
-	for name, in := range map[string]Input{
-		"no input": {}, "opposite directions": {Up: true, Down: true, Left: true, Right: true},
-	} {
-		t.Run(name, func(t *testing.T) {
-			g := newField()
-			before := render(g)
-			if g.Update(in) {
-				t.Fatal("Update() = true, want false")
-			}
-			if render(g) != before {
-				t.Fatal("screen changed although Update() reported no change")
-			}
-		})
+func TestHeldDirectionMovesTheMenuOnlyOnce(t *testing.T) {
+	g := New()
+	play(t, g, pressA, pressDown)
+	once := render(g)
+	for i := 0; i < 100; i++ {
+		play(t, g, pressDown)
+	}
+	if render(g) != once {
+		t.Fatal("menu kept moving while the key was held")
 	}
 }
 
-func TestMonsterStopsHalfOutsideTheScreen(t *testing.T) {
-	const half = 8 // 絵は 16x16
-	for name, tt := range map[string]struct {
-		in   Input
-		want image.Rectangle
-	}{
-		"top left":     {Input{Up: true, Left: true}, image.Rect(0, 0, half, half)},
-		"bottom right": {Input{Down: true, Right: true}, image.Rect(canvas.Width-half, canvas.Height-half, canvas.Width, canvas.Height)},
-	} {
-		t.Run(name, func(t *testing.T) {
-			g := newField()
-			for i := 0; g.Update(tt.in); i++ {
-				if i > canvas.Width+canvas.Height {
-					t.Fatal("monster never stops")
+func TestTapWalksExactlyOneCell(t *testing.T) {
+	g := newWalk(t)
+	from := g.walker.Position
+	play(t, g, Input{Right: true})
+	for i := 0; i < 100; i++ {
+		play(t, g, release)
+	}
+	from.X++
+	if g.walker.Position != from {
+		t.Fatalf("at %+v, want %+v", g.walker.Position, from)
+	}
+}
+
+func TestBlockedStepNeedsNoRedraw(t *testing.T) {
+	g := newWalk(t)
+	g.walker.X, g.walker.Y = 1, 1
+	hold(t, g, Input{Up: true})
+	if g.Update(Input{Up: true}) {
+		t.Fatal("Update() = true while pushing against a tree")
+	}
+	if g.walker.X != 1 || g.walker.Y != 1 {
+		t.Fatalf("walked into a tree: %+v", g.walker.Position)
+	}
+}
+
+func TestNewestOfTwoHeldDirectionsWins(t *testing.T) {
+	g := newWalk(t)
+	from := g.walker.Position
+	hold(t, g, Input{Right: true})
+	hold(t, g, Input{Right: true, Down: true})
+	hold(t, g, Input{Right: true, Down: true})
+	hold(t, g, Input{Right: true})
+	from.X += 2
+	from.Y += 2
+	if g.walker.Position != from {
+		t.Fatalf("at %+v, want %+v", g.walker.Position, from)
+	}
+}
+
+func TestScreenStopsAtTheEdgesOfTheMap(t *testing.T) {
+	const size = canvas.TileSize
+	g := newWalk(t)
+	for _, id := range []field.MapID{field.Town, field.Grassland} {
+		m := id.Get()
+		width, height := m.Size()
+		right, bottom := width*size-canvas.Width, height*size-canvas.Height
+		for name, tt := range map[string]struct{ x, y, cameraX, cameraY int }{
+			"top left":     {1, 1, 0, 0},
+			"top right":    {width - 2, 1, right, 0},
+			"bottom left":  {1, height - 2, 0, bottom},
+			"bottom right": {width - 2, height - 2, right, bottom},
+		} {
+			g.walker.Position = field.Position{Map: id, X: tt.x, Y: tt.y}
+			want := canvas.New()
+			for y := 0; y < height; y++ {
+				for x := 0; x < width; x++ {
+					want.DrawTile(&g.art.tiles[m.At(x, y)], x*size-tt.cameraX, y*size-tt.cameraY)
 				}
 			}
-			if got := visibleMonster(g); got != tt.want {
-				t.Fatalf("visible part = %v, want %v", got, tt.want)
+			want.DrawImage(&g.art.hero[g.walker.Facing], tt.x*size-tt.cameraX, tt.y*size-tt.cameraY)
+			if render(g) != want.Pix {
+				t.Errorf("map %d %s: the screen does not stop at the edge of the map", id, name)
 			}
-		})
+		}
+	}
+}
+
+// meet は、frames フレーム待って始め、草むらを往復して、出会った個体を順に返す。
+func meet(t *testing.T, frames, count int) (met []battle.Monster) {
+	t.Helper()
+	g := New()
+	for i := 0; i < frames; i++ {
+		g.Update(release)
+	}
+	play(t, g, pressA, pressA, pressA)
+	g.walker.Position = field.Position{Map: field.Grassland, X: 8, Y: 3}
+	for in := (Input{Right: true}); len(met) < count; in.Left, in.Right = in.Right, in.Left {
+		g.Update(in)
+		for g.walkLeft > 0 {
+			g.Update(in)
+		}
+		if g.scene != encounterScene {
+			continue
+		}
+		at := g.walker.Position
+		if g.Update(Input{Right: true, Left: true}) || g.walker.Position != at {
+			t.Fatal("walked on before the encounter was closed")
+		}
+		met = append(met, g.wild)
+		play(t, g, pressA)
+	}
+	return met
+}
+
+func TestEncountersDependOnTimeSpentOnTheTitle(t *testing.T) {
+	const count = 20
+	a, again, b := meet(t, 100, count), meet(t, 100, count), meet(t, 101, count)
+	differs := false
+	for i := range a {
+		if a[i].Species != again[i].Species || a[i].Level != again[i].Level {
+			t.Fatal("the same time on the title gave different encounters")
+		}
+		differs = differs || a[i].Species != b[i].Species || a[i].Level != b[i].Level
+	}
+	if !differs {
+		t.Error("a different time on the title gave the same encounters")
 	}
 }

@@ -12,6 +12,19 @@ const (
 	colorEye
 	colorWindow
 	colorText
+	colorPath
+	colorPebble
+	colorWater
+	colorWave
+	colorTrunk
+	colorRoof
+	colorRoofLine
+	colorWall
+	colorPetal
+	colorSkin
+	colorHair
+	colorShirt
+	colorHat
 )
 
 // Palette は色番号ごとの RGB（各 0〜255）。
@@ -25,6 +38,20 @@ var Palette = [...][3]uint8{
 	colorEye:     {248, 248, 248},
 	colorWindow:  {24, 32, 72},
 	colorText:    {248, 248, 248},
+
+	colorPath:     {224, 200, 144},
+	colorPebble:   {192, 160, 104},
+	colorWater:    {72, 136, 224},
+	colorWave:     {152, 200, 248},
+	colorTrunk:    {128, 80, 48},
+	colorRoof:     {200, 88, 72},
+	colorRoofLine: {144, 56, 56},
+	colorWall:     {240, 224, 192},
+	colorPetal:    {248, 152, 184},
+	colorSkin:     {248, 208, 168},
+	colorHair:     {96, 56, 40},
+	colorShirt:    {56, 104, 184},
+	colorHat:      {240, 208, 88},
 }
 
 var monster = newMonster()

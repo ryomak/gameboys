@@ -2,71 +2,89 @@
 // 「作業用バッファに描く」Draw に分けて持つ。ハードウェアには触れない。
 package game
 
-import "github.com/ryomak/gameboys/common/canvas"
+import (
+	"github.com/ryomak/gameboys/common/canvas"
+	"github.com/ryomak/gameboys/common/math"
+	"github.com/ryomak/gameboys/common/text"
+	"github.com/ryomak/gameboys/monster/battle"
+	"github.com/ryomak/gameboys/monster/field"
+	"github.com/ryomak/gameboys/monster/roster"
+)
 
-// Input は1フレーム分の入力。true は押している間を表す。
+// Input は1フレーム分の入力。
 type Input struct {
-	Up, Down, Left, Right bool
-	Confirm               bool // 決定。押した瞬間だけ true
+	Up, Down, Left, Right bool // 押している間 true
+	Confirm, Cancel       bool // 押した瞬間だけ true
 }
+
+type scene uint8
+
+const (
+	titleScene     scene = iota
+	partnerScene         // 相棒を選んでいる
+	confirmScene         // 選んだ相棒でよいかを確かめている
+	walkScene            // マップを歩いている
+	encounterScene       // 野生のモンスターに出会った
+)
 
 // Game は画面の状態。
 type Game struct {
-	title bool // タイトル画面を出している
-	x, y  int  // モンスターの左上
+	scene scene
+	prev  Input // 前のフレームの入力
+	art   *fieldArt
+
+	titleFrames uint32 // タイトルを出していたフレーム数。乱数の種にする
+	rng         *math.Source
+
+	partners text.Menu
+	yesNo    text.Menu
+	roster   roster.Roster
+
+	walker   field.Walker
+	heading  field.Direction // 最後に押した向き
+	walkLeft int             // いまのマスに着くまでの残りの画素数
+	wild     battle.Monster  // 出会った野生のモンスター
 }
 
-// New は、タイトル画面を出し、モンスターを画面の中央に置いた状態を返す。
+// New は、タイトル画面を出した状態を返す。
 func New() *Game {
-	return &Game{
-		title: true,
-		x:     (canvas.Width - monster.Width) / 2,
-		y:     (canvas.Height - monster.Height) / 2,
-	}
+	return &Game{art: newFieldArt()}
 }
 
 // Update は状態を1フレーム進め、描き直しが要るかを返す。
 func (g *Game) Update(in Input) bool {
-	if g.title {
-		g.title = !in.Confirm
-		return in.Confirm
+	menu := text.MenuInput{
+		Up: in.Up && !g.prev.Up, Down: in.Down && !g.prev.Down,
+		Confirm: in.Confirm, Cancel: in.Cancel,
 	}
-	x := move(g.x, in.Left, in.Right, monster.Width, canvas.Width)
-	y := move(g.y, in.Up, in.Down, monster.Height, canvas.Height)
-	changed := x != g.x || y != g.y
-	g.x, g.y = x, y
+	changed := false
+	switch g.scene {
+	case titleScene:
+		changed = g.updateTitle(in)
+	case partnerScene:
+		changed = g.updatePartner(menu)
+	case confirmScene:
+		changed = g.updateConfirm(menu)
+	case walkScene:
+		changed = g.updateWalk(in)
+	case encounterScene:
+		changed = g.updateEncounter(in)
+	}
+	g.prev = in
 	return changed
 }
 
-// move は1画素動かす。絵の半分が画面の外に出たところで止める。
-func move(pos int, back, forward bool, size, limit int) int {
-	if back {
-		pos--
-	}
-	if forward {
-		pos++
-	}
-	return min(max(pos, -size/2), limit-size/2)
-}
-
-const (
-	horizonY  = 48
-	tileSize  = 16
-	tuftWidth = 3
-)
-
 // Draw は画面全体を描く。
 func (g *Game) Draw(c *canvas.Canvas) {
-	if g.title {
+	switch g.scene {
+	case titleScene:
 		drawTitle(c)
-		return
+	case partnerScene, confirmScene:
+		g.drawPartner(c)
+	case walkScene:
+		g.drawField(c)
+	case encounterScene:
+		g.drawField(c)
+		g.drawEncounter(c)
 	}
-	c.FillRect(0, 0, canvas.Width, horizonY, colorSky)
-	c.FillRect(0, horizonY, canvas.Width, canvas.Height-horizonY, colorGrass)
-	for y := horizonY + tileSize/2; y < canvas.Height; y += tileSize {
-		for x := tileSize / 2; x < canvas.Width; x += tileSize {
-			c.FillRect(x, y, tuftWidth, 1, colorTuft)
-		}
-	}
-	c.DrawImage(&monster, g.x, g.y)
 }

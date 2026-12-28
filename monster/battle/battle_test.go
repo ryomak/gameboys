@@ -264,6 +264,9 @@ func TestSpeciesDataIsUsable(t *testing.T) {
 		if attacks == 0 || supports == 0 || attacks+supports != len(s.Moves) {
 			t.Errorf("%s has %d attacks and %d supports in %d moves", s.Name, attacks, supports, len(s.Moves))
 		}
+		if s.CatchRate < 1 || s.CatchRate > 100 {
+			t.Errorf("%s has catch rate %d, want 1 to 100", s.Name, s.CatchRate)
+		}
 		m := NewMonster(s, 5)
 		if m.HP <= 0 || m.HP != m.Stats.MaxHP || m.Stats.Attack <= 0 || m.Stats.Defense <= 0 || m.Stats.Speed <= 0 {
 			t.Errorf("%s has unusable stats: %+v", s.Name, m)
