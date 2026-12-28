@@ -44,7 +44,7 @@ func (r Roster) Add(m battle.Monster) (Roster, Place) {
 }
 
 // AfterBattle は、r.Party で始めた戦闘の結果を映した Roster と、捕まえた個体の行き先を返す。
-// 手持ちの HP は戦闘が終わったときの値になる。捕まえていなければ、行き先は Nowhere。
+// 手持ちの HP、経験値、レベル、能力、技は、b が持つ値になる。捕まえていなければ、行き先は Nowhere。
 func (r Roster) AfterBattle(b battle.Battle) (Roster, Place) {
 	members := b.Parties[battle.Player].Members
 	r.Party = make([]battle.Monster, len(members))
