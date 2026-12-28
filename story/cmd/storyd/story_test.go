@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -16,7 +15,6 @@ import (
 	"github.com/ryomak/gameboys/story/background"
 	"github.com/ryomak/gameboys/story/engine"
 	"github.com/ryomak/gameboys/story/message"
-	"github.com/ryomak/gameboys/story/protocol"
 )
 
 var testStage = engine.Stage{Name: "古い洋館の謎", Description: "霧の丘の洋館。"}
@@ -28,7 +26,7 @@ func firstScene(number uint32) message.Request {
 	}
 }
 
-func send(t *testing.T, conn net.Conn, r message.Request) {
+func send(t *testing.T, conn *client, r message.Request) {
 	t.Helper()
 	frame, err := message.EncodeRequest(r)
 	if err != nil {
@@ -39,29 +37,16 @@ func send(t *testing.T, conn net.Conn, r message.Request) {
 	}
 }
 
-func receive(t *testing.T, conn net.Conn) message.Reply {
+func receive(t *testing.T, conn *client) message.Reply {
 	t.Helper()
-	header := make([]byte, protocol.HeaderSize)
-	if _, err := io.ReadFull(conn, header); err != nil {
-		t.Fatal(err)
-	}
-	length := int(header[8]) | int(header[9])<<8
-	data := append(header, make([]byte, length)...)
-	if _, err := io.ReadFull(conn, data[protocol.HeaderSize:]); err != nil {
-		t.Fatal(err)
-	}
-	m, _, err := protocol.Decode(data)
-	if err != nil {
-		t.Fatal(err)
-	}
-	r, err := message.DecodeReply(m)
+	r, err := message.DecodeReply(conn.next(t))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return r
 }
 
-func ask(t *testing.T, conn net.Conn, r message.Request) message.Body {
+func ask(t *testing.T, conn *client, r message.Request) message.Body {
 	t.Helper()
 	send(t, conn, r)
 	reply := receive(t, conn)
