@@ -26,8 +26,7 @@ func TestCommittedDataMatchesPictures(t *testing.T) {
 
 // 変換した絵を ROM 側で広げると、描いた通りの画素と色に戻る。
 func TestDrawnPictureMatchesSource(t *testing.T) {
-	for i, p := range pictures() {
-		id := background.ID(i + 1)
+	for id, p := range pictures() {
 		got := canvas.New()
 		if !background.Draw(got, id) {
 			t.Fatalf("Draw(%d) = false", id)
@@ -48,17 +47,21 @@ func TestDrawnPictureMatchesSource(t *testing.T) {
 
 func TestEncodeRejectsBrokenPictures(t *testing.T) {
 	plain := picture{paint: func(painter) {}}
-	fill := func(first picture) []picture {
-		all := []picture{first}
-		for len(all) < background.Count {
-			all = append(all, plain)
+	fill := func(first picture) map[background.ID]picture {
+		all := map[background.ID]picture{1: first}
+		for id := background.ID(2); id.Valid(); id++ {
+			all[id] = plain
 		}
 		return all
 	}
-	tests := map[string][]picture{
-		"枚数が足りない": {plain},
-		"色が範囲の外":  fill(picture{colors: [background.Colors]rgb{{32, 0, 0}}, paint: plain.paint}),
-		"画素が8色の外": fill(picture{paint: func(p painter) { p.SetPixel(1, 0, background.Colors) }}),
+	unlisted := fill(plain)
+	delete(unlisted, 1)
+	unlisted[background.None] = plain
+	tests := map[string]map[background.ID]picture{
+		"枚数が足りない":  {1: plain},
+		"番号が一覧にない": unlisted,
+		"色が範囲の外":   fill(picture{colors: [background.Colors]rgb{{32, 0, 0}}, paint: plain.paint}),
+		"画素が8色の外":  fill(picture{paint: func(p painter) { p.SetPixel(1, 0, background.Colors) }}),
 	}
 	for name, all := range tests {
 		if _, err := encode(all); err == nil {

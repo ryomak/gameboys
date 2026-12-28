@@ -39,8 +39,8 @@ func run(out, preview string) error {
 	if preview == "" {
 		return nil
 	}
-	for i, p := range pictures() {
-		path := filepath.Join(preview, fmt.Sprintf("%02d.png", i+1))
+	for id, p := range pictures() {
+		path := filepath.Join(preview, fmt.Sprintf("%02d.png", id))
 		if err := writePNG(path, p); err != nil {
 			return fmt.Errorf("確認用の PNG の書き出し: %w", err)
 		}
@@ -57,12 +57,25 @@ type picture struct {
 // rgb は GBA の色。各成分は 0〜31。
 type rgb struct{ r, g, b uint8 }
 
-// pictures は、背景の番号順に絵を返す。
-func pictures() []picture {
-	return []picture{
-		mansionHall(), mansionRoom(), mansionStairs(), mansionClockwork(),
-		shipCorridor(), shipCockpit(), shipEngine(), shipSpace(), shipCargo(),
-		kingdomMeadow(), kingdomCastle(), kingdomForest(), kingdomCave(), kingdomSpring(),
+// pictures は、背景の番号ごとの絵を返す。
+func pictures() map[background.ID]picture {
+	return map[background.ID]picture{
+		background.MansionHall:      mansionHall(),
+		background.MansionRoom:      mansionRoom(),
+		background.MansionStairs:    mansionStairs(),
+		background.MansionClockwork: mansionClockwork(),
+
+		background.ShipCorridor: shipCorridor(),
+		background.ShipCockpit:  shipCockpit(),
+		background.ShipEngine:   shipEngine(),
+		background.ShipSpace:    shipSpace(),
+		background.ShipCargo:    shipCargo(),
+
+		background.KingdomMeadow: kingdomMeadow(),
+		background.KingdomCastle: kingdomCastle(),
+		background.KingdomForest: kingdomForest(),
+		background.KingdomCave:   kingdomCave(),
+		background.KingdomSpring: kingdomSpring(),
 	}
 }
 
@@ -72,23 +85,27 @@ func (p picture) render() *canvas.Canvas {
 	return c
 }
 
-// encode は、絵を background パッケージが読む並びに変換する。
-func encode(all []picture) ([]byte, error) {
+// encode は、絵を background パッケージが読む並び（番号順）に変換する。
+func encode(all map[background.ID]picture) ([]byte, error) {
 	if len(all) != background.Count {
 		return nil, fmt.Errorf("絵が %d 枚あり、一覧の %d と合わない", len(all), background.Count)
 	}
 	data := make([]byte, 0, len(all)*background.RecordSize)
-	for number, p := range all {
+	for id := background.ID(1); id.Valid(); id++ {
+		p, ok := all[id]
+		if !ok {
+			return nil, fmt.Errorf("背景 %d の絵がない", id)
+		}
 		for _, c := range p.colors {
 			if c.r > 31 || c.g > 31 || c.b > 31 {
-				return nil, fmt.Errorf("背景 %d: 色 %v が範囲の外にある", number+1, c)
+				return nil, fmt.Errorf("背景 %d: 色 %v が範囲の外にある", id, c)
 			}
 			data = binary.LittleEndian.AppendUint16(data, uint16(c.r)|uint16(c.g)<<5|uint16(c.b)<<10)
 		}
 		pix := p.render().Pix
 		for i, c := range pix {
 			if c >= background.Colors {
-				return nil, fmt.Errorf("背景 %d: 画素 %d が8色の外にある", number+1, i)
+				return nil, fmt.Errorf("背景 %d: 画素 %d が8色の外にある", id, i)
 			}
 		}
 		for i := 0; i < len(pix); i += 8 {
