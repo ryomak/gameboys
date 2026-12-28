@@ -58,7 +58,10 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   └── docs/
 │       └── README.md    # ゲーム仕様
 └── story/                # 物語ゲーム
-    ├── main.go
+    ├── main.go          # ハードウェアとの接続
+    ├── draw.go          # 描画
+    ├── play/            # 画面の移り変わり
+    ├── target/          # TinyGoのビルド設定（スタックの配置）
     ├── go.mod
     ├── Makefile
     ├── protocol/        # 受け渡すデータの形式
@@ -66,12 +69,16 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
     ├── roundtrip/       # 往復確認で返す文章の決まり
     ├── engine/          # 物語の状態、選択、結末の判定
     ├── builtin/         # ROMに入れる3つの物語
+    ├── background/      # 背景の一覧とROM用の絵
     ├── bridge/          # mGBAで動かすLua
     ├── cmd/storyd/      # PC側の補助プログラム
+    ├── cmd/roundtrip/   # storydとの往復確認のROM
+    ├── cmd/backgrounds/ # 背景を描き、ROM用のデータに変換する道具
     └── docs/
-        ├── README.md    # 起動手順と構成
+        ├── README.md    # 操作、画面の流れ、構成
         ├── story-rules.md # 物語の規則
-        └── builtin-stories.md # 内蔵の物語の作り
+        ├── builtin-stories.md # 内蔵の物語の作り
+        └── backgrounds.md # 背景の一覧と作り方
 
 ```
 
@@ -190,9 +197,15 @@ make help  # ヘルプ表示
 詳細は [`monster/docs/README.md`](monster/docs/README.md) を参照。
 
 ### story
-AI とつながる物語ゲームの土台。いまは mGBA の Lua を通して、PC の補助プログラムと日本語の文章を往復させます。
+舞台を選び、10場面の選択を重ねて結末にたどり着く物語ゲーム。3つの物語が入っています。
 
-起動手順は [`story/docs/README.md`](story/docs/README.md) を参照。
+**操作方法:**
+- START: タイトルから始める
+- 十字キーの上下: 選択
+- A: 決定、次のページへ
+- B: 前のページへ（選択肢の画面では、直前の文章の読み返し）
+
+詳細は [`story/docs/README.md`](story/docs/README.md) を参照。
 
 ## 共通ライブラリ
 

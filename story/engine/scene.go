@@ -1,7 +1,11 @@
 // Package engine は、物語の状態と規則を、描画と物語の出どころから独立して扱う。
 package engine
 
-import "errors"
+import (
+	"errors"
+
+	"github.com/ryomak/gameboys/story/background"
+)
 
 // ErrPending は、場面がまだ届いていないことを表す。
 var ErrPending = errors.New("engine: 場面がまだ届いていない")
@@ -29,8 +33,9 @@ type Choice struct {
 
 // Scene は1つの場面。選択肢が1つ以上要る。
 type Scene struct {
-	Text    string
-	Choices []Choice
+	Text       string
+	Choices    []Choice
+	Background background.ID // 一覧にない番号なら、背景なしで表示する
 }
 
 // Source は場面を渡す側。物語の途中で別の Source に替えられる。

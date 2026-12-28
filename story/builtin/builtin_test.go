@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/ryomak/gameboys/common/font"
+	"github.com/ryomak/gameboys/story/background"
 	"github.com/ryomak/gameboys/story/builtin"
 	"github.com/ryomak/gameboys/story/engine"
 )
@@ -69,6 +70,9 @@ func checkText(t *testing.T, text string) {
 func checkScene(t *testing.T, got engine.Scene) {
 	t.Helper()
 	checkText(t, got.Text)
+	if !got.Background.Valid() {
+		t.Errorf("背景の番号 %d が一覧にない: %s", got.Background, got.Text)
+	}
 	if len(got.Choices) != 3 {
 		t.Fatalf("選択肢が %d 個: %s", len(got.Choices), got.Text)
 	}
@@ -193,6 +197,25 @@ func TestEveryChoiceLeadsToDifferentScene(t *testing.T) {
 					t.Errorf("%s の場面%d（変化 %d）: 次の文章が %d 通り", stage.Name, number, change, len(next))
 				}
 			}
+		}
+	}
+}
+
+// 舞台ごとに違う背景を使い、同じ舞台の中でも場面によって替わる。
+func TestBackgroundsFollowStageAndScene(t *testing.T) {
+	owner := map[background.ID]string{}
+	for _, stage := range builtin.Stages() {
+		used := map[background.ID]bool{}
+		for number := 1; number <= engine.SceneCount; number++ {
+			id := scene(t, outside(t, stage, number)).Background
+			used[id] = true
+			if other, ok := owner[id]; ok && other != stage.Name {
+				t.Errorf("背景 %d を %s と %s が使っている", id, other, stage.Name)
+			}
+			owner[id] = stage.Name
+		}
+		if len(used) < 3 {
+			t.Errorf("%s の背景が %d 種類しかない", stage.Name, len(used))
 		}
 	}
 }

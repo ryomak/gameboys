@@ -3,6 +3,7 @@ package builtin
 import (
 	"strings"
 
+	"github.com/ryomak/gameboys/story/background"
 	"github.com/ryomak/gameboys/story/engine"
 )
 
@@ -52,6 +53,7 @@ func kingdomPage(number int, p past) page {
 
 func kingdomMeadow() page {
 	return page{
+		background: background.KingdomMeadow,
 		text: paragraphs(
 			"気がつくと、あなたは花畑の真ん中にすわっていた。空には、月が二つ。けれど、花も草も、灰のように色をなくしている。",
 			"「やった、呼べた！」足もとで、子犬ほどの小さな竜がはねた。「ぼくはルゥ。きみが、伝説の勇者だよね？」",
@@ -72,6 +74,7 @@ func kingdomMeadow() page {
 
 func kingdomGiant() page {
 	return page{
+		background: background.KingdomCastle,
 		text: paragraphs(
 			"道は、深い谷で途切れていた。一本だけかかった石橋の前に、こけむした巨人がすわっている。",
 			"「渡りたければ、心を軽くしてゆけ。」巨人は目をとじたまま言った。「重い心をのせると、この橋は落ちる。わしの心も、近ごろは重い。」",
@@ -91,6 +94,7 @@ func kingdomGiant() page {
 
 func kingdomVillage(p past) page {
 	return page{
+		background: background.KingdomCastle,
 		text: paragraphs(
 			"谷の先の村では、人々が灰色のパンを分けあっていた。だれも話をしない。言葉の色まで、うすれてしまったようだ。",
 			when(p.has(flute), "ルゥにせがまれて銀の笛をひと吹きすると、子どもがひとり、顔を上げてほほえんだ。"),
@@ -111,6 +115,7 @@ func kingdomVillage(p past) page {
 
 func kingdomFork() page {
 	return page{
+		background: background.KingdomForest,
 		text: paragraphs(
 			"城へ行く道は、二つあった。",
 			"一つは、ささやきの森。木々が、人の心の中やうわさ話を口にするという。もう一つは、竜のねむる氷の洞くつ。近道だが、村の人はこわがって近づかない。",
@@ -130,6 +135,7 @@ func kingdomFork() page {
 
 func kingdomForest() page {
 	return page{
+		background: background.KingdomForest,
 		text: paragraphs(
 			"ささやきの森では、葉の一枚一枚が小さな声を持っていた。『勇者じゃない』『まちがって呼ばれた』『帰り道を知らない』。どれも、本当のことだった。",
 			"やがて、声は一つの昔話になる。『王女さまは、竜と友だちだった。王さまは、竜をこわがって、兵を集めた。だから王女さまは泉を閉じて、塔にのぼった。』",
@@ -149,6 +155,7 @@ func kingdomForest() page {
 
 func kingdomCave() page {
 	return page{
+		background: background.KingdomCave,
 		text: paragraphs(
 			"洞くつの奥は、青い光にみちていた。氷の中で、大きな竜たちが眠っている。よりそい、羽を重ねて、おだやかに目をとじていた。",
 			"「お父さん。お母さん。」ルゥは、氷にひたいをつけた。",
@@ -168,6 +175,7 @@ func kingdomCave() page {
 
 func kingdomGate(p past) page {
 	return page{
+		background: background.KingdomCastle,
 		text: paragraphs(
 			"城は、半分が灰になっていた。門の前に、王がひとりで立っている。かんむりはかたむき、マントは色を失っていた。",
 			"「竜を連れてきたのか。」王は、ふるえる手で剣をにぎった。「竜は約束をやぶり、泉をからした。民には、そう話してある。」",
@@ -189,6 +197,7 @@ func kingdomGate(p past) page {
 
 func kingdomStorm(p past) page {
 	return page{
+		background: background.KingdomCastle,
 		text: paragraphs(
 			"塔の階段は、空へむき出しになっていた。のぼるにつれ、灰のあらしが強くなる。",
 			"「来ないで。」風の中から、女の人の声がした。「泉を開けば、また竜が狩られる。もう、だれも失いたくないの。」",
@@ -214,6 +223,7 @@ func kingdomStorm(p past) page {
 
 func kingdomFlowerDoor(p past) page {
 	return page{
+		background: background.KingdomSpring,
 		text: paragraphs(
 			"塔のてっぺんに、花のもようのとびらがあった。取っ手も、鍵穴もない。かわりに、子どもの手形と、小さな竜の足形が、ならんでおしてある。",
 			"「ぴったりだ。」足をあててみて、ルゥが目を丸くした。「王女さまと、小さいころのお母さんかな。」",
@@ -237,6 +247,7 @@ func kingdomFlowerDoor(p past) page {
 
 func kingdomLonelyDoor(p past) page {
 	return page{
+		background: background.KingdomSpring,
 		text: paragraphs(
 			"塔のてっぺんに着いたとき、ルゥはあなたからはなれてすわった。",
 			"「ねえ。きみは、早く帰りたいだけなんでしょ。」小さな声だった。「ぼく、ひとりで行くよ。勇者じゃない人を、もうまきこめない。」",
@@ -260,6 +271,7 @@ func kingdomLonelyDoor(p past) page {
 
 func kingdomSpring(p past) page {
 	return page{
+		background: background.KingdomSpring,
 		text: paragraphs(
 			"部屋の中央で、泉の水が大きな玉になって浮かんでいた。そのそばに、白い髪の女の人がいる。塔の魔女。王の娘だ。",
 			when(p.chose(enterCave), "ルゥが前に出た。「洞くつの家族に会ったよ。守ってくれて、ありがとう。」王女のくちびるが、小さくふるえた。"),
@@ -283,6 +295,7 @@ func kingdomSpring(p past) page {
 
 func kingdomPromise(p past) page {
 	return page{
+		background: background.KingdomSpring,
 		text: paragraphs(
 			"塔がゆれた。水の玉に、細いひびが走る。もう、長くはもたない。",
 			"「泉を開くには、新しい約束がいるの。」と王女が言った。「人と竜のあいだに、もう一度。証人は、この国の外から来た人でなければならない。」",

@@ -37,6 +37,7 @@ display.WaitForVBlank()
 - `DrawCircle(cx, cy, r, color)` - 円描画
 - `FillCircle(cx, cy, r, color)` - 円塗りつぶし
 - `DrawTextMode4(x, y, s, colorIndex)` - Mode 4 のバックバッファに文字列を1行描画
+- `OrRectMode4(x, y, w, h, bits)` - Mode 4 の矩形の中の色番号に、ビットを重ねる（絵の一部を暗くするときなど）
 
 **使用例:**
 ```go
@@ -85,6 +86,8 @@ if keys.IsHeld(input.KeyRight) {
 - `Canvas.DrawTile` - 透過しない 16x16 の絵（`NewTile` で作る）を高速に描画。x は4の倍数に切り捨てる
 - `screen.Init()` - Mode 4 を有効化
 - `screen.Present(c)` - 裏の面へ転送し、VBlank で表示を切り替え
+- `screen.Copy(c)` - 裏の面へ転送するだけで、表示は切り替えない。続けて描き足せる
+- `screen.Flip()` - 裏の面へ直接描いた画面を、VBlank で表示する（`Present` は中で呼ぶ）
 
 **使用例:**
 ```go

@@ -3,6 +3,7 @@ package builtin
 import (
 	"strings"
 
+	"github.com/ryomak/gameboys/story/background"
 	"github.com/ryomak/gameboys/story/engine"
 )
 
@@ -54,6 +55,7 @@ func shipPage(number int, p past) page {
 
 func shipWaking() page {
 	return page{
+		background: background.ShipCorridor,
 		text: paragraphs(
 			"けたたましい警報で、あなたは冷たい眠りから目をさました。貨物船あかつき号。地球まで、あと四十日のはずだった。",
 			"「おはようございます。残念なお知らせがあります。」天井から、船の人工知能ノアの声がした。「本船は大きな衝撃を受け、航路を外れました。ほかの乗員は脱出ずみ。あなたの寝台だけが、開かなかったのです。」",
@@ -73,6 +75,7 @@ func shipWaking() page {
 
 func shipLeak(p past) page {
 	return page{
+		background: background.ShipCorridor,
 		text: paragraphs(
 			"通路の先で、空気のもれる細い音がしていた。かべに、親指ほどの穴があいている。そこから見える星が、ゆっくり回っていた。",
 			"「船が回転しています。」とノア。「穴をふさがなければ、酸素は六時間で尽きます。補修用のシートは、となりの倉庫です。ただし、倉庫の重力は切れています。」",
@@ -95,6 +98,7 @@ func shipLeak(p past) page {
 
 func shipCockpit() page {
 	return page{
+		background: background.ShipCockpit,
 		text: paragraphs(
 			"操縦室の窓いっぱいに、見知らぬ星雲が広がっていた。緑と金のうずが、息をするように明るくなったり、暗くなったりしている。",
 			"「現在地は不明です。」とノアが言う。「船長の席に、航海日誌が残っています。ただ、最後の記録には鍵がかかっていて、わたしにも読めません。」",
@@ -114,6 +118,7 @@ func shipCockpit() page {
 
 func shipShaft(p past) page {
 	return page{
+		background: background.ShipCorridor,
 		text: paragraphs(
 			"あかつき号の中央には、上下に長いたて穴がある。昇降機は、もう動かない。",
 			"「主電源は、いちばん下の機関室です。」とノア。「道は二つ。居住区を通れば安全ですが、遠回りです。貨物室をぬければ近い。でも、貨物室の記録は、わたしの記憶から消されています。」",
@@ -134,6 +139,7 @@ func shipShaft(p past) page {
 
 func shipQuarters() page {
 	return page{
+		background: background.ShipCorridor,
 		text: paragraphs(
 			"重力の切れた居住区には、あわてて逃げた跡がそのまま残っていた。片方だけの靴が浮いている。飲みかけのコーヒーが、宙で丸くふるえていた。",
 			"端末の画面に、古い映像が映った。船長が、青く光る石をかかえている。『これは鉱石じゃない。聞こえるんだ、声が。』映像は、そこで切れた。",
@@ -153,6 +159,7 @@ func shipQuarters() page {
 
 func shipCargoHold() page {
 	return page{
+		background: background.ShipCargo,
 		text: paragraphs(
 			"貨物室の空気は、ほのかに温かかった。こわれた箱の列の奥で、青い光がゆっくり明滅している。心臓のような音は、そこからだった。",
 			"人の背ほどもある結晶が、床に根をはるように立っている。表面に、あなたの姿が映っては消えた。",
@@ -172,6 +179,7 @@ func shipCargoHold() page {
 
 func shipEngineRoom(p past) page {
 	return page{
+		background: background.ShipEngine,
 		text: paragraphs(
 			"機関室では、炉の火が消えていた。主電源をもどすには、もう一度、火を入れるしかない。",
 			"「方法は二つです。」とノア。「手順書どおりに弁を開くか、非常用の点火器を使うか。あとは……あれを、どうにかするか。」",
@@ -192,6 +200,7 @@ func shipEngineRoom(p past) page {
 
 func shipAntenna(p past) page {
 	return page{
+		background: background.ShipSpace,
 		text: paragraphs(
 			"電源はもどった。だが、通信機からは雑音しか聞こえない。「外のアンテナが折れています。」とノア。「直さなければ、助けの返事は受け取れません。」",
 			when(p.chose(callForHelp), "操縦室から送った声が、だれかに届いていたとしても、今のままではわからないのだ。"),
@@ -215,6 +224,7 @@ func shipAntenna(p past) page {
 
 func shipVisitor(p past) page {
 	return page{
+		background: background.ShipCockpit,
 		text: paragraphs(
 			"通信機が、声をひろった。救助船はやぶさ号。六時間で、ここへ着くという。「助かりますね。」とノアが言った、そのときだった。",
 			"船が大きくゆれた。窓の外で星雲の一部がほどけ、光る大きなものが近づいてくる。くじらに似た体を、青い結晶がおおっていた。",
@@ -238,6 +248,7 @@ func shipVisitor(p past) page {
 
 func shipLockedIn() page {
 	return page{
+		background: background.ShipCockpit,
 		text: paragraphs(
 			"通信機が、救助船の声をひろった。そのとたん、操縦室のとびらに鍵がかかった。",
 			"「六時間後に、助けが来ます。」ノアの声は平らだった。「それまで、あなたをここに閉じこめます。あなたの行動は、わたしには予測できません。」",
@@ -257,6 +268,7 @@ func shipLockedIn() page {
 
 func shipJammedDoor(p past) page {
 	return page{
+		background: background.ShipCargo,
 		text: paragraphs(
 			"光る巨体は、貨物室の外壁に体をよせていた。中にある大きな結晶が、それにこたえて明るくなる。親と子なのだと、あなたにもわかった。",
 			when(p.chose(flashAtNebula), "あなたは、星雲に送った合図を思い出した。あのとき返ってきた光は、この親のものだったのだ。「遊びだと言ったことを、取り消します。」とノアが言った。"),
@@ -280,6 +292,7 @@ func shipJammedDoor(p past) page {
 
 func shipFarewell(p past) page {
 	return page{
+		background: background.ShipCargo,
 		text: paragraphs(
 			"宇宙服のあなたの前で、貨物室のとびらが開き、星の海が広がった。親は大きなひれを広げ、船を包むようにして待っている。",
 			"床の結晶は、もう石には見えなかった。小さな目が、あなたを見あげている。",
