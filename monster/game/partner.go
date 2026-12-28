@@ -6,6 +6,7 @@ import (
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
 	"github.com/ryomak/gameboys/monster/font"
+	"github.com/ryomak/gameboys/monster/fusion"
 	"github.com/ryomak/gameboys/monster/roster"
 )
 
@@ -64,6 +65,7 @@ func (g *Game) updateConfirm(in text.MenuInput) bool {
 		g.scene = partnerScene
 	default:
 		g.roster, _ = roster.Roster{}.Add(battle.NewMonster(g.partner(), partnerLevel))
+		g.record = fusion.Record{}.Find(g.partner())
 		g.bag = startingBag
 		g.money = startingMoney
 		g.walker = field.Start()

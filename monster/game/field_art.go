@@ -310,6 +310,23 @@ var tileDrawings = [field.TileCount]string{
 		"PPPPPPPPPPPPPPPP" +
 		"PPPPPPPPPPPPPPPP" +
 		"kkkkkkkkkkkkkkkk",
+	field.FusionSign: "" +
+		"kkkkkkkkkkkkkkkk" +
+		"cccccccccccccccc" +
+		"cckkkkkkkkkkkkcc" +
+		"cckbbbbyybbbbkcc" +
+		"cckbbbbyybbbbkcc" +
+		"cckbbbyyyybbbkcc" +
+		"cckyyyyyyyyyykcc" +
+		"cckbyyyyyyyybkcc" +
+		"cckbbyyyyyybbkcc" +
+		"cckbbyyyyyybbkcc" +
+		"cckbyyybbyyybkcc" +
+		"cckbyybbbbyybkcc" +
+		"cckkkkkkkkkkkkcc" +
+		"PPPPPPPPPPPPPPPP" +
+		"PPPPPPPPPPPPPPPP" +
+		"kkkkkkkkkkkkkkkk",
 	field.Villager: "" +
 		"ggggkkkkkkkkgggg" +
 		"gggkhhhhhhhhkggg" +

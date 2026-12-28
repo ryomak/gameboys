@@ -112,11 +112,16 @@ func (g *Game) useItem(item battle.Item) {
 
 // drawStatus は、m の能力と技を画面いっぱいに描く。
 func (g *Game) drawStatus(c *canvas.Canvas, m battle.Monster) {
+	g.drawProfile(c, m, statusLines(m))
+}
+
+// drawProfile は、m の絵と技を画面いっぱいに描き、絵の横に lines を添える。
+func (g *Game) drawProfile(c *canvas.Canvas, m battle.Monster, lines []string) {
 	statusBox.Draw(c, &font.Font, nil)
 	const pictureX, pictureY = 12, 16
 	c.FillRect(pictureX, pictureY, monsterSize, monsterSize, colorGrass)
 	c.DrawImage(g.pictureOf(m.Species, battle.Player), pictureX, pictureY)
-	drawLines(c, statusLines(m), pictureX+monsterSize+8, 10)
+	drawLines(c, lines, pictureX+monsterSize+8, 10)
 	drawLines(c, moveLines(m.Moves), pictureX, 84)
 }
 

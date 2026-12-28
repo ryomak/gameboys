@@ -17,6 +17,7 @@ type sheet struct {
 	items  func() []string           // 手持ちや道具が変わるたびに呼び直す
 	prompt func(selected int) string // 下の枠に出す文章。1ページに収める
 	pick   func(selected int)        // 決めたときにすること
+	first  int                       // 開いたときに選んでおく項目
 
 	menu text.Menu
 
@@ -30,7 +31,7 @@ func (s sheet) viewOnly() bool {
 // open は s を一番上に開く。
 func (g *Game) open(s sheet) {
 	if !s.viewOnly() {
-		s.menu = text.Menu{Items: s.items(), Rows: listRows}
+		s.menu = text.Menu{Items: s.items(), Rows: listRows, Selected: s.first}
 	}
 	g.sheets = append(g.sheets, s)
 	g.scene = sheetScene
@@ -106,12 +107,14 @@ func (g *Game) drawSheets(c *canvas.Canvas) {
 	var lines []string
 	if len(g.sheets) > 0 {
 		top := g.sheets[len(g.sheets)-1]
-		if top.viewOnly() {
+		switch {
+		case !top.viewOnly():
+			top.menu.Draw(c, &font.Font, top.box)
+			lines = messageBox.Pages(&font.Font, top.prompt(top.menu.Selected))[0]
+		case len(g.notices) == 0:
 			top.paint(c)
 			return
 		}
-		top.menu.Draw(c, &font.Font, top.box)
-		lines = messageBox.Pages(&font.Font, top.prompt(top.menu.Selected))[0]
 	}
 	if len(g.notices) > 0 {
 		lines = g.notices[0]
