@@ -89,7 +89,8 @@ func (m Monster) ReplaceMove(index int, move Move) (Monster, bool) {
 func (b Battle) ExpFor(member int) int {
 	winner, decided := b.Winner()
 	won := decided && winner == Player
-	if !(won || b.Caught) || !b.Parties[Player].Members[member].Fought {
+	m := b.Parties[Player].Members[member]
+	if !(won || b.Caught) || !m.Fought || m.Fainted() {
 		return 0
 	}
 	exp := 0

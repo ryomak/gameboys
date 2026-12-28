@@ -156,7 +156,7 @@ func (p *progress) hurt(side Side, damage int, e Event) {
 	e.Side, e.Damage, e.HP = side, damage, c.HP
 	p.emit(e)
 	if c.Fainted() {
-		*c = Combatant{Monster: c.Monster}
+		*c = Combatant{Monster: c.Monster, Fought: c.Fought}
 		p.emit(Event{Kind: Fainted, Side: side})
 	}
 }

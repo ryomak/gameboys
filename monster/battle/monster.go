@@ -28,7 +28,7 @@ type Species struct {
 	Element     Element
 	Base        Stats // レベルによる成長を足す前の能力
 	CatchRate   int   // 捕まえやすさ。1 以上 100 以下。CatchChance で使う
-	ExpYield    int   // 倒した相手に入る経験値の、レベル1あたりの値
+	ExpYield    int   // この種類を倒すか捕まえた側が得る経験値の、この種類のレベル1あたりの値
 	Moves       []Move
 	Learnset    []Lesson // レベルが上がると覚える技。Level の順に並べる
 }

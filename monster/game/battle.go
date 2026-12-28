@@ -21,6 +21,7 @@ func (g *Game) updateBattle(in text.MenuInput) bool {
 	wasOver := g.fight.battle.Over()
 	changed := g.fight.update(in, g.rng)
 	if !wasOver && g.fight.battle.Over() {
+		// ここでは行き先を文章にするだけ。手持ちには、成長と技の選択が終わってから settle で一度だけ映す。
 		_, place := g.roster.AfterBattle(g.fight.battle)
 		g.fight.wrapUp(place)
 	}

@@ -24,7 +24,7 @@ type Combatant struct {
 	Ailment      Ailment
 	AilmentTurns int  // Ailment が治るまでに、場で迎えるターンの終わりの回数
 	Faltered     bool // 前に技を使おうとしたとき、しびれで動けなかった
-	Fought       bool // 場に出て、まだ倒れていない
+	Fought       bool // 一度でも場に出た。倒れても変わらない
 }
 
 // Party は、片方の側の手持ち。
