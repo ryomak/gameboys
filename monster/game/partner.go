@@ -11,7 +11,10 @@ import (
 
 const partnerLevel = 5
 
-// startingBag は、最初に持っている道具。道具を増やす方法はまだない。
+// startingMoney は、最初に持っているお金。
+const startingMoney = 100
+
+// startingBag は、最初に持っている道具。
 var startingBag = battle.Bag{battle.CatchBell: 10, battle.HealBerry: 5, battle.CureHerb: 3}
 
 var (
@@ -60,6 +63,7 @@ func (g *Game) updateConfirm(in text.MenuInput) bool {
 	default:
 		g.roster, _ = roster.Roster{}.Add(battle.NewMonster(g.partner(), partnerLevel))
 		g.bag = startingBag
+		g.money = startingMoney
 		g.walker = field.Start()
 		g.scene = walkScene
 	}

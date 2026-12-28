@@ -15,6 +15,10 @@ const (
 	Roof
 	Wall
 	Door
+	RestSign
+	ShopSign
+	StorageSign
+	Villager
 	TileCount
 )
 
@@ -46,6 +50,7 @@ type Position struct {
 type Map struct {
 	rows  []string // 1文字が1マス。文字の意味は tileOf にある
 	exits []exit
+	spots []spot // 調べると何かが起きるマス
 	wilds []wild // 草むらの出現表
 }
 
@@ -53,6 +58,24 @@ type Map struct {
 type exit struct {
 	x, y int
 	to   Position
+}
+
+// Spot は、調べると起きることの種類。
+type Spot uint8
+
+const (
+	NoSpot       Spot = iota
+	RestHouse         // 手持ちを回復する
+	ItemShop          // 道具を買う
+	StorageHouse      // モンスターを預ける
+	TownGuide         // 町の施設の案内
+	GateGuide         // 草原の案内
+)
+
+// spot は、(x, y) を調べると kind が起きることを表す。
+type spot struct {
+	x, y int
+	kind Spot
 }
 
 // Get は id のマップを返す。
@@ -95,6 +118,14 @@ func tileOf(symbol byte) Tile {
 		return Wall
 	case 'D':
 		return Door
+	case 'R':
+		return RestSign
+	case 'S':
+		return ShopSign
+	case 'K':
+		return StorageSign
+	case 'V':
+		return Villager
 	}
 	return TileCount
 }
@@ -107,4 +138,13 @@ func (m *Map) exitAt(x, y int) (to Position, ok bool) {
 		}
 	}
 	return Position{}, false
+}
+
+func (m *Map) spotAt(x, y int) Spot {
+	for _, s := range m.spots {
+		if s.x == x && s.y == y {
+			return s.kind
+		}
+	}
+	return NoSpot
 }

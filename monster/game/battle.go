@@ -23,7 +23,7 @@ func (g *Game) updateBattle(in text.MenuInput) bool {
 	if !wasOver && g.fight.battle.Over() {
 		// ここでは行き先を文章にするだけ。手持ちには、成長と技の選択が終わってから settle で一度だけ映す。
 		_, place := g.roster.AfterBattle(g.fight.battle)
-		g.fight.wrapUp(place)
+		g.fight.wrapUp(place, g.prize())
 	}
 	if g.fight.finished() {
 		g.settle()
@@ -33,15 +33,21 @@ func (g *Game) updateBattle(in text.MenuInput) bool {
 	return changed
 }
 
-// settle は、終わった戦闘の結果を手持ちと道具に映す。負けていたら、全員を回復して町に戻す。
+// settle は、終わった戦闘の結果を手持ち、道具、お金に映す。負けていたら、全員を回復して町に戻す。
 func (g *Game) settle() {
 	b := g.fight.battle
 	g.roster, _ = g.roster.AfterBattle(b)
 	g.bag = b.Bag
+	g.money += g.prize()
 	if g.fight.lost() {
 		g.roster = g.roster.Rested()
 		g.walker = field.Start()
 	}
+}
+
+// prize は、終わった戦闘で得るお金を返す。持てる上限を超える分は入らない。
+func (g *Game) prize() int {
+	return min(g.fight.battle.Prize(), battle.MaxMoney-g.money)
 }
 
 func (g *Game) drawBattle(c *canvas.Canvas) {

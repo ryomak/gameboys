@@ -16,9 +16,23 @@ var itemNames = [itemCount]string{
 	CureHerb:  "すっきりそう",
 }
 
+// Items は、すべての道具。
+var Items = [...]Item{CatchBell, HealBerry, CureHerb}
+
 // Name は、画面に出す名前を返す。
 func (i Item) Name() string {
 	return itemNames[i]
+}
+
+var itemDescriptions = [itemCount]string{
+	CatchBell: "野生のモンスターを捕まえる",
+	HealBerry: "HPを40回復する",
+	CureHerb:  "戦いの中で、どくやしびれを治す",
+}
+
+// Description は、画面に出す1行の説明を返す。
+func (i Item) Description() string {
+	return itemDescriptions[i]
 }
 
 const (
@@ -49,4 +63,18 @@ func (i Item) useful(c Combatant) bool {
 		return c.Ailment != Healthy
 	}
 	return false
+}
+
+// UseOn は、戦闘の外で m に道具を使った個体を返す。効果がなければ、m と false を返す。
+// 状態の異常は戦闘の外に残らないので、効くのは HealBerry だけ。
+func (i Item) UseOn(m Monster) (Monster, bool) {
+	if i != HealBerry || !i.useful(Combatant{Monster: m}) {
+		return m, false
+	}
+	return m.eatBerry(), true
+}
+
+func (m Monster) eatBerry() Monster {
+	m.HP = min(m.HP+HealAmount, m.Stats.MaxHP)
+	return m
 }

@@ -259,6 +259,74 @@ var tileDrawings = [field.TileCount]string{
 		"PPPktttttttttkPP" +
 		"PPPktttttttttkPP" +
 		"kkkkkkkkkkkkkkkk",
+	field.RestSign: "" +
+		"kkkkkkkkkkkkkkkk" +
+		"cccccccccccccccc" +
+		"cckkkkkkkkkkkkcc" +
+		"cckeeeeeeeeeekcc" +
+		"cckevveeeevvekcc" +
+		"cckvvvveevvvvkcc" +
+		"cckvvvvvvvvvvkcc" +
+		"cckevvvvvvvvekcc" +
+		"cckeevvvvvveekcc" +
+		"cckeeevvvveeekcc" +
+		"cckeeeevveeeekcc" +
+		"cckeeeeeeeeeekcc" +
+		"cckkkkkkkkkkkkcc" +
+		"PPPPPPPPPPPPPPPP" +
+		"PPPPPPPPPPPPPPPP" +
+		"kkkkkkkkkkkkkkkk",
+	field.ShopSign: "" +
+		"kkkkkkkkkkkkkkkk" +
+		"cccccccccccccccc" +
+		"cckkkkkkkkkkkkcc" +
+		"cckeeeeeeeeeekcc" +
+		"cckeeekkkkeeekcc" +
+		"cckeekyyyykeekcc" +
+		"cckekyykkyykekcc" +
+		"cckekyykyyykekcc" +
+		"cckekyykkyykekcc" +
+		"cckeekyyyykeekcc" +
+		"cckeeekkkkeeekcc" +
+		"cckeeeeeeeeeekcc" +
+		"cckkkkkkkkkkkkcc" +
+		"PPPPPPPPPPPPPPPP" +
+		"PPPPPPPPPPPPPPPP" +
+		"kkkkkkkkkkkkkkkk",
+	field.StorageSign: "" +
+		"kkkkkkkkkkkkkkkk" +
+		"cccccccccccccccc" +
+		"cckkkkkkkkkkkkcc" +
+		"cckeeeeeeeeeekcc" +
+		"cckeebbeebbeekcc" +
+		"cckbebbeebbebkcc" +
+		"cckbbeeeeeebbkcc" +
+		"cckbbebbbbebbkcc" +
+		"cckeebbbbbbeekcc" +
+		"cckebbbbbbbbekcc" +
+		"cckeebbbbbbeekcc" +
+		"cckeeeeeeeeeekcc" +
+		"cckkkkkkkkkkkkcc" +
+		"PPPPPPPPPPPPPPPP" +
+		"PPPPPPPPPPPPPPPP" +
+		"kkkkkkkkkkkkkkkk",
+	field.Villager: "" +
+		"ggggkkkkkkkkgggg" +
+		"gggkhhhhhhhhkggg" +
+		"ggkhhhhhhhhhhkgg" +
+		"ggkhhsssssshhkgg" +
+		"ggkhsssssssshkgg" +
+		"ggkhsksssskshkgg" +
+		"ggkhsksssskshkgg" +
+		"ggkhsssssssshkgg" +
+		"gggkkssffsskkggg" +
+		"ggggkkkkkkkkgggg" +
+		"gggkooooooookggg" +
+		"ggksooooooooskgg" +
+		"ggkkooooooookkgg" +
+		"gggkooooooookggg" +
+		"gggkkttkkttkkggg" +
+		"ggggkkkggkkkgggg",
 }
 
 const (

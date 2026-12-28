@@ -59,6 +59,12 @@ func (w Walker) Step(d Direction) (Walker, bool) {
 	return w, true
 }
 
+// Ahead は、向いている先のマスを調べると起きることを返す。
+func (w Walker) Ahead() Spot {
+	dx, dy := w.Facing.Delta()
+	return w.Map.Get().spotAt(w.X+dx, w.Y+dy)
+}
+
 // Arrive は、進んだ先のマスで起きることを決める。
 // 出入り口なら行き先に移る。野生のモンスターに出会ったら、その個体と true を返す。
 func (w Walker) Arrive(rng *math.Source) (Walker, battle.Monster, bool) {

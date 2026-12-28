@@ -13,13 +13,16 @@ type lesson struct {
 	move   battle.Move
 }
 
-// wrapUp は、終わった戦闘の文章に、捕まえた個体の行き先か負けたあとの話と、手持ちの成長を続ける。
-func (f *fight) wrapUp(place roster.Place) {
+// wrapUp は、終わった戦闘の文章に、捕まえた個体の行き先、得たお金、負けたあとの話のどれかと、手持ちの成長を続ける。
+func (f *fight) wrapUp(place roster.Place, prize int) {
 	switch place {
 	case roster.InParty:
 		f.conclude("手持ちに加わった！")
 	case roster.InStorage:
 		f.conclude("手持ちがいっぱいなので、預かり所に送った")
+	}
+	if prize > 0 {
+		f.conclude(coins(prize) + "を手に入れた！")
 	}
 	if f.lost() {
 		f.conclude("町に戻って休んだ。\nみんな元気になった！")

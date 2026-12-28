@@ -101,7 +101,7 @@ func (p *progress) useItem(side Side, item Item, member int) {
 	c := &p.Parties[side].Members[member]
 	switch item {
 	case HealBerry:
-		c.HP = min(c.HP+HealAmount, c.Stats.MaxHP)
+		c.Monster = c.eatBerry()
 		p.emit(Event{Kind: Healed, Side: side, Member: member, HP: c.HP})
 	case CureHerb:
 		p.emit(Event{Kind: Cured, Side: side, Member: member, Ailment: c.Ailment})
