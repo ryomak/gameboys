@@ -110,7 +110,7 @@ func TestStageMovesChangeDamageUntilLimit(t *testing.T) {
 }
 
 func TestRaisingAttackIncreasesDamageForEverySpecies(t *testing.T) {
-	all := append(append([]*Species{}, Starters[:]...), GrasslandSpecies[:]...)
+	all := AllSpecies()
 	for _, own := range all {
 		for _, other := range all {
 			for level := 1; level <= 100; level++ {

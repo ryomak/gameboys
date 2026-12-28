@@ -14,7 +14,7 @@ import (
 	"github.com/ryomak/gameboys/monster/roster"
 )
 
-var allSpecies = append(battle.Starters[:], battle.GrasslandSpecies[:]...)
+var allSpecies = battle.AllSpecies()
 
 var meadow = field.Position{Map: field.Grassland, X: 8, Y: 3}
 

@@ -6,6 +6,16 @@ var Starters = [...]*Species{&Hidaneko, &Shizukurage, &Tsutamaru}
 // GrasslandSpecies は、草原に出る野生のモンスター。
 var GrasslandSpecies = [...]*Species{&Soyosuzume, &Tsuchikoron, &Watapoko}
 
+// FusionSpecies は、合成でだけ手に入るモンスター。
+var FusionSpecies = [...]*Species{&Mokuhitsuji, &Sunafukuro}
+
+// AllSpecies は、登録済みのすべての種類を返す。
+func AllSpecies() []*Species {
+	all := append([]*Species{}, Starters[:]...)
+	all = append(all, GrasslandSpecies[:]...)
+	return append(all, FusionSpecies[:]...)
+}
+
 var (
 	Hidaneko = Species{
 		Name:        "ヒダネコ",
@@ -114,6 +124,43 @@ var (
 			{Level: 6, Move: Move{Name: "わたげつむじ", Element: Wind, Power: 11}},
 			{Level: 10, Move: Move{Name: "ふわふわガード", Element: Grass, Stat: DefenseStat, StageChange: 1}},
 			{Level: 15, Move: Move{Name: "たねのおおあめ", Element: Grass, Power: 16}},
+		},
+	}
+
+	Mokuhitsuji = Species{
+		Name:        "モクヒツジ",
+		Description: "わた毛が雲になったヒツジ。ねむくなると小さな雨をふらせる。",
+		Element:     Water,
+		Base:        Stats{MaxHP: 78, Attack: 13, Defense: 13, Speed: 7},
+		CatchRate:   20,
+		ExpYield:    16,
+		Moves: []Move{
+			{Name: "あまだれずつき", Element: Water, Power: 13},
+			{Name: "ひなたごろん", Element: Fire, Power: 10},
+			{Name: "もくもくまくら", Element: Water, Stat: DefenseStat, StageChange: 1},
+		},
+		Learnset: []Lesson{
+			{Level: 8, Move: Move{Name: "わかくさダイブ", Element: Grass, Power: 14}},
+			{Level: 12, Move: Move{Name: "ねむけのきり", Element: Water, Stat: SpeedStat, StageChange: -1}},
+			{Level: 17, Move: Move{Name: "ひつじぐもの大雨", Element: Water, Power: 19}},
+		},
+	}
+	Sunafukuro = Species{
+		Name:        "スナフクロ",
+		Description: "はねに砂をためたフクロウ。夜になると砂で絵をかいて遊ぶ。",
+		Element:     Wind,
+		Base:        Stats{MaxHP: 58, Attack: 14, Defense: 10, Speed: 14},
+		CatchRate:   20,
+		ExpYield:    16,
+		Moves: []Move{
+			{Name: "よかぜのつめ", Element: Wind, Power: 13},
+			{Name: "すなぶくろおとし", Element: Earth, Power: 10},
+			{Name: "すなえのまほう", Element: Earth, Stat: DefenseStat, StageChange: -1},
+		},
+		Learnset: []Lesson{
+			{Level: 8, Move: Move{Name: "こがらしおとし", Element: Grass, Power: 14}},
+			{Level: 12, Move: Move{Name: "つきよのねらい", Element: Wind, Stat: AttackStat, StageChange: 1}},
+			{Level: 17, Move: Move{Name: "さばくのおおかぜ", Element: Wind, Power: 19}},
 		},
 	}
 )

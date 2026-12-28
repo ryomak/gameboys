@@ -7,12 +7,8 @@ import (
 	"github.com/ryomak/gameboys/common/math"
 )
 
-func everySpecies() []*Species {
-	return append(append([]*Species{}, Starters[:]...), GrasslandSpecies[:]...)
-}
-
 func TestLevelRisesExactlyAtTheNeededExp(t *testing.T) {
-	for _, s := range everySpecies() {
+	for _, s := range AllSpecies() {
 		for level := 1; level < MaxLevel; level++ {
 			m := NewMonster(s, level)
 			need := ExpToNext(level)
@@ -95,7 +91,7 @@ func TestLastAttackCannotBeForgotten(t *testing.T) {
 }
 
 func TestLearnsetIsUsable(t *testing.T) {
-	for _, s := range everySpecies() {
+	for _, s := range AllSpecies() {
 		if s.ExpYield < 1 {
 			t.Errorf("%s gives no exp", s.Name)
 		}

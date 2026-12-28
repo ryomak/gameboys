@@ -25,7 +25,7 @@ func against(player Action) [2]Action {
 }
 
 func TestCatchChanceRisesAsHPFalls(t *testing.T) {
-	for _, s := range append(append([]*Species{}, Starters[:]...), GrasslandSpecies[:]...) {
+	for _, s := range AllSpecies() {
 		for level := 1; level <= 100; level++ {
 			m := NewMonster(s, level)
 			last := 0

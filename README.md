@@ -49,6 +49,7 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   ├── game/            # 状態の更新と描画
 │   ├── battle/          # モンスターと技のデータ、戦闘の計算
 │   ├── field/           # マップ、移動、出会いの判定
+│   ├── fusion/          # 合成の規則と記録
 │   ├── font/            # 使う文字だけのフォント（make font で生成）
 │   ├── go.mod
 │   ├── Makefile

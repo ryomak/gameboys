@@ -248,7 +248,7 @@ func TestChosenMoveIsUsed(t *testing.T) {
 
 func TestSpeciesDataIsUsable(t *testing.T) {
 	names := map[string]bool{}
-	for _, s := range append(append([]*Species{}, Starters[:]...), GrasslandSpecies[:]...) {
+	for _, s := range AllSpecies() {
 		if s.Name == "" || s.Description == "" || names[s.Name] {
 			t.Errorf("%q: name must be unique, and name and description must not be empty", s.Name)
 		}
