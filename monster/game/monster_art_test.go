@@ -11,7 +11,7 @@ import (
 // 基準は docs/monster-art.md にある。
 func TestEveryMonsterFollowsTheArtStandard(t *testing.T) {
 	const minColors = 12
-	g := New()
+	g := New(noBackup{})
 	for _, s := range allSpecies {
 		img := g.pictureOf(s, battle.Enemy)
 		if img.Width != pictureSize || img.Height != pictureSize {
@@ -39,7 +39,7 @@ func TestEveryMonsterFollowsTheArtStandard(t *testing.T) {
 }
 
 func TestEveryMonsterHasItsOwnShape(t *testing.T) {
-	g := New()
+	g := New(noBackup{})
 	seen := map[string]string{}
 	for _, s := range allSpecies {
 		shape := make([]byte, 0, pictureSize*pictureSize)
@@ -59,11 +59,11 @@ func TestEveryMonsterHasItsOwnShape(t *testing.T) {
 
 // 絵の置き場所は使い回すので、続けて求めても、前の種類や反対の向きの絵が残らないことを確かめる。
 func TestPicturesFaceEachOtherWhateverWasShownBefore(t *testing.T) {
-	g := New()
+	g := New(noBackup{})
 	for round := 0; round < 2; round++ {
 		for _, s := range allSpecies {
 			enemy, player := g.pictureOf(s, battle.Enemy), g.pictureOf(s, battle.Player)
-			if want := New().pictureOf(s, battle.Enemy); !bytes.Equal(enemy.Pix, want.Pix) {
+			if want := New(noBackup{}).pictureOf(s, battle.Enemy); !bytes.Equal(enemy.Pix, want.Pix) {
 				t.Errorf("%s: the picture depends on what was shown before", s.Name)
 			}
 			for i, c := range player.Pix {
@@ -78,7 +78,7 @@ func TestPicturesFaceEachOtherWhateverWasShownBefore(t *testing.T) {
 }
 
 func TestTitleShowsEveryPartnerClearOfTheTexts(t *testing.T) {
-	g := New()
+	g := New(noBackup{})
 	paintLooks(g, pictureSize)
 	screen := render(g)
 	if got, want := inkCount(screen, playerInk), len(battle.Starters)*pictureSize*pictureSize; got != want {
@@ -89,7 +89,7 @@ func TestTitleShowsEveryPartnerClearOfTheTexts(t *testing.T) {
 			t.Fatalf("the title reaches the pictures at y = %d", y)
 		}
 	}
-	if bottom := titleTop + pictureSize; bottom > titleBox.Y {
-		t.Errorf("the pictures end at %d, below the top of the box at %d", bottom, titleBox.Y)
+	if bottom := titleTop + pictureSize; bottom > titleMenuY {
+		t.Errorf("the pictures end at %d, below the top of the box at %d", bottom, titleMenuY)
 	}
 }

@@ -64,6 +64,9 @@ Mode 4 の画面を作業用バッファ経由で描く理由と、その仕様�
 ### 6. [mgba-scripting.md](./mgba-scripting.md)
 mGBA の Lua で ROM のメモリと PC のプログラムをつなぐための仕様と実測結果です。
 
+### 7. [sram.md](./sram.md)
+カートリッジの SRAM へのセーブの仕様と、読み書きの決まりです。
+
 ## 開発の始め方
 
 1. **環境構築**: `tinygo-implementation.md` の「環境構築」セクションを参照
@@ -81,7 +84,8 @@ mGBA の Lua で ROM のメモリと PC のプログラムをつなぐための�
 │   ├── memory-map.md         # メモリマップ
 │   ├── tinygo-implementation.md  # 実装方針
 │   ├── common-design.md      # 共通ライブラリ設計
-│   └── mode4-work-buffer.md  # Mode 4 と作業用バッファ
+│   ├── mode4-work-buffer.md  # Mode 4 と作業用バッファ
+│   └── sram.md               # SRAM へのセーブ
 ├── bin/                      # ビルド成果物（.gbaファイル）
 ├── common/                   # 共通ライブラリ
 │   ├── go.mod

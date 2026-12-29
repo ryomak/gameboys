@@ -54,7 +54,7 @@ func TestTownLooksTheSameAfterComingBack(t *testing.T) {
 // 隣の並びが同じマスどうしを比べ、境目の違いを模様の違いに数えないようにする。
 func TestTerrainsUseSeveralPatternsOnEachMap(t *testing.T) {
 	type surroundings [3][3]field.Tile
-	g := New()
+	g := New(noBackup{})
 	for _, id := range grassMaps {
 		m := id.Get()
 		width, height := m.Size()
@@ -151,7 +151,7 @@ func middle(terrain field.Tile, tile *canvas.Tile, s side) (grass, leaves int) {
 }
 
 func TestEdgesAppearOnlyWhereTheTerrainEnds(t *testing.T) {
-	g := New()
+	g := New(noBackup{})
 	for _, id := range grassMaps {
 		m := id.Get()
 		width, height := m.Size()
@@ -191,7 +191,7 @@ func TestEdgesContinueAcrossCells(t *testing.T) {
 		}
 		return false
 	}
-	g := New()
+	g := New(noBackup{})
 	for _, id := range grassMaps {
 		m := id.Get()
 		width, height := m.Size()

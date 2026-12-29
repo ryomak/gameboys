@@ -405,7 +405,8 @@ func TestLongestSheetsFit(t *testing.T) {
 	g.roster = roster.Roster{Party: four, Storage: append(four[:4:4], four...)}
 	g.money, g.bag = battle.MaxMoney, battle.Bag{99, 99, 99}
 	for name, open := range map[string]func(){
-		"start": g.openStartMenu, "party": g.openParty, "bag": g.openBag, "rest": g.openRest, "shop": g.openShop,
+		"start": g.openStartMenu, "save": g.openSave, "overwrite": func() { g.saveErr = nil; g.openSave() },
+		"party": g.openParty, "bag": g.openBag, "rest": g.openRest, "shop": g.openShop,
 		"storage": g.openStorage, "deposit": g.openDeposit, "withdraw": g.openWithdraw, "swap": g.openSwap,
 		"member": func() { g.openMember(0) }, "reorder": func() { g.openReorder(0) },
 		"berry":    func() { g.useItem(battle.HealBerry) },
@@ -488,7 +489,7 @@ func TestTownDoorAndSignOpenSameFacility(t *testing.T) {
 }
 
 func TestTownRoofsDistinguishFacilities(t *testing.T) {
-	g := New()
+	g := New(noBackup{})
 	town := &g.art.maps[field.Town]
 	seen := map[canvas.Tile]bool{}
 	for _, x := range []int{4, 9, 14} {
