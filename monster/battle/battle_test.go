@@ -274,16 +274,16 @@ func TestSpeciesDataIsUsable(t *testing.T) {
 	}
 }
 
-func TestEveryElementHasTwoWildSpecies(t *testing.T) {
+func TestEveryElementHasThreeWildSpecies(t *testing.T) {
 	count := map[Element]int{}
-	for _, group := range [][]*Species{Starters[:], GrasslandSpecies[:], ForestSpecies[:]} {
+	for _, group := range [][]*Species{Starters[:], GrasslandSpecies[:], ForestSpecies[:], CaveSpecies[:]} {
 		for _, s := range group {
 			count[s.Element]++
 		}
 	}
 	for e := Fire; e < elementCount; e++ {
-		if count[e] < 2 {
-			t.Errorf("%s has %d wild species, want at least 2", e.Name(), count[e])
+		if count[e] < 3 {
+			t.Errorf("%s has %d wild species, want at least 3", e.Name(), count[e])
 		}
 	}
 }

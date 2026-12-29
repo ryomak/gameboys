@@ -161,7 +161,7 @@ func TestNewestOfTwoHeldDirectionsWins(t *testing.T) {
 func TestScreenStopsAtTheEdgesOfTheMap(t *testing.T) {
 	const size = canvas.TileSize
 	g := newWalk(t)
-	for _, id := range []field.MapID{field.Town, field.Grassland, field.Forest} {
+	for _, id := range []field.MapID{field.Town, field.Grassland, field.Forest, field.Cave} {
 		m := id.Get()
 		width, height := m.Size()
 		right, bottom := width*size-canvas.Width, height*size-canvas.Height

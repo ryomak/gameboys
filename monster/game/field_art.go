@@ -109,6 +109,16 @@ func colorOf(symbol byte) uint8 {
 		return colorLilac
 	case 'L':
 		return colorViolet
+	case 'a':
+		return colorCaveFloor
+	case 'A':
+		return colorCaveShade
+	case 'n':
+		return colorRock
+	case 'N':
+		return colorDeepRock
+	case 'x':
+		return colorCrystal
 	}
 	return colorNone
 }
@@ -437,6 +447,108 @@ var tileDrawings = [field.TileCount]string{
 		"qkkkttkkkkttkkkq" +
 		"qqqQkkqQqqkkQqqq" +
 		"qqqqqqqqqqqqqqqq",
+	field.CaveMouth: "" +
+		"NNNNNNNNNNNNNNNN" +
+		"NNkkkkNNNkkkkkNN" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kNNkkkNNNNkkkNNk" +
+		"NNNNNNNNNNNNNNNN" +
+		"AANNNAAAANNNAAAN" +
+		"AAAAAAAAAAAAAAAA" +
+		"PPAAAPPPPAAAAPPP",
+	field.CaveFloor: "" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaAAaaaaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaaaaaaAaaaa" +
+		"aaaaaaaaaaAAaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaAaaaaaaaaaaaaa" +
+		"aaaAaaaaaaaaaaaa" +
+		"aaaaaaaaaaaaAAaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaAAaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa",
+	field.GlowMoss: "" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaqqqaaaaaaaa" +
+		"aaaqqgqqqaaaaaaa" +
+		"aaqqgyqqgqaaaaaa" +
+		"aaqgqqqqqqqaaaaa" +
+		"aaaqqqgyqqqaaaaa" +
+		"aaaaqqqgqqaaaaaa" +
+		"aaaaaqqqaaaaaaaa" +
+		"aaaaaaaaaaaqqaaa" +
+		"aaaaaaaaaqqgqqaa" +
+		"aaAaaaaaaqgyqqqa" +
+		"aaaAaaaaaqqqgqqa" +
+		"aaaaaaaaaaqqqqaa" +
+		"aaaaqqaaaaaaaaaa" +
+		"aaaqgqqaaaaaaaaa" +
+		"aaaaqqaaaaaaaaaa",
+	field.CaveWall: "" +
+		"nnnnnnnknnnnnnnn" +
+		"nnnnnnNknnnnnnnn" +
+		"nnnnnnNknnnnnnnN" +
+		"nnnnnNNknnnnnnNN" +
+		"NnnnNNkNknnnnNNk" +
+		"kNNNNkNNNkkNNkkN" +
+		"NkkkkNNNNNNkkNNN" +
+		"nnnkNnnnnnnNkNnn" +
+		"nnnNknnnnnnnNknn" +
+		"nnnNknnnnnnnNknn" +
+		"nnnNknnnnnnnNknn" +
+		"nnNNknnnnnnNNknn" +
+		"nNNkNknnnnNNkNkn" +
+		"kkkNNNkkkkkkNNNk" +
+		"NNNNNNNNNNNNNNNN" +
+		"NNNNNNNNNNNNNNNN",
+	field.Stalagmite: "" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaakkaaaaaaa" +
+		"aaaaaakankaaaaaa" +
+		"aaaaaakanNkaaaaa" +
+		"aaaaaakanNkaaaaa" +
+		"aaaaakannNkaaaaa" +
+		"aaaaakannNkaaaaa" +
+		"aaakakannNNkaaaa" +
+		"aakakannnNNkaaaa" +
+		"aakakannnNNkkaaa" +
+		"akannkannNNkNkaa" +
+		"akannkannNNNkNka" +
+		"kannnkannnNNkNNk" +
+		"kannNkannnNNkNNk" +
+		"AkkkkkkkkkkkkkkA" +
+		"AAAAAAAAAAAAAAAA",
+	field.Crystal: "" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaakkaaaaaaa" +
+		"aaaaaakexkaaaaaa" +
+		"aaaaakexxwkaaaaa" +
+		"aakaakexxwkaaaaa" +
+		"akxkakexxwkakkaa" +
+		"kexwkkexxwkkxwka" +
+		"kexwkkexxwkexwka" +
+		"kexwkkexxwkexwka" +
+		"kexxwkexxwkexwka" +
+		"akexwkexxwkexwka" +
+		"akexwkexxwkxwkaa" +
+		"aakexkexxwkxwkaa" +
+		"aAkkxkexxwkwkAaa" +
+		"AAAkkkkkkkkkkAAA" +
+		"aAAAAAAAAAAAAAAa",
 }
 
 const (

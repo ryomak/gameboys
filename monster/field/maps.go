@@ -72,12 +72,12 @@ var maps = [mapCount]Map{
 	},
 	Forest: {
 		rows: []string{
-			"CCCCCCCCCCCCCCCCCCCCCCCCCC",
-			"C,,,,CC,,ffff,,CCC,,fff,,C",
-			"C,ff,CC,ffffff,CC,,fffff,C",
-			"C,fff,C,ffffff,,C,,fffff,C",
-			"C,fff,,,,ffff,,,,,,,fff,,C",
-			"C,,f,,m,,,::::::::,,,,,,,C",
+			"CCCCCCCCCCCCCCCCCCCCCCXOOX",
+			"C,,,,CC,,ffff,,CCC,fff,::C",
+			"C,ff,CC,ffffff,CC,,ffff::C",
+			"C,fff,C,ffffff,,C,,ffff::C",
+			"C,fff,,,,ffff,,,,,,fff,::C",
+			"C,,f,,m,,,:::::::::::::::C",
 			"CCC,,,,,,,:CC,,,,::,,CC,,C",
 			"CCCC,,U,,,:CC,m,,,:,,CC,,C",
 			"C,,,,,,,,,:,,,,,U,:,,,,,,C",
@@ -96,6 +96,8 @@ var maps = [mapCount]Map{
 		exits: []exit{
 			{0, 9, Position{Grassland, 28, 12}},
 			{0, 10, Position{Grassland, 28, 13}},
+			{23, 0, Position{Cave, 11, 18}},
+			{24, 0, Position{Cave, 12, 18}},
 		},
 		// 種類は battle.ForestSpecies と battle.Starters にそろえる。
 		wilds: []wild{
@@ -107,6 +109,42 @@ var maps = [mapCount]Map{
 			{species: &battle.Hidaneko, minLevel: 5, maxLevel: 7, percent: 6},
 			{species: &battle.Shizukurage, minLevel: 5, maxLevel: 7, percent: 6},
 			{species: &battle.Tsutamaru, minLevel: 5, maxLevel: 7, percent: 6},
+		},
+	},
+	Cave: {
+		rows: []string{
+			"XXXXXXXXXXXXXXXXXXXXXXXX",
+			"XXXXX____XXXXXXX_____XXX",
+			"XXX________XXX_______ZXX",
+			"XX___A______X_____~~__XX",
+			"XX_____XX________~~~~__X",
+			"X__i___XXXX______~~~~__X",
+			"X______XXXXXX_____~~___X",
+			"X_Z___XXXXXXXX_____i__XX",
+			"XX____XXXXXXXXX______XXX",
+			"XXX____XXXXXXXXX____XXXX",
+			"XXX_____XXXXXXXX____XXXX",
+			"XX_______XXXXXX_____XXXX",
+			"XX__~~____XXXX_______XXX",
+			"X__~~~~____________A__XX",
+			"X__~~~~___i__________ZXX",
+			"XX__~~_______XX_______XX",
+			"XXX_____A___XXXX___i_XXX",
+			"XXXXX______________XXXXX",
+			"XXXXXXXXX______XXXXXXXXX",
+			"XXXXXXXXXXX,,XXXXXXXXXXX",
+		},
+		exits: []exit{
+			{11, 19, Position{Forest, 23, 1}},
+			{12, 19, Position{Forest, 24, 1}},
+		},
+		// 種類は battle.CaveSpecies とそろえる。
+		wilds: []wild{
+			{species: &battle.Kodamamori, minLevel: 9, maxLevel: 11, percent: 24},
+			{species: &battle.Tsuyuimori, minLevel: 9, maxLevel: 11, percent: 20},
+			{species: &battle.Kokedaruma, minLevel: 9, maxLevel: 11, percent: 20},
+			{species: &battle.Hiuchigame, minLevel: 10, maxLevel: 12, percent: 18},
+			{species: &battle.Kirayadori, minLevel: 10, maxLevel: 12, percent: 18},
 		},
 	},
 }
