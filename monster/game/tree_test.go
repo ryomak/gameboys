@@ -20,7 +20,7 @@ func shotAt(g *Game, id field.MapID, x, y int, d field.Direction) (screen [canva
 	return render(g), scroll(x*size, canvas.Width, width*size), scroll(y*size, canvas.Height, height*size)
 }
 
-// heroShown は、(x, y) に立つ主人公の画素のうち、画面に出ている数と全体の数を、上半分と下半分に分けて返す。
+// heroShown は、(x, y) に立つ主人公の画素のうち、画面に出ている数と全体の数を、足元の8行とそれより上に分けて返す。
 func heroShown(g *Game, id field.MapID, x, y int) (shown, all [2]int) {
 	const size = canvas.TileSize
 	screen, left, top := shotAt(g, id, x, y, field.Down)
@@ -28,9 +28,16 @@ func heroShown(g *Game, id field.MapID, x, y int) (shown, all [2]int) {
 		if color == colorNone {
 			continue
 		}
-		half := i / size / (size / 2)
+		py := (y-1)*size - top + i/size
+		if py < 0 {
+			continue
+		}
+		half := 0
+		if i/size >= size+size/2 {
+			half = 1
+		}
 		all[half]++
-		if screen[(y*size-top+i/size)*canvas.Width+x*size-left+i%size] == color {
+		if screen[py*canvas.Width+x*size-left+i%size] == color {
 			shown[half]++
 		}
 	}
@@ -54,7 +61,7 @@ func TestHeroStandsBehindTheTreeToTheSouthAndInFrontOfTheTreeToTheNorth(t *testi
 					t.Errorf("map %d (%d, %d): the leaves of the tree to the south hide only %d of the lower %d pixels", id, x, y, all[1]-shown[1], all[1])
 				case shown[0] == 0:
 					t.Errorf("map %d (%d, %d): the hero cannot be seen", id, x, y)
-				case !south && m.At(x-1, y+1) != field.Tree && m.At(x+1, y+1) != field.Tree && shown != all:
+				case !south && m.At(x, y+1) != field.Villager && m.At(x-1, y+1) != field.Tree && m.At(x+1, y+1) != field.Tree && shown != all:
 					t.Errorf("map %d (%d, %d): something hides the hero, though no tree is nearer", id, x, y)
 				}
 			}
@@ -90,10 +97,19 @@ func TestLeavesHideTheHeroBetweenCells(t *testing.T) {
 			heroX, heroY := x*size-dx*left, y*size-dy*left
 			cameraX, cameraY := scroll(heroX, canvas.Width, width*size), scroll(heroY, canvas.Height, height*size)
 			screen := render(g)
-			for i, hero := range g.art.hero[d].Pix {
-				px, py := heroX+i%size, heroY+i/size
+			for i, hero := range g.art.heroFrame(d, left).Pix {
+				px, py := heroX+i%size, heroY-size+i/size
+				if py < 0 {
+					continue
+				}
 				tile := tiles.at(px/size, py/size)
 				want := uint8(tile[(py%size)*size/4+px%size/4] >> (px % 4 * 8))
+				for _, v := range tiles.villagers {
+					vx, vy := px-v.X*size, py-(v.Y-1)*size
+					if v.Y*size > heroY && vx >= 0 && vx < size && vy >= 0 && vy < 2*size && g.art.villager.Pix[vy*size+vx] != colorNone {
+						hero = colorNone
+					}
+				}
 				if hero != colorNone {
 					if inFront(px, py, heroY) {
 						hiddenOn[d]++
@@ -190,7 +206,7 @@ func TestTreesStayStillWhileWalking(t *testing.T) {
 			scrolled = scrolled || left != firstLeft || top != firstTop
 			for i, color := range render(g) {
 				x, y := left+i%canvas.Width, top+i/canvas.Width
-				if x >= heroX && x < heroX+size && y >= heroY && y < heroY+size {
+				if x >= heroX && x < heroX+size && y >= heroY-size && y < heroY+size {
 					continue
 				}
 				if before, ok := seen[[2]int{x, y}]; ok && before != color {

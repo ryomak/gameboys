@@ -5,7 +5,6 @@ import (
 
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
-	"github.com/ryomak/gameboys/monster/field"
 	"github.com/ryomak/gameboys/monster/font"
 )
 
@@ -88,5 +87,38 @@ func (g *Game) drawCompanions(c *canvas.Canvas) {
 		drawStanding(c, g.pictureOf(m.Species, battle.Player), x, top)
 		x += pitch
 	}
-	c.DrawImage(&g.art.hero[field.Down], (canvas.Width-canvas.TileSize)/2, heroY)
+	hero := endingHeroDrawing().image()
+	c.DrawImage(&hero, (canvas.Width-canvas.TileSize)/2, heroY)
+}
+
+// 仲間の絵とメッセージ枠の間は20画素しかないため、ここでは小さい立ち絵を使う。
+func endingHeroDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			't': colorTrunk,
+			's': colorSkin,
+			'h': colorHair,
+			'u': colorShirt,
+			'y': colorHat,
+			'k': colorOutline,
+		},
+		dots: "" +
+			"................" +
+			".....kkkkkk....." +
+			"....kyyyyyyk...." +
+			"...kyyyyyyyyk..." +
+			"...kyyyyyyyyk..." +
+			".kkkkkkkkkkkkkk." +
+			"...khsssssshk..." +
+			"...kskssssksk..." +
+			"...kskssssksk..." +
+			"....kssssssk...." +
+			"...kuuuuuuuuk..." +
+			"..kskuuuuuuksk.." +
+			"..kkkuuuuuukkk.." +
+			"....kuukkuuk...." +
+			"....kttkkttk...." +
+			".....kk..kk.....",
+	}
 }

@@ -113,7 +113,7 @@ const (
 	eraseBehind = colorNone
 )
 
-// putTree は、16x16 の絵 dst のうち、左上が (x, y) の木に重なる画素を書き換える。
+// putTree は、幅16の絵 dst のうち、左上が (x, y) の木に重なる画素を書き換える。
 // 起動時と歩くたびに通るので、画素ごとの関数呼び出しを避け、2つの使い方を mask で分ける。
 func putTree(dst []uint8, tree *canvas.Image, x, y int, mask uint8) {
 	const size = canvas.TileSize
@@ -121,7 +121,7 @@ func putTree(dst []uint8, tree *canvas.Image, x, y int, mask uint8) {
 	if left >= right {
 		return
 	}
-	for row := max(y, 0); row < min(y+treeSize, size); row++ {
+	for row := max(y, 0); row < min(y+treeSize, len(dst)/size); row++ {
 		start := (row-y)*treeSize - x
 		src := tree.Pix[start+left : start+right]
 		out := dst[row*size+left : row*size+right]
@@ -136,9 +136,8 @@ func putTree(dst []uint8, tree *canvas.Image, x, y int, mask uint8) {
 // drawHero は、手前の木の葉に隠れる所を除いて、主人公を描く。(x, y) はマップの中での位置。
 //
 // 木は地面の絵に重ねてあるので、葉を描き直す代わりに、葉のある画素に主人公を描かない。
-func (a *fieldArt) drawHero(c *canvas.Canvas, tiles *mapTiles, facing field.Direction, x, y, cameraX, cameraY int) {
+func (a *fieldArt) drawHero(c *canvas.Canvas, tiles *mapTiles, hero *canvas.Image, x, y, cameraX, cameraY int) {
 	const size = canvas.TileSize
-	hero := &a.hero[facing]
 	hidden := false
 	for row := y/size + 1; row <= (y+size-1)/size+1; row++ {
 		for column := x/size - 1; column <= (x+size-1)/size+1; column++ {
@@ -151,8 +150,8 @@ func (a *fieldArt) drawHero(c *canvas.Canvas, tiles *mapTiles, facing field.Dire
 				copy(a.behind.Pix, hero.Pix)
 				hero = &a.behind
 			}
-			putTree(a.behind.Pix, &a.trees[shape], column*size-treeSide-x, row*size-treeRise-y, eraseBehind)
+			putTree(a.behind.Pix, &a.trees[shape], column*size-treeSide-x, row*size-treeRise-y+size, eraseBehind)
 		}
 	}
-	c.DrawImage(hero, x-cameraX, y-cameraY)
+	c.DrawImage(hero, x-cameraX, y-size-cameraY)
 }
