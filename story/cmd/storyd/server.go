@@ -11,7 +11,6 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/ryomak/gameboys/story/message"
 	"github.com/ryomak/gameboys/story/protocol"
 	"github.com/ryomak/gameboys/story/roundtrip"
 )
@@ -92,36 +91,5 @@ func roundtripResponder(logger *log.Logger) responder {
 		answer := roundtrip.Reply(text)
 		logger.Printf("往復 番号=%d: 受信 %q、返信 %q", m.Number, text, answer)
 		return protocol.Encode(m.Number, []byte(answer))
-	}
-}
-
-func storyResponder(a author) responder {
-	return once(func(ctx context.Context, m protocol.Message) ([]byte, error) {
-		request, err := message.DecodeRequest(m)
-		if err != nil {
-			return nil, err
-		}
-		return message.EncodeReply(a.answer(ctx, request))
-	})
-}
-
-// once は、直前と同じ依頼が送り直されたとき、作り直さずに同じ返事を返す。
-// ゲームは返事が届くまで同じ依頼を送り直すので、そのたびに API を呼ぶと料金が重なる。
-func once(next responder) responder {
-	type entry struct {
-		number  uint32
-		payload string
-		result  func() ([]byte, error)
-	}
-	var mu sync.Mutex
-	var last entry
-	return func(ctx context.Context, m protocol.Message) ([]byte, error) {
-		mu.Lock()
-		if last.result == nil || last.number != m.Number || last.payload != string(m.Payload) {
-			last = entry{m.Number, string(m.Payload), sync.OnceValues(func() ([]byte, error) { return next(ctx, m) })}
-		}
-		result := last.result
-		mu.Unlock()
-		return result()
 	}
 }

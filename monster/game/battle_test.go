@@ -337,8 +337,10 @@ func TestLongestTextsFit(t *testing.T) {
 		parties := [2]battle.Party{{Members: []battle.Combatant{c}}, {Members: []battle.Combatant{c}}}
 		onePage := func(events ...battle.Event) {
 			t.Helper()
-			if pages := narrate(parties, events); len(pages) != 1 {
-				t.Errorf("%s: %d pages: %+v", s.Name, len(pages), pages)
+			for id := noRival; id < rivalCount; id++ {
+				if pages := narrate(parties, events, id); len(pages) != 1 {
+					t.Errorf("%s: %d pages: %+v", s.Name, len(pages), pages)
+				}
 			}
 		}
 		for _, side := range []battle.Side{battle.Player, battle.Enemy} {

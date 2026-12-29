@@ -61,6 +61,15 @@ func (m Monster) GainExp(exp int) Monster {
 	return m
 }
 
+// NewTrainedMonster は、level までに覚える技も、MaxMoves に収まるだけ順に覚えた個体を返す。
+func NewTrainedMonster(s *Species, level int) Monster {
+	m := NewMonster(s, level)
+	for _, move := range s.MovesLearned(0, level) {
+		m, _ = m.Learn(move)
+	}
+	return m
+}
+
 // Knows は、move を覚えているかを返す。
 func (m Monster) Knows(move Move) bool {
 	for _, known := range m.Moves {

@@ -49,7 +49,8 @@ const (
 // fight は、戦闘の画面の状態。
 type fight struct {
 	battle battle.Battle
-	pages  []page // まだ送っていない文章。先頭を出している。なければ choice を選んでいる
+	rival  rivalID // 相手のライバル。野生との戦闘なら noRival
+	pages  []page  // まだ送っていない文章。先頭を出している。なければ choice を選んでいる
 	choice choice
 	menus  [choiceCount]text.Menu
 
@@ -59,8 +60,19 @@ type fight struct {
 	barMembers [2]int // 棒がどの個体のものか
 }
 
+// newFight は、野生との戦闘を始める。
 func newFight(b battle.Battle) *fight {
-	f := &fight{battle: b, pages: tell(nameOf(battle.Enemy, b.Parties[battle.Enemy].Current())+"が現れた！", b.Parties)}
+	return startFight(b, noRival, nameOf(battle.Enemy, b.Parties[battle.Enemy].Current(), noRival)+"が現れた！")
+}
+
+func newRivalFight(b battle.Battle, id rivalID) *fight {
+	name := rivals[id].name
+	return startFight(b, id, name+"が勝負をしかけてきた！\n"+name+"は"+
+		b.Parties[battle.Enemy].Current().Species.Name+"を前に出した！")
+}
+
+func startFight(b battle.Battle, id rivalID, opening string) *fight {
+	f := &fight{battle: b, rival: id, pages: tell(opening, b.Parties)}
 	for side, p := range b.Parties {
 		f.bars[side], f.barMembers[side] = p.Current().HP, p.Active
 	}
@@ -237,10 +249,22 @@ func (f *fight) act(player battle.Action, rng *math.Source) {
 		f.refuse(refusal, player)
 		return
 	}
-	wild := f.battle.Parties[battle.Enemy].Current()
-	enemy := battle.Action{Kind: battle.UseMove, Index: rng.Intn(len(wild.Moves))}
-	next, events := f.battle.Turn([2]battle.Action{battle.Player: player, battle.Enemy: enemy}, rng)
+	next, events := f.battle.Turn([2]battle.Action{battle.Player: player, battle.Enemy: f.enemyAction(rng)}, rng)
+	if next.NeedsReplacement(battle.Enemy) {
+		// 自分も倒れていたら、相手の次の1匹を見てから代わりを選べるよう、相手を先に出す。
+		sent, more := next.SendNext()
+		next, events = sent, append(events, more...)
+	}
 	f.advance(next, events)
+}
+
+// enemyAction は、相手の行動を決める。野生は、持っている技から同じ確率で選ぶ。
+func (f *fight) enemyAction(rng *math.Source) battle.Action {
+	if f.rival != noRival {
+		return f.battle.RivalAction(rng)
+	}
+	wild := f.battle.Parties[battle.Enemy].Current()
+	return battle.Action{Kind: battle.UseMove, Index: rng.Intn(len(wild.Moves))}
 }
 
 func (f *fight) replace(index int) {
@@ -254,7 +278,7 @@ func (f *fight) replace(index int) {
 
 // advance は、戦闘を next に進め、起きたことを文章で出す。
 func (f *fight) advance(next battle.Battle, events []battle.Event) {
-	f.pages = narrate(f.battle.Parties, events)
+	f.pages = narrate(f.battle.Parties, events, f.rival)
 	f.battle = next
 	f.followSwitch()
 	if next.NeedsReplacement(battle.Player) {

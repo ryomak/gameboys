@@ -26,6 +26,10 @@ func (g *Game) updateWalk(in Input) bool {
 			g.walker = next
 			return turned
 		}
+		if to, leaving := next.Exit(); leaving && g.blocked(to) {
+			g.walker.Facing = next.Facing
+			return true
+		}
 		g.walker = next
 		g.walkLeft = canvas.TileSize
 	}

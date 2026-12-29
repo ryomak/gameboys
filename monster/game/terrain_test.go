@@ -93,7 +93,7 @@ func joins(t *testing.T, tile, next field.Tile) bool {
 		return next == field.TallGrass
 	}
 	switch next {
-	case field.Ground, field.Flower, field.TallGrass, field.Tree, field.Villager:
+	case field.Ground, field.Flower, field.TallGrass, field.Tree, field.Villager, field.GrasslandRivalFigure:
 		return false
 	case field.Path, field.Water, field.Roof, field.Wall, field.Door,
 		field.RestSign, field.ShopSign, field.StorageSign, field.FusionSign:

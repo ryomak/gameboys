@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"github.com/ryomak/gameboys/story/background"
 	"github.com/ryomak/gameboys/story/message"
@@ -49,7 +50,18 @@ func newFake(delay time.Duration, results []string, logger *log.Logger) *fake {
 	return &fake{delay: delay, results: results, logger: logger}
 }
 
+// generate の結果のトークン数は、文字数で代用する。
 func (f *fake) generate(ctx context.Context, p prompt) (output, error) {
+	out, err := f.pretend(ctx, p)
+	if err != nil {
+		return output{}, err
+	}
+	out.inputTokens = int64(utf8.RuneCountInString(p.system + p.user))
+	out.outputTokens = int64(utf8.RuneCountInString(out.text))
+	return out, nil
+}
+
+func (f *fake) pretend(ctx context.Context, p prompt) (output, error) {
 	f.logger.Printf("偽物の AI に渡した内容\n--- system\n%s\n--- user\n%s\n---", p.system, p.user)
 	call := int(f.calls.Add(1))
 	kind := f.results[min(call, len(f.results))-1]
@@ -60,7 +72,7 @@ func (f *fake) generate(ctx context.Context, p prompt) (output, error) {
 	case <-time.After(f.delay):
 	}
 
-	text := fakeText(p.scene, "")
+	text := fakeText(p, "")
 	switch kind {
 	case fakeError:
 		return output{}, errors.New("偽物の API エラー")
@@ -74,23 +86,27 @@ func (f *fake) generate(ctx context.Context, p prompt) (output, error) {
 	case fakeMalformed:
 		return output{text: text[:len(text)/2], stop: stopComplete}, nil
 	case fakeTooLong:
-		return output{text: fakeText(p.scene, strings.Repeat("長", message.MaxText)), stop: stopComplete}, nil
+		return output{text: fakeText(p, strings.Repeat("長", message.MaxText)), stop: stopComplete}, nil
 	default:
 		return output{text: text, stop: stopComplete}, nil
 	}
 }
 
-// fakeText は、scene 番目の場面か結末の JSON を返す。extra は本文の後ろに足す。
-func fakeText(scene int, extra string) string {
+// fakeText は、p が求める場面か結末の JSON を返す。どの選択の続きかが本文で分かる。extra は本文の後ろに足す。
+func fakeText(p prompt, extra string) string {
+	scene, before := p.scene, ""
+	if p.last != "" {
+		before = "「" + p.last + "」を選んだ。"
+	}
 	var v any
 	if scene == message.EndingScene {
-		v = map[string]string{"name": "偽物の夜明け", "text": "長い旅が終わった。これは偽物の AI が返した結末です。" + extra}
+		v = map[string]string{"name": "偽物の夜明け", "text": before + "長い旅が終わった。これは偽物の AI が返した結末です。" + extra}
 	} else {
 		choice := func(text string, health, trust int32, gain string) choiceOutput {
 			return choiceOutput{Text: text, Health: &health, Trust: &trust, Gain: gain}
 		}
 		v = sceneOutput{
-			Text:       fmt.Sprintf("%d番目の場面。これは偽物の AI が返した本文です。\n道は三つに分かれている。", scene) + extra,
+			Text:       before + fmt.Sprintf("%d番目の場面。これは偽物の AI が返した本文です。\n道は三つに分かれている。", scene) + extra,
 			Careful:    choice("足もとを確かめる", 1, 0, ""),
 			Bold:       choice("まっすぐ走りぬける", -1, 1, ""),
 			Unexpected: choice("落ちていた札を拾う", 0, -1, fmt.Sprintf("%d番の札", scene)),

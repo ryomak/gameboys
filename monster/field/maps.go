@@ -6,12 +6,12 @@ import "github.com/ryomak/gameboys/monster/battle"
 var maps = [MapCount]Map{
 	Town: {
 		rows: []string{
-			"TTTTTTTTTTTTTTTTTTTT",
-			"T..................T",
-			"T..^^^^.^^^^.^^^^..T",
-			"T..^^^^.^^^^.^^^^..T",
-			"T..#DS#.#DR#.#DK#..T",
-			"T...:..V.:..*.:..V.T",
+			"TTTTTTTTTTTT:TTTTTTT",
+			"T...........:......T",
+			"T..^^^^.^^^^:^^^^..T",
+			"T..^^^^.^^^^:^^^^..T",
+			"T..#DS#.#DR#:#DK#..T",
+			"T...:..V.:..:.:..V.T",
 			"T...::::::::::::::::",
 			"T.*.::::::::::::::::",
 			"T..^^^^..::.......*T",
@@ -24,6 +24,7 @@ var maps = [MapCount]Map{
 		exits: []exit{
 			{19, 6, Position{Grassland, 1, 9}},
 			{19, 7, Position{Grassland, 1, 10}},
+			{12, 0, Position{Hall, 7, 10}},
 		},
 		spots: []spot{
 			{4, 4, ItemShop}, {5, 4, ItemShop},
@@ -47,7 +48,7 @@ var maps = [MapCount]Map{
 			"T.....::::::::::::::.........T",
 			"::::::::::::::::::::..TT.....T",
 			"::::::::...........:..TT.....T",
-			"T......::..........::........T",
+			"T......::..........::......1.T",
 			"T.www..::...~~~~~...::::::::::",
 			"T.wwww.::..~~~~~~~...:::::::::",
 			"T.wwww.::..~~~~~~~......::...T",
@@ -63,6 +64,7 @@ var maps = [MapCount]Map{
 			{29, 12, Position{Forest, 1, 9}},
 			{29, 13, Position{Forest, 1, 10}},
 		},
+		spots: []spot{{27, 11, GrasslandRival}},
 		// 種類は battle.GrasslandSpecies とそろえる。
 		wilds: []wild{
 			{species: &battle.Soyosuzume, minLevel: 2, maxLevel: 4, percent: 40},
@@ -72,12 +74,12 @@ var maps = [MapCount]Map{
 	},
 	Forest: {
 		rows: []string{
-			"CCCCCCCCCCCCCCCCCCCCCCCCCC",
-			"C,,,,CC,,ffff,,CCC,,fff,,C",
-			"C,ff,CC,ffffff,CC,,fffff,C",
-			"C,fff,C,ffffff,,C,,fffff,C",
-			"C,fff,,,,ffff,,,,,,,fff,,C",
-			"C,,f,,m,,,::::::::,,,,,,,C",
+			"CCCCCCCCCCCCCCCCCCCCCCXOOX",
+			"C,,,,CC,,ffff,,CCC,fff2::C",
+			"C,ff,CC,ffffff,CC,,ffff::C",
+			"C,fff,C,ffffff,,C,,ffff::C",
+			"C,fff,,,,ffff,,,,,,fff,::C",
+			"C,,f,,m,,,:::::::::::::::C",
 			"CCC,,,,,,,:CC,,,,::,,CC,,C",
 			"CCCC,,U,,,:CC,m,,,:,,CC,,C",
 			"C,,,,,,,,,:,,,,,U,:,,,,,,C",
@@ -96,7 +98,10 @@ var maps = [MapCount]Map{
 		exits: []exit{
 			{0, 9, Position{Grassland, 28, 12}},
 			{0, 10, Position{Grassland, 28, 13}},
+			{23, 0, Position{Cave, 11, 18}},
+			{24, 0, Position{Cave, 12, 18}},
 		},
+		spots: []spot{{22, 1, ForestRival}},
 		// 種類は battle.ForestSpecies と battle.Starters にそろえる。
 		wilds: []wild{
 			{species: &battle.Akarimushi, minLevel: 5, maxLevel: 7, percent: 17},
@@ -108,5 +113,60 @@ var maps = [MapCount]Map{
 			{species: &battle.Shizukurage, minLevel: 5, maxLevel: 7, percent: 6},
 			{species: &battle.Tsutamaru, minLevel: 5, maxLevel: 7, percent: 6},
 		},
+	},
+	Cave: {
+		rows: []string{
+			"XXXXXXXXXXXXXXXXXXXXXXXX",
+			"XXXXX____XXXXXXX__3__XXX",
+			"XXX________XXX_______ZXX",
+			"XX___A______X_____~~__XX",
+			"XX_____XX________~~~~__X",
+			"X__i___XXXX______~~~~__X",
+			"X______XXXXXX_____~~___X",
+			"X_Z___XXXXXXXX_____i__XX",
+			"XX____XXXXXXXXX______XXX",
+			"XXX____XXXXXXXXX____XXXX",
+			"XXX_____XXXXXXXX____XXXX",
+			"XX_______XXXXXX_____XXXX",
+			"XX__~~____XXXX_______XXX",
+			"X__~~~~____________A__XX",
+			"X__~~~~___i__________ZXX",
+			"XX__~~_______XX_______XX",
+			"XXX_____A___XXXX___i_XXX",
+			"XXXXX______________XXXXX",
+			"XXXXXXXXX______XXXXXXXXX",
+			"XXXXXXXXXXX,,XXXXXXXXXXX",
+		},
+		exits: []exit{
+			{11, 19, Position{Forest, 23, 1}},
+			{12, 19, Position{Forest, 24, 1}},
+		},
+		spots: []spot{{18, 1, CaveRival}},
+		// 種類は battle.CaveSpecies とそろえる。
+		wilds: []wild{
+			{species: &battle.Kodamamori, minLevel: 9, maxLevel: 11, percent: 24},
+			{species: &battle.Tsuyuimori, minLevel: 9, maxLevel: 11, percent: 20},
+			{species: &battle.Kokedaruma, minLevel: 9, maxLevel: 11, percent: 20},
+			{species: &battle.Hiuchigame, minLevel: 10, maxLevel: 12, percent: 18},
+			{species: &battle.Kirayadori, minLevel: 10, maxLevel: 12, percent: 18},
+		},
+	},
+	Hall: {
+		rows: []string{
+			"HHHHHHHHHHHHHHH",
+			"H-----|||-----H",
+			"H-I---|4|---I-H",
+			"H-----|||-----H",
+			"H-----|||-----H",
+			"H-I---|||---I-H",
+			"H-----|||-----H",
+			"H-----|||-----H",
+			"H-I---|||---I-H",
+			"H-----|||-----H",
+			"H-----|||-----H",
+			"HHHHHHH|HHHHHHH",
+		},
+		exits: []exit{{7, 11, Position{Town, 12, 1}}},
+		spots: []spot{{7, 2, HallChampion}},
 	},
 }

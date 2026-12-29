@@ -101,6 +101,12 @@ const (
 	colorSandMid
 	colorSandLight
 	colorSandShine
+
+	colorCaveFloor
+	colorCaveShade
+	colorRock
+	colorDeepRock
+	colorCrystal
 )
 
 // Palette は色番号ごとの RGB（各 0〜255）。
@@ -205,4 +211,10 @@ var Palette = [...][3]uint8{
 	colorSandMid:   {224, 192, 136},
 	colorSandLight: {240, 216, 168},
 	colorSandShine: {248, 232, 200},
+
+	colorCaveFloor: {144, 128, 136},
+	colorCaveShade: {112, 96, 112},
+	colorRock:      {104, 96, 128},
+	colorDeepRock:  {64, 56, 88},
+	colorCrystal:   {128, 232, 240},
 }

@@ -38,28 +38,42 @@ func newTerrains() [field.TileCount]terrain {
 			sides: tallGrassSides(), corner: tallGrassCorner(),
 			meets: func(t field.Tile) bool { return t != field.TallGrass },
 		}},
-		field.Tree:        {patterns: grassPatterns()[:1]},
-		field.Water:       {patterns: waterPatterns(), edge: &edge{sides: waterSides(), corner: waterCorner(), meets: grassy}},
-		field.Roof:        {patterns: []drawing{roofDrawing()}},
-		field.Wall:        {patterns: []drawing{wallDrawing()}},
-		field.Door:        {patterns: []drawing{doorDrawing()}},
-		field.RestSign:    {patterns: []drawing{restSignDrawing()}},
-		field.ShopSign:    {patterns: []drawing{shopSignDrawing()}},
-		field.StorageSign: {patterns: []drawing{storageSignDrawing()}},
-		field.FusionSign:  {patterns: []drawing{fusionSignDrawing()}},
-		field.Villager:    {patterns: grassPatterns(), object: villagerDrawing()},
-		field.ForestFloor: {patterns: []drawing{forestFloorDrawing()}},
-		field.Fern:        {patterns: []drawing{fernDrawing()}},
-		field.Mushroom:    {patterns: []drawing{mushroomDrawing()}},
-		field.Conifer:     {patterns: []drawing{coniferDrawing()}},
-		field.Stump:       {patterns: []drawing{stumpDrawing()}},
+		field.Tree:                 {patterns: grassPatterns()[:1]},
+		field.Water:                {patterns: waterPatterns(), edge: &edge{sides: waterSides(), corner: waterCorner(), meets: grassy}},
+		field.Roof:                 {patterns: []drawing{roofDrawing()}},
+		field.Wall:                 {patterns: []drawing{wallDrawing()}},
+		field.Door:                 {patterns: []drawing{doorDrawing()}},
+		field.RestSign:             {patterns: []drawing{restSignDrawing()}},
+		field.ShopSign:             {patterns: []drawing{shopSignDrawing()}},
+		field.StorageSign:          {patterns: []drawing{storageSignDrawing()}},
+		field.FusionSign:           {patterns: []drawing{fusionSignDrawing()}},
+		field.Villager:             {patterns: grassPatterns(), object: villagerDrawing()},
+		field.ForestFloor:          {patterns: []drawing{forestFloorDrawing()}},
+		field.Fern:                 {patterns: []drawing{fernDrawing()}},
+		field.Mushroom:             {patterns: []drawing{mushroomDrawing()}},
+		field.Conifer:              {patterns: []drawing{coniferDrawing()}},
+		field.Stump:                {patterns: []drawing{stumpDrawing()}},
+		field.CaveMouth:            {patterns: []drawing{caveMouthDrawing()}},
+		field.CaveFloor:            {patterns: []drawing{caveFloorDrawing()}},
+		field.GlowMoss:             {patterns: []drawing{glowMossDrawing()}},
+		field.CaveWall:             {patterns: []drawing{caveWallDrawing()}},
+		field.Stalagmite:           {patterns: []drawing{stalagmiteDrawing()}},
+		field.Crystal:              {patterns: []drawing{crystalDrawing()}},
+		field.GrasslandRivalFigure: {patterns: grassPatterns(), object: grasslandRivalFigureDrawing()},
+		field.ForestRivalFigure:    {patterns: []drawing{forestRivalFigureDrawing()}},
+		field.CaveRivalFigure:      {patterns: []drawing{caveRivalFigureDrawing()}},
+		field.HallFloor:            {patterns: []drawing{hallFloorDrawing()}},
+		field.Carpet:               {patterns: []drawing{carpetDrawing()}},
+		field.HallWall:             {patterns: []drawing{hallWallDrawing()}},
+		field.Pillar:               {patterns: []drawing{pillarDrawing()}},
+		field.ChampionFigure:       {patterns: []drawing{championFigureDrawing()}},
 	}
 }
 
 // grassy は、草の模様を地にして描く地形かを返す。
 func grassy(t field.Tile) bool {
 	switch t {
-	case field.Ground, field.Flower, field.TallGrass, field.Tree, field.Villager:
+	case field.Ground, field.Flower, field.TallGrass, field.Tree, field.Villager, field.GrasslandRivalFigure:
 		return true
 	}
 	return false

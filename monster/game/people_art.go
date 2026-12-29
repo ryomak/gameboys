@@ -114,3 +114,137 @@ func villagerDrawing() drawing {
 			"....kkk..kkk....",
 	}
 }
+
+func grasslandRivalFigureDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			'w': colorWater,
+			'W': colorWave,
+			'c': colorWall,
+			's': colorSkin,
+			'y': colorHat,
+			'k': colorOutline,
+			'b': colorDeepWater,
+		},
+		dots: "" +
+			"......kkkkk....." +
+			"....kkyyyyykk..." +
+			"...kyyyyyyyyyk.." +
+			"...kyyyyyyyyyyk." +
+			"..kyyysyysyyyk.." +
+			"..kyyssssssyyk.." +
+			"..kysskssksssyk." +
+			"...ksskssksskk.." +
+			"...kssssssss.k.." +
+			"....kWWWWWWk...." +
+			"...kWwWWWWwWkkk." +
+			"..kskcccccckWWWk" +
+			"..kkkcccccckkWWk" +
+			"....kcccccck.kk." +
+			"....kbbkkbbk...." +
+			"....kkk..kkk....",
+	}
+}
+
+func forestRivalFigureDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			'g': colorGrass,
+			'G': colorTuft,
+			't': colorTrunk,
+			's': colorSkin,
+			'h': colorHair,
+			'y': colorHat,
+			'k': colorOutline,
+			'q': colorMoss,
+		},
+		dots: "" +
+			"qqqqqqqkkqqqqqqq" +
+			"qqqqqkkgGkkqqqqq" +
+			"qqqqkGgGGGgkqqqq" +
+			"qqqkGGgGGGGGkqqq" +
+			"qqqkGkkkkkkGkqqq" +
+			"qqkGkhsssshkGkqq" +
+			"qqkGksssssskGkqq" +
+			"qqkGkskssksskGkq" +
+			"qqqkkskssksskkqq" +
+			"qqqqkssssssskqqq" +
+			"qqqkGkkkkkkGkqqq" +
+			"qqkGGGgyygGGGkqq" +
+			"qqkskGGggGGkskqq" +
+			"qqqkkGGGGGGkkqqq" +
+			"qqqqkttkkttkqqqq" +
+			"qqqqkkkqqkkkqqqq",
+	}
+}
+
+func caveRivalFigureDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			't': colorTrunk,
+			's': colorSkin,
+			'k': colorOutline,
+			'e': colorEye,
+			'l': colorLilac,
+			'L': colorViolet,
+			'a': colorCaveFloor,
+			'N': colorDeepRock,
+			'x': colorCrystal,
+		},
+		dots: "" +
+			"aaaaakkkkkkaaaaa" +
+			"aaakkLLLLLLkkaaa" +
+			"aakLLLlLLLLLLkaa" +
+			"aakLkkkkkkkkLkaa" +
+			"aakLkxekkxekLkaa" +
+			"aakLkxxkkxxkLkaa" +
+			"aakLLkkkkkkLLkaa" +
+			"aakLssksskssLkaa" +
+			"aakLssssssssLkaa" +
+			"aaakLssssssLkaaa" +
+			"aaakNkkkkkkNkaaa" +
+			"aakNNNNxxNNNNkaa" +
+			"aakskNNxxNNkskaa" +
+			"aaakkNNNNNNkkaaa" +
+			"aaaakttkkttkaaaa" +
+			"aaaakkkaakkkaaaa",
+	}
+}
+
+func championFigureDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			't': colorTrunk,
+			'r': colorRoof,
+			'R': colorRoofLine,
+			's': colorSkin,
+			'h': colorHair,
+			'y': colorHat,
+			'k': colorOutline,
+			'e': colorEye,
+			'L': colorViolet,
+			'x': colorCrystal,
+		},
+		dots: "" +
+			"rrrrkrrkkrrkrrrr" +
+			"rrrkykkyykkykrrr" +
+			"rrrkyyyxxyyykrrr" +
+			"rrRkkkkkkkkkkrrr" +
+			"rrkhhhhhhhhhhkrr" +
+			"rrkhhsssssshhkrr" +
+			"rrkhsskssksshkrr" +
+			"rrkhsskssksshkrr" +
+			"rrkhsssssssshkrr" +
+			"rrrkhsssssshkrrr" +
+			"rrkLkkkkkkkkLkrr" +
+			"rkLLeeeyyeeeLLkr" +
+			"rkLskeeeeeeksLkr" +
+			"rkLLkeeeeeekLLkr" +
+			"rkLLkttkkttkLLkr" +
+			"rkkkkkkkkkkkkkkr",
+	}
+}

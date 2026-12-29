@@ -65,7 +65,7 @@ local function walk(name, key, cells)
 end
 
 local function play()
-  wait(240) -- タイトルが出るまで待つ。早く押すと取りこぼす
+  wait(400) -- タイトルが出るまで待つ。早く押すと取りこぼす
   shot("title")
   press("partner", KEY.A)
   shot("partner")
