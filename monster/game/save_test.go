@@ -26,7 +26,7 @@ func TestSaveLoadsExactlyWhereTheWayIsOpen(t *testing.T) {
 			break
 		}
 		maps++
-		for wins := noRival; wins < rivalCount; wins++ {
+		for wins := noRival; wins <= champion; wins++ {
 			g := New(&memory{})
 			data := save.Data{
 				Roster:   roster.Roster{Party: []battle.Monster{strongest()}},

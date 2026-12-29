@@ -248,6 +248,8 @@ func TestImpossibleValuesAreBrokenEvenWithAValidChecksum(t *testing.T) {
 		"cave with one win":            {mapAt: byte(field.Cave), xAt: 11, yAt: 18, winsAt: 1},
 		"hall with two wins":           {mapAt: byte(field.Hall), xAt: 7, yAt: 10, winsAt: 2},
 		"unknown direction":            {facingAt: 4},
+		"rematch before champion":      {winsAt: 0x13},
+		"unknown rematch":              {winsAt: 0x84},
 		"too many wins":                {winsAt: 5},
 		"no party":                     {partyAt: 0},
 		"party of five":                {partyAt: 5},
