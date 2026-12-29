@@ -77,7 +77,8 @@ func TestLeavesHideTheHeroBetweenCells(t *testing.T) {
 	for _, id := range grassMaps {
 		m, tiles := id.Get(), &g.art.maps[id]
 		width, height := m.Size()
-		// inFront は、マップの画素 (x, y) に、上端が heroY の主人公より手前の葉があるかを返す。
+		// inFront は、マップの画素 (x, y) に主人公より手前の葉があるかを返す。
+		// heroY は主人公の足元のマスの上端で、絵の上端は heroY-size。
 		inFront := func(x, y, heroY int) bool {
 			for row := 0; row < height; row++ {
 				for column := 0; column < width; column++ {
