@@ -37,10 +37,21 @@ test:
 .PHONY: check
 check: test build build-roundtrip
 
-# 往復確認の相手になる補助プログラムを起動
+# Claude API で物語を作る補助プログラムを起動（環境変数 ANTHROPIC_API_KEY が必要）
+# 設定は STORYD_FLAGS で渡す。例: make storyd STORYD_FLAGS="-timeout 30s"
 .PHONY: storyd
 storyd:
-	go run ./cmd/storyd
+	go run ./cmd/storyd $(STORYD_FLAGS)
+
+# 料金のかからない偽物で答える補助プログラムを起動
+.PHONY: storyd-fake
+storyd-fake:
+	go run ./cmd/storyd -mode fake $(STORYD_FLAGS)
+
+# 往復確認の相手になる補助プログラムを起動
+.PHONY: storyd-roundtrip
+storyd-roundtrip:
+	go run ./cmd/storyd -mode roundtrip $(STORYD_FLAGS)
 
 # ビルドして即座にエミュレータで実行
 .PHONY: run
@@ -101,7 +112,9 @@ help:
 	@echo "  make build    - Build the game ROM"
 	@echo "  make test     - Run go vet and go test"
 	@echo "  make check    - Run tests and build the ROMs"
-	@echo "  make storyd   - Start the helper program on 127.0.0.1"
+	@echo "  make storyd   - Start the helper program with Claude (needs ANTHROPIC_API_KEY)"
+	@echo "  make storyd-fake - Start the helper program with a free fake AI"
+	@echo "  make storyd-roundtrip - Start the helper program for run-roundtrip"
 	@echo "  make run      - Build and run with mGBA emulator"
 	@echo "  make run-roundtrip - Check the link to storyd (mGBA 0.11.0+ and Lua)"
 	@echo "  make quick    - Quick build (no optimization)"
