@@ -86,11 +86,11 @@ func newMapTiles(trees *[treeShapeCount]canvas.Image) [field.MapCount]mapTiles {
 			built.person = grasslandRivalFigureDrawing().image()
 		case field.Town:
 			built.person = villagerDrawing().image()
-			house := make([]uint8, 64*48)
+			house := make([]uint8, housePixels)
 			for y := 2; y < height; y++ {
 				for x := 2; x < width; x++ {
-					if sign := m.At(x, y); isHouseSign(sign) {
-						built.placeHouse(x, y, sign, house)
+					if style, ok := houseStyleFor(m.At(x, y)); ok {
+						built.placeHouse(x, y, style, house)
 					}
 				}
 			}

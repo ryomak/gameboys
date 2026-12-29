@@ -139,10 +139,10 @@ func PreviewArt() []Picture {
 			art = append(art, Picture{name, g.art.maps[field.Town].person})
 			continue
 		}
-		if isHouseSign(field.Tile(t)) {
-			pix := make([]uint8, 64*48)
-			drawHouse(field.Tile(t), pix)
-			art = append(art, Picture{"house " + name, canvas.Image{Width: 64, Height: 48, Pix: pix}})
+		if style, ok := houseStyleFor(field.Tile(t)); ok {
+			pix := make([]uint8, housePixels)
+			style.draw(pix)
+			art = append(art, Picture{"house " + name, canvas.Image{Width: houseWidth, Height: houseHeight, Pix: pix}})
 			continue
 		}
 		if field.Tile(t) == field.Tree {

@@ -5,18 +5,27 @@ import (
 	"github.com/ryomak/gameboys/monster/field"
 )
 
-func isHouseSign(t field.Tile) bool {
-	return t == field.RestSign || t == field.ShopSign || t == field.StorageSign || t == field.FusionSign
+const (
+	houseCols   = 4
+	houseRows   = 3
+	houseWidth  = houseCols * canvas.TileSize
+	houseHeight = houseRows * canvas.TileSize
+	housePixels = houseWidth * houseHeight
+)
+
+type houseStyle struct {
+	roof, ink uint8
+	mark      string
 }
 
-func (m *mapTiles) placeHouse(x, y int, sign field.Tile, pix []uint8) {
-	drawHouse(sign, pix)
+func (m *mapTiles) placeHouse(x, y int, style houseStyle, pix []uint8) {
+	style.draw(pix)
 	const size = canvas.TileSize
 	var cell [size * size]uint8
-	for row := 0; row < 3; row++ {
-		for col := 0; col < 4; col++ {
+	for row := 0; row < houseRows; row++ {
+		for col := 0; col < houseCols; col++ {
 			for i := 0; i < size; i++ {
-				at := (row*size+i)*64 + col*size
+				at := (row*size+i)*houseWidth + col*size
 				copy(cell[i*size:], pix[at:at+size])
 			}
 			tile := canvas.NewTile(cell[:])
@@ -25,7 +34,7 @@ func (m *mapTiles) placeHouse(x, y int, sign field.Tile, pix []uint8) {
 	}
 }
 
-func drawHouse(sign field.Tile, pix []uint8) {
+func houseStyleFor(sign field.Tile) (houseStyle, bool) {
 	var roof, ink uint8
 	var mark string
 	switch sign {
@@ -73,12 +82,18 @@ func drawHouse(sign field.Tile, pix []uint8) {
 			"WWmmmmmmmWW" +
 			"WWmmmWmmmWW" +
 			"WmmWWWWWmmW"
+	default:
+		return houseStyle{}, false
 	}
+	return houseStyle{roof: roof, ink: ink, mark: mark}, true
+}
+
+func (h houseStyle) draw(pix []uint8) {
 	colors := &symbolColors{
 		'g': colorMeadowMid, 'k': colorOutline, 'b': colorCreamLine, 't': colorBrownMid, 'T': colorBrownLight,
 		'c': colorCreamDark, 'C': colorCreamMid, 'W': colorCreamLight, 'Y': colorYellowLight,
 		'u': colorAquaDark, 'U': colorAquaMid, 'L': colorAquaShine,
-		'd': roof + 1, 'r': roof + 2, 'h': roof + 3, 's': roof + 4, 'm': ink,
+		'd': h.roof + 1, 'r': h.roof + 2, 'h': h.roof + 3, 's': h.roof + 4, 'm': h.ink,
 	}
 	const dots = "ggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgggggg" +
 		"ggggggkYYksssssssssssssssssssssssssssssssssssssssssssskYYkgggggg" +
@@ -128,10 +143,10 @@ func drawHouse(sign field.Tile, pix []uint8) {
 		"gggkbbbccccccccbbkTbttbttbttbTkbbbccccccccccccccbbbccccccbbbkggg" +
 		"gggkkkkkkkkkkkkkCCCCCCCCCCCCCCCCkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggg" +
 		"gggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggg"
-	drawing{width: 64, height: 48, colors: colors, dots: dots}.decode(pix)
+	drawing{width: houseWidth, height: houseHeight, colors: colors, dots: dots}.decode(pix)
 	for y := 0; y < 9; y++ {
-		start := (32+y)*64 + 35
-		drawing{width: 11, height: 1, colors: colors, dots: mark[y*11 : y*11+11]}.decode(pix[start : start+11])
+		start := (32+y)*houseWidth + 35
+		drawing{width: 11, height: 1, colors: colors, dots: h.mark[y*11 : y*11+11]}.decode(pix[start : start+11])
 	}
 }
 
