@@ -38,8 +38,9 @@ type author struct {
 	logger  *log.Logger
 }
 
-// answer は必ず応答を返す。場面も結末も作れなければ、失敗の通知を返す。
-func (a author) answer(ctx context.Context, r message.Request) message.Reply {
+// write は model を1回呼び、使った量を u に足す。場面も結末も作れなければ、失敗の通知を返す。
+// ahead は、選ばれる前の先読みかどうか。
+func (a author) write(ctx context.Context, r message.Request, ahead bool, u *usage) message.Body {
 	ctx, cancel := context.WithTimeout(ctx, a.timeout)
 	defer cancel()
 
@@ -48,9 +49,12 @@ func (a author) answer(ctx context.Context, r message.Request) message.Reply {
 	elapsed := time.Since(start).Round(time.Millisecond)
 
 	var body message.Body
+	unknown := false
 	switch {
+	case errors.Is(err, context.Canceled):
+		body, unknown = message.FailureUnavailable, true
 	case errors.Is(err, context.DeadlineExceeded):
-		body = message.FailureTimeout
+		body, unknown = message.FailureTimeout, true
 	case err != nil:
 		body = message.FailureUnavailable
 	default:
@@ -60,12 +64,16 @@ func (a author) answer(ctx context.Context, r message.Request) message.Reply {
 	}
 
 	result := "成功"
-	if err != nil {
+	switch {
+	case errors.Is(err, context.Canceled):
+		result = "取り消し"
+	case err != nil:
 		result = fmt.Sprintf("失敗(理由=%d): %v", body, err)
 	}
-	a.logger.Printf("生成 プレイ=%d 番号=%d 場面=%d 選択=%q 所要時間=%v 入力トークン=%d 出力トークン=%d 応答=%s 結果=%s",
-		r.Play, r.Number, r.Scene, r.Last.Text, elapsed, out.inputTokens, out.outputTokens, oneLine(out.text), result)
-	return message.Reply{Play: r.Play, Number: r.Number, Body: body}
+	a.logger.Printf("生成 プレイ=%d 番号=%d 場面=%d 選択=%q 先読み=%t 所要時間=%v 入力トークン=%d 出力トークン=%d 応答=%s 結果=%s",
+		r.Play, r.Number, r.Scene, r.Last.Text, ahead, elapsed, out.inputTokens, out.outputTokens, oneLine(out.text), result)
+	a.logger.Print(u.add(out, ahead, unknown))
+	return body
 }
 
 // interpret は、最後まで作られた文章だけを読み、検証を通った場面か結末を返す。

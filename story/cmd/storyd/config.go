@@ -25,6 +25,8 @@ type config struct {
 	timeout time.Duration
 	key     string
 
+	prefetch bool
+
 	fakeDelay   time.Duration
 	fakeResults []string
 }
@@ -36,6 +38,7 @@ func parseConfig(args []string, getenv func(string) string) (config, error) {
 	model := flags.String("model", defaultModel, "claude モードで呼ぶモデル名")
 	effort := flags.String("effort", "low", "claude モードで考える深さ（low、medium、high など）。対応していないモデルでは空にする")
 	timeout := flags.Duration("timeout", time.Minute, "1つの依頼の待ち時間の上限。自動の再試行も含む")
+	prefetch := flags.Bool("prefetch", true, "場面を返した後、3つの選択肢の続きを先に作る。待ち時間が短くなり、呼び出しは約3倍になる")
 	fakeDelay := flags.Duration("fake-delay", 0, "fake モードで答えるまでの時間")
 	fakeResults := flags.String("fake-results", fakeOK, "fake モードの結果をカンマ区切りで並べる。依頼ごとに順に使い、最後のものを繰り返す。種類は "+strings.Join(fakeKinds, "、"))
 	if err := flags.Parse(args); err != nil {
@@ -45,6 +48,7 @@ func parseConfig(args []string, getenv func(string) string) (config, error) {
 	c := config{
 		port: uint16(*port), mode: *mode, model: *model, effort: *effort, timeout: *timeout,
 		key:       strings.TrimSpace(getenv(keyVariable)),
+		prefetch:  *prefetch,
 		fakeDelay: *fakeDelay, fakeResults: strings.Split(*fakeResults, ","),
 	}
 	switch {

@@ -147,7 +147,7 @@ var _ engine.Source = (*Story)(nil)
 
 // Scene は s の次に見せる場面を返す。初めて求められたときに補助プログラムへ頼む。
 func (s *Story) Scene(state engine.State) (engine.Scene, error) {
-	body, err := s.fetch(state, state.SceneNumber(), "")
+	body, err := s.fetch(state, state.SceneNumber())
 	if err != nil {
 		return engine.Scene{}, err
 	}
@@ -160,11 +160,10 @@ func (s *Story) Scene(state engine.State) (engine.Scene, error) {
 
 // Ending は、終わった物語の結末を返す。
 func (s *Story) Ending(state engine.State) (builtin.Ending, error) {
-	kind, ok := state.Ending()
-	if !ok {
+	if !state.Finished() {
 		return builtin.Ending{}, builtin.ErrUnfinished
 	}
-	body, err := s.fetch(state, message.EndingScene, kind)
+	body, err := s.fetch(state, message.EndingScene)
 	if err != nil {
 		return builtin.Ending{}, err
 	}
@@ -175,22 +174,14 @@ func (s *Story) Ending(state engine.State) (builtin.Ending, error) {
 	return builtin.Ending(ending), nil
 }
 
-func (s *Story) fetch(state engine.State, number int, ending engine.Ending) (message.Body, error) {
+func (s *Story) fetch(state engine.State, number int) (message.Body, error) {
 	c := s.client
 	if s.asked != number {
 		if scene, ok := c.reply.(message.Scene); ok && s.asked != 0 {
 			s.events = append(s.events, scene.Summary)
 		}
 		s.asked = number
-		r := message.Request{
-			Play: s.play, Stage: state.Stage(), Scene: number,
-			Health: state.Health(), Trust: state.Trust(), Items: state.Items(),
-			Events: s.events, Ending: ending,
-		}
-		if journey := state.Journey(); len(journey) > 0 {
-			r.Last = journey[len(journey)-1].Choice
-		}
-		c.ask(r)
+		c.ask(message.NextRequest(s.play, state, s.events))
 	}
 	switch {
 	case c.err != nil:
