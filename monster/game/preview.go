@@ -122,7 +122,15 @@ func PreviewArt() []Picture {
 		if name == "" {
 			panic("preview: a tile has no name")
 		}
+		if field.Tile(t) == field.Tree {
+			continue // 木は、草の模様の上に別に重ねる
+		}
 		art = append(art, terrainPictures("tile "+name, &terrains[t])...)
+	}
+	for shape, name := range [treeShapeCount]string{tallTree: "tree tall", wideTree: "tree wide", lowTree: "tree low"} {
+		if treeShape(shape) != noTree {
+			art = append(art, Picture{name, g.art.trees[shape]})
+		}
 	}
 	for _, s := range battle.AllSpecies() {
 		art = append(art, Picture{s.Name, *g.pictureOf(s, battle.Enemy)})

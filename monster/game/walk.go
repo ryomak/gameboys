@@ -104,7 +104,7 @@ func (g *Game) drawField(c *canvas.Canvas) {
 			c.DrawTile(tiles.at(x, y), x*size-cameraX, y*size-cameraY)
 		}
 	}
-	c.DrawImage(&g.art.hero[g.walker.Facing], heroX-cameraX, heroY-cameraY)
+	g.art.drawHero(c, tiles, g.walker.Facing, heroX, heroY, cameraX, cameraY)
 }
 
 // scroll は、主人公を画面の中央に置く表示の始まりを返す。マップの外は映さない。

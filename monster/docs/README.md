@@ -24,6 +24,7 @@
 マス目のマップを上から見て歩く。1マスは 16x16 画素で、画面には 15x10 マスが映る。
 
 - 十字キーを押すと、その方向に1マス進む。押し続けると歩き続ける。短く押しても、必ず1マス進み終える
+- 木の葉は、根元のマスの左右と1つ北にはみ出す。木の奥に立つと葉に隠れ、手前に立つと木の前に出る。入れないのは根元のマスだけ
 - 木、水、家には入れず、向きだけが変わる。人と看板にも入れない
 - A で、向いている先の人、看板、扉を調べる。START で[メニュー](#start-のメニュー)を開く。歩いている途中に押すと、マスに着いてから応える
 - 2方向を同時に押すと、あとから押したほうに進む。斜めには進まない
@@ -497,9 +498,9 @@ HP が満タンなら捕まえやすさの 1/3 で、残り HP が少ないほ�
 - `Draw` は、前の画面の内容に頼らず、毎回画面全体を描く
 - 色番号は `game/art.go` で決める。0 は透過色に使う
 - 絵は文字で書く。1文字が1画素。大きさ、文字と色の対応、文字の並びを、絵ごとに1つの関数（`game/drawing.go` の `drawing`）にまとめる。同じ文字でも、絵ごとに違う色にできる
-- 地形は `game/terrain_art.go`、地形の境目は `game/terrain_edge_art.go`、建物と看板は `game/building_art.go`、主人公と町の人は `game/people_art.go`、タイトルの絵は `game/title_art.go`、モンスターは1種類ごとに `game/monster_<種類>.go` に書く。地形と絵は `game/field_art.go`、マスごとの模様と境目の選び方は `game/terrain.go`、種類と絵は `game/monster_art.go` で結ぶ
-- 絵は、起動時に色番号へ直して EWRAM に置く。いまは約 105KB で、うち約 69KB がモンスター（64x64 の3種と 48x48 の10種を、両側の向きで持つ）、約 34KB が地形
-- 歩いている間は、1回の更新で4画素進む。mGBA では1回に3フレーム、1マスに12フレーム（約0.2秒）かかる。測った結果は [`terrain-art.md`](terrain-art.md#速さと大きさ) にある
+- 地形は `game/terrain_art.go`、地形の境目は `game/terrain_edge_art.go`、木は `game/tree_art.go`、建物と看板は `game/building_art.go`、主人公と町の人は `game/people_art.go`、タイトルの絵は `game/title_art.go`、モンスターは1種類ごとに `game/monster_<種類>.go` に書く。地形と絵は `game/field_art.go`、マスごとの模様と境目の選び方は `game/terrain.go`、木の重ね方と主人公との前後は `game/tree.go`、種類と絵は `game/monster_art.go` で結ぶ
+- 絵は、起動時に色番号へ直して EWRAM に置く。いまは約 132KB で、うち約 69KB がモンスター（64x64 の3種と 48x48 の10種を、両側の向きで持つ）、約 61KB が地形と木
+- 歩いている間は、1回の更新で4画素進む。mGBA では1回に3フレーム、1マスに12フレーム（約0.2秒）かかる。測った結果は [`tree-art.md`](tree-art.md#速さと大きさ) にある
 
 - 戦闘の画面は、進行を `game/fight.go`、文章を `game/narration.go`、描画と歩く画面へのつなぎを `game/battle.go`、戦闘のあとの成長を `game/growth.go` に分けている
 - マップの上に開くメニューと文章は、`game/sheet.go` に共通の動きがある。町の施設と人は `game/town.go`、合成所は `game/fusion.go`、START のメニューは `game/start_menu.go`、図鑑は `game/dex.go` にある
@@ -531,7 +532,7 @@ TinyGo 0.39.0 の `gameboy-advance` で使えるスタックは、実質 1KB し
 
 ### 地形の絵を足すとき
 
-模様の数、境目の作り方、色の割り当ては [`terrain-art.md`](terrain-art.md) に従う。地形を `field/map.go` の `Tile` に足したら、`game/field_art.go` の `newTerrains` に絵を足す。草の上に描く地形なら、同じファイルの `grassy` にも足す。
+模様の数、境目の作り方、色の割り当ては [`terrain-art.md`](terrain-art.md) に、木は [`tree-art.md`](tree-art.md) に従う。地形を `field/map.go` の `Tile` に足したら、`game/field_art.go` の `newTerrains` に絵を足す。草の上に描く地形なら、同じファイルの `grassy` にも足す。
 
 ### マップを足すとき
 

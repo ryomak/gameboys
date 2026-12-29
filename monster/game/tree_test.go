@@ -1,0 +1,151 @@
+package game
+
+import (
+	"testing"
+
+	"github.com/ryomak/gameboys/common/canvas"
+	"github.com/ryomak/gameboys/monster/field"
+)
+
+// isTree は、木の絵だけに使う色かを返す。根元の影は、草にも使う色なので含めない。
+func isTree(color uint8) bool {
+	return color >= colorGreenLine && color <= colorGreenShine || color >= colorBrownLine && color <= colorBrownShine
+}
+
+// shotAt は、主人公が (x, y) で d を向いて立つ画面と、その左上のマップでの位置を返す。
+func shotAt(g *Game, id field.MapID, x, y int, d field.Direction) (screen [canvas.Width * canvas.Height]uint8, left, top int) {
+	const size = canvas.TileSize
+	g.walker.Position, g.walker.Facing = field.Position{Map: id, X: x, Y: y}, d
+	width, height := id.Get().Size()
+	return render(g), scroll(x*size, canvas.Width, width*size), scroll(y*size, canvas.Height, height*size)
+}
+
+// heroShown は、(x, y) に立つ主人公の画素のうち、画面に出ている数と全体の数を、上半分と下半分に分けて返す。
+func heroShown(g *Game, id field.MapID, x, y int) (shown, all [2]int) {
+	const size = canvas.TileSize
+	screen, left, top := shotAt(g, id, x, y, field.Down)
+	for i, color := range g.art.hero[field.Down].Pix {
+		if color == colorNone {
+			continue
+		}
+		half := i / size / (size / 2)
+		all[half]++
+		if screen[(y*size-top+i/size)*canvas.Width+x*size-left+i%size] == color {
+			shown[half]++
+		}
+	}
+	return shown, all
+}
+
+func TestHeroStandsBehindTheTreeToTheSouthAndInFrontOfTheTreeToTheNorth(t *testing.T) {
+	g := newWalk(t)
+	for _, id := range grassMaps {
+		m := id.Get()
+		width, height := m.Size()
+		for y := 0; y < height; y++ {
+			for x := 0; x < width; x++ {
+				if !m.At(x, y).Walkable() {
+					continue
+				}
+				shown, all := heroShown(g, id, x, y)
+				south := m.At(x, y+1) == field.Tree
+				switch {
+				case south && shown[1]*2 > all[1]:
+					t.Errorf("map %d (%d, %d): the leaves of the tree to the south hide only %d of the lower %d pixels", id, x, y, all[1]-shown[1], all[1])
+				case shown[0] == 0:
+					t.Errorf("map %d (%d, %d): the hero cannot be seen", id, x, y)
+				case !south && m.At(x-1, y+1) != field.Tree && m.At(x+1, y+1) != field.Tree && shown != all:
+					t.Errorf("map %d (%d, %d): something hides the hero, though no tree is nearer", id, x, y)
+				}
+			}
+		}
+	}
+}
+
+func TestLeavesDoNotHideWhatTheCellIs(t *testing.T) {
+	const size = canvas.TileSize
+	g := newWalk(t)
+	for _, id := range grassMaps {
+		m := id.Get()
+		width, height := m.Size()
+		for y := 0; y < height; y++ {
+			for x := 0; x < width; x++ {
+				tile := m.At(x, y)
+				if tile == field.Tree || tile == field.Ground {
+					continue
+				}
+				var c canvas.Canvas
+				c.DrawTile(g.art.maps[id].at(x, y), 0, 0)
+				hidden := 0
+				for i := 0; i < size*size; i++ {
+					if isTree(c.Pix[i/size*canvas.Width+i%size]) {
+						hidden++
+					}
+				}
+				if hidden*2 > size*size {
+					t.Errorf("map %d (%d, %d): leaves hide %d of %d pixels", id, x, y, hidden, size*size)
+				}
+			}
+		}
+	}
+}
+
+// 歩く途中も含め、マップの同じ場所がいつも同じ絵になることを確かめる。
+// 画面の外の木を描き忘れると、葉が端から遅れて現れるので失敗する。
+func TestTreesStayStillWhileWalking(t *testing.T) {
+	const size = canvas.TileSize
+	for name, walk := range map[string]struct {
+		from field.Position
+		in   Input
+	}{
+		"right": {field.Position{Map: field.Grassland, X: 13, Y: 7}, Input{Right: true}},
+		"left":  {field.Position{Map: field.Grassland, X: 28, Y: 11}, Input{Left: true}},
+		"down":  {field.Position{Map: field.Grassland, X: 21, Y: 5}, Input{Down: true}},
+		"up":    {field.Position{Map: field.Grassland, X: 10, Y: 18}, Input{Up: true}},
+		"town":  {field.Position{Map: field.Town, X: 1, Y: 12}, Input{Right: true}},
+	} {
+		g := newWalk(t)
+		g.walker.Position = walk.from
+		width, height := walk.from.Map.Get().Size()
+		seen := map[[2]int]uint8{}
+		for step := 0; step < 5*size/walkSpeed; step++ {
+			dx, dy := g.walker.Facing.Delta()
+			heroX, heroY := g.walker.X*size-dx*g.walkLeft, g.walker.Y*size-dy*g.walkLeft
+			left, top := scroll(heroX, canvas.Width, width*size), scroll(heroY, canvas.Height, height*size)
+			for i, color := range render(g) {
+				x, y := left+i%canvas.Width, top+i/canvas.Width
+				if x >= heroX && x < heroX+size && y >= heroY && y < heroY+size {
+					continue
+				}
+				if before, ok := seen[[2]int{x, y}]; ok && before != color {
+					t.Fatalf("%s, step %d: the picture at (%d, %d) changed", name, step, x, y)
+				}
+				seen[[2]int{x, y}] = color
+			}
+			g.Update(walk.in)
+			if g.scene != walkScene {
+				break // 草むらで出会った
+			}
+		}
+	}
+}
+
+func TestHeroStopsBesideATree(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		from field.Position
+		in   Input
+	}{
+		{"from the north", field.Position{Map: field.Grassland, X: 22, Y: 8}, Input{Down: true}},
+		{"from the south", field.Position{Map: field.Grassland, X: 22, Y: 11}, Input{Up: true}},
+		{"from the west", field.Position{Map: field.Grassland, X: 21, Y: 10}, Input{Right: true}},
+		{"from the east", field.Position{Map: field.Grassland, X: 24, Y: 10}, Input{Left: true}},
+	} {
+		g := newWalk(t)
+		g.walker.Position = tt.from
+		hold(t, g, tt.in)
+		if g.walker.Position != tt.from {
+			t.Errorf("%s: moved to %+v", tt.name, g.walker.Position)
+		}
+	}
+}

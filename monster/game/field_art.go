@@ -7,12 +7,15 @@ import (
 
 // fieldArt は、マップの画面で使う絵。
 type fieldArt struct {
-	maps [field.MapCount]mapTiles
-	hero [field.DirectionCount]canvas.Image
+	maps   [field.MapCount]mapTiles
+	trees  [treeShapeCount]canvas.Image
+	hero   [field.DirectionCount]canvas.Image
+	behind canvas.Image // 木の奥にいる主人公を描くたびに使い回す
 }
 
 func newFieldArt() *fieldArt {
-	art := &fieldArt{maps: newMapTiles()}
+	art := &fieldArt{trees: newTrees()}
+	art.maps = newMapTiles(&art.trees)
 	right := heroRightDrawing().image()
 	art.hero = [field.DirectionCount]canvas.Image{
 		field.Down:  heroDownDrawing().image(),
@@ -20,6 +23,8 @@ func newFieldArt() *fieldArt {
 		field.Left:  mirrored(right),
 		field.Right: right,
 	}
+	art.behind = right
+	art.behind.Pix = make([]uint8, len(right.Pix))
 	return art
 }
 
@@ -33,7 +38,7 @@ func newTerrains() [field.TileCount]terrain {
 			sides: tallGrassSides(), corner: tallGrassCorner(),
 			meets: func(t field.Tile) bool { return t != field.TallGrass },
 		}},
-		field.Tree:        {patterns: grassPatterns(), object: treeDrawing()},
+		field.Tree:        {patterns: grassPatterns()[:1]},
 		field.Water:       {patterns: waterPatterns(), edge: &edge{sides: waterSides(), corner: waterCorner(), meets: grassy}},
 		field.Roof:        {patterns: []drawing{roofDrawing()}},
 		field.Wall:        {patterns: []drawing{wallDrawing()}},

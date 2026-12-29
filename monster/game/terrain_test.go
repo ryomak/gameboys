@@ -110,34 +110,44 @@ func hasEdges(tile field.Tile) bool {
 // side は、マスの4辺の1つ。(dx, dy) が隣のマスの向き。
 type side struct{ dx, dy int }
 
-// border は、マスの s の辺に並ぶ画素が、境目の外の草かどうかを返す。
-// 草むらは本体にも colorMeadowDark を使うので、本体に使わない colorMeadowMid だけで見分ける。
-func (s side) border(terrain field.Tile, tile *canvas.Tile) (grass [canvas.TileSize]bool) {
+// colors は、マスの s の辺に並ぶ画素の色を返す。
+func (s side) colors(tile *canvas.Tile) (colors [canvas.TileSize]uint8) {
 	const last = canvas.TileSize - 1
 	var c canvas.Canvas
 	c.DrawTile(tile, 0, 0)
-	for i := range grass {
+	for i := range colors {
 		x, y := i, i
 		if s.dx != 0 {
 			x = (s.dx + 1) / 2 * last
 		} else {
 			y = (s.dy + 1) / 2 * last
 		}
-		color := c.Pix[y*canvas.Width+x]
+		colors[i] = c.Pix[y*canvas.Width+x]
+	}
+	return colors
+}
+
+// border は、マスの s の辺に並ぶ画素が、境目の外の草かどうかを返す。
+// 草むらは本体にも colorMeadowDark を使うので、本体に使わない colorMeadowMid だけで見分ける。
+func (s side) border(terrain field.Tile, tile *canvas.Tile) (grass [canvas.TileSize]bool) {
+	for i, color := range s.colors(tile) {
 		grass[i] = color == colorMeadowMid || color == colorMeadowDark && terrain != field.TallGrass
 	}
 	return grass
 }
 
-// middle は、角の境目が届かない範囲の、境目の外の草の画素を数える。
-func middle(terrain field.Tile, tile *canvas.Tile, s side) (count int) {
-	border := s.border(terrain, tile)
-	for _, grass := range border[5:11] {
-		if grass {
-			count++
+// middle は、角の境目が届かない範囲で、境目の外の草の画素と、木の葉に隠れた画素を数える。
+func middle(terrain field.Tile, tile *canvas.Tile, s side) (grass, leaves int) {
+	colors, border := s.colors(tile), s.border(terrain, tile)
+	for i := 5; i < 11; i++ {
+		switch {
+		case isTree(colors[i]):
+			leaves++
+		case border[i]:
+			grass++
 		}
 	}
-	return count
+	return grass, leaves
 }
 
 func TestEdgesAppearOnlyWhereTheTerrainEnds(t *testing.T) {
@@ -161,7 +171,7 @@ func TestEdgesAppearOnlyWhereTheTerrainEnds(t *testing.T) {
 							least = 4 // 下の縁は、草の根元の影が端に届く所がある
 						}
 					}
-					if got := middle(tile, g.art.maps[id].at(x, y), s); got < least || got > most {
+					if got, leaves := middle(tile, g.art.maps[id].at(x, y), s); got+leaves < least || got > most {
 						t.Errorf("map %d (%d, %d) side %+v: %d grass pixels, want %d to %d", id, x, y, s, got, least, most)
 					}
 				}

@@ -40,10 +40,19 @@ const (
 type mapTiles struct {
 	width int
 	tiles []*canvas.Tile
+	trees []treeShape // マスを根元とする木
 }
 
 func (m *mapTiles) at(x, y int) *canvas.Tile {
 	return m.tiles[y*m.width+x]
+}
+
+// treeAt は、(x, y) を根元とする木の形を返す。マップの外は noTree にする。
+func (m *mapTiles) treeAt(x, y int) treeShape {
+	if x < 0 || x >= m.width || y < 0 || y*m.width >= len(m.trees) {
+		return noTree
+	}
+	return m.trees[y*m.width+x]
 }
 
 // tileLook は、マスの絵を決めるもの。これが同じマスは、同じ絵になる。
@@ -51,32 +60,38 @@ type tileLook struct {
 	terrain field.Tile
 	pattern uint8
 	parts   [4]part // 左上、右上、左下、右下
+	trees   cellTrees
 }
 
-func newMapTiles() [field.MapCount]mapTiles {
+func newMapTiles(trees *[treeShapeCount]canvas.Image) [field.MapCount]mapTiles {
 	terrains := newTerrains()
 	var decoded [field.TileCount]terrainPixels
 	for i := range terrains {
 		decoded[i] = terrains[i].decode()
 	}
-	drawn := map[tileLook]*canvas.Tile{}
+	drawn := make(map[tileLook]*canvas.Tile, 256)         // 途中で広げると、起動が延びる
+	pix := make([]uint8, canvas.TileSize*canvas.TileSize) // すべてのマスで使い回す
 	var maps [field.MapCount]mapTiles
 	for id := range maps {
 		m := field.MapID(id).Get()
 		width, height := m.Size()
-		tiles := make([]*canvas.Tile, 0, width*height)
+		built := mapTiles{width: width, tiles: make([]*canvas.Tile, 0, width*height), trees: treeShapes(m)}
 		for y := 0; y < height; y++ {
 			for x := 0; x < width; x++ {
 				l := lookAt(m, x, y, &terrains)
+				l.trees = built.treesOver(x, y)
 				tile := drawn[l]
 				if tile == nil {
-					tile = decoded[l.terrain].tile(l)
+					decoded[l.terrain].draw(pix, l)
+					l.trees.drawOn(pix, trees)
+					picture := canvas.NewTile(pix)
+					tile = &picture
 					drawn[l] = tile
 				}
-				tiles = append(tiles, tile)
+				built.tiles = append(built.tiles, tile)
 			}
 		}
-		maps[id] = mapTiles{width: width, tiles: tiles}
+		maps[id] = built
 	}
 	return maps
 }
@@ -159,8 +174,8 @@ func (t *terrain) decode() terrainPixels {
 	return p
 }
 
-func (p *terrainPixels) tile(l tileLook) *canvas.Tile {
-	pix := make([]uint8, canvas.TileSize*canvas.TileSize)
+// draw は、l の模様と境目を、マスの絵 pix に描く。
+func (p *terrainPixels) draw(pix []uint8, l tileLook) {
 	copy(pix, p.patterns[l.pattern])
 	for i, piece := range l.parts {
 		at := i/2*partSize*canvas.TileSize + i%2*partSize
@@ -171,8 +186,6 @@ func (p *terrainPixels) tile(l tileLook) *canvas.Tile {
 			overlay(pix[at:], p.sides, int(piece-firstSides), sidesParts)
 		}
 	}
-	tile := canvas.NewTile(pix)
-	return &tile
 }
 
 // overlay は、1辺に count 個の部分が並ぶ src から index 番目を取り、マスの絵 dst に重ねる。
