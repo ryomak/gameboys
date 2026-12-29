@@ -35,7 +35,7 @@ const (
 var usableItems = [...]battle.Item{battle.HealBerry, battle.CureHerb}
 
 const (
-	nameLetters = 6 // モンスターの名前の最大の文字数
+	nameLetters = 6 // 一覧の名前の欄の幅（文字数）。名前そのものは5文字までにする。理由は docs/README.md にある
 	moveLetters = 8 // 技の名前の最大の文字数
 
 	allItemLetters    = 7 // すべての道具の名前の最大の文字数。道具屋と START のメニューで使う
