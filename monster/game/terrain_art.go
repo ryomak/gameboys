@@ -321,36 +321,6 @@ func flowerDrawing() drawing {
 	}
 }
 
-func treeDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'g': colorGrass,
-			'G': colorTuft,
-			't': colorTrunk,
-			'k': colorOutline,
-			'D': colorMeadowDark,
-		},
-		dots: "" +
-			".....kkkkkk....." +
-			"...kkGGGGGGkk..." +
-			"..kGGGgGGGGGGk.." +
-			".kGGgggGGGGGGGk." +
-			".kGGGgGGGGgGGGk." +
-			"kGGGGGGGGgggGGGk" +
-			"kGGgGGGGGGgGGGGk" +
-			"kGgggGGGGGGGGGGk" +
-			"kGGgGGGGGGGGgGGk" +
-			".kGGGGGgGGGgggk." +
-			".kkGGGgggGGGgkk." +
-			"..kkkGGgGGGkkk.." +
-			"..DDkkkttkkkDD.." +
-			"..DDDDkttkDDDD.." +
-			"...DDkttttkDD..." +
-			".....kkkkkk.....",
-	}
-}
-
 func forestFloorDrawing() drawing {
 	return drawing{
 		width: 16, height: 16,

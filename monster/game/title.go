@@ -4,6 +4,7 @@ import (
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/common/math"
 	"github.com/ryomak/gameboys/common/text"
+	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/font"
 	"github.com/ryomak/gameboys/monster/save"
 )
@@ -12,6 +13,8 @@ const (
 	titleName     = "モンスターのぼうけん"
 	titleStart    = "はじめから"
 	titleContinue = "つづきから"
+	titleTop      = 38
+	titleMenuY    = 112
 )
 
 const (
@@ -78,7 +81,7 @@ func (g *Game) resume() {
 }
 
 func (g *Game) drawTitle(c *canvas.Canvas) {
-	nameY, monsterY, menuY := 40, 72, 112
+	nameY, menuY := 16, titleMenuY
 	message := ""
 	switch g.saveErr {
 	case save.ErrBroken:
@@ -87,7 +90,7 @@ func (g *Game) drawTitle(c *canvas.Canvas) {
 		message = versionSaveText
 	}
 	if message != "" { // 下の文章に重ならないよう、上に詰める
-		nameY, monsterY, menuY = 20, 46, 70
+		nameY, menuY = 20, 70
 	}
 	if g.scene == keptSaveScene {
 		message = keptSaveText
@@ -95,7 +98,13 @@ func (g *Game) drawTitle(c *canvas.Canvas) {
 
 	c.Clear(colorSky)
 	font.Font.Draw(c, titleName, (canvas.Width-font.Font.Width(titleName))/2, nameY, colorOutline)
-	c.DrawImage(&g.title, (canvas.Width-g.title.Width)/2, monsterY)
+	if message == "" {
+		x := (canvas.Width - len(battle.Starters)*pictureSize) / 2
+		for _, s := range battle.Starters {
+			drawStanding(c, g.pictureOf(s, battle.Enemy), x, titleTop)
+			x += pictureSize
+		}
+	}
 	if g.scene == titleScene {
 		g.titles.Draw(c, &font.Font, window(78, menuY, 84, 8+text.LineHeight*len(g.titles.Items)))
 	}

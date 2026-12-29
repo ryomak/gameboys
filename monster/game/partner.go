@@ -69,7 +69,10 @@ func (g *Game) updateConfirm(in text.MenuInput) bool {
 		g.bag = startingBag
 		g.money = startingMoney
 		g.walker = field.Start()
-		g.scene = walkScene
+		g.announce(
+			"小さいころ、合成所を作ったヨミに\n鈴をもらった。\nふっても、ふっても、鳴らない鈴。",
+			"ある日、ヨミは姿を消した。\nこの鈴をにぎりしめて、\n相棒とヨミをさがす旅に出る。",
+		)
 	}
 	return true
 }

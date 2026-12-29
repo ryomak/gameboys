@@ -1,34 +1,35 @@
 package game
 
+// _ は空いた番号。後ろの番号を動かさないために残す。
 const (
 	colorNone = iota // 透過色
 	colorSky
 	colorGrass
 	colorTuft
 	colorOutline
-	colorBody
+	_
 	colorEye
 	colorWindow
 	colorText
 	colorPath
 	colorPebble
 	colorWater
-	colorWave
+	_
 	colorTrunk
 	colorRoof
 	colorRoofLine
 	colorWall
-	colorPetal
+	_
 	colorSkin
 	colorHair
 	colorShirt
 	colorHat
-	colorOrange
-	colorRust
-	colorFlame
-	colorDeepWater
-	colorMint
-	colorTeal
+	_
+	_
+	_
+	_
+	_
+	_
 	colorShell
 	colorGauge
 	colorHPHigh
@@ -107,6 +108,25 @@ const (
 	colorRock
 	colorDeepRock
 	colorCrystal
+
+	// モンスターの陰影の色の続き。並べ方は上と同じ。
+	colorVioletLine
+	colorVioletDark
+	colorVioletMid
+	colorVioletLight
+	colorVioletShine
+
+	colorStoneLine
+	colorStoneDark
+	colorStoneMid
+	colorStoneLight
+	colorStoneShine
+
+	colorCloudLine
+	colorCloudDark
+	colorCloudMid
+	colorCloudLight
+	colorCloudShine
 )
 
 // Palette は色番号ごとの RGB（各 0〜255）。
@@ -116,7 +136,6 @@ var Palette = [...][3]uint8{
 	colorGrass:   {120, 200, 80},
 	colorTuft:    {64, 144, 56},
 	colorOutline: {40, 32, 56},
-	colorBody:    {232, 96, 88},
 	colorEye:     {248, 248, 248},
 	colorWindow:  {24, 32, 72},
 	colorText:    {248, 248, 248},
@@ -124,28 +143,20 @@ var Palette = [...][3]uint8{
 	colorPath:     {224, 200, 144},
 	colorPebble:   {192, 160, 104},
 	colorWater:    {72, 136, 224},
-	colorWave:     {152, 200, 248},
 	colorTrunk:    {128, 80, 48},
 	colorRoof:     {200, 88, 72},
 	colorRoofLine: {144, 56, 56},
 	colorWall:     {240, 224, 192},
-	colorPetal:    {248, 152, 184},
 	colorSkin:     {248, 208, 168},
 	colorHair:     {96, 56, 40},
 	colorShirt:    {56, 104, 184},
 	colorHat:      {240, 208, 88},
 
-	colorOrange:    {240, 136, 56},
-	colorRust:      {200, 88, 40},
-	colorFlame:     {224, 56, 40},
-	colorDeepWater: {48, 88, 168},
-	colorMint:      {168, 224, 200},
-	colorTeal:      {96, 176, 160},
-	colorShell:     {168, 120, 80},
-	colorGauge:     {80, 88, 128},
-	colorHPHigh:    {104, 216, 104},
-	colorHPHalf:    {248, 200, 64},
-	colorHPLow:     {240, 80, 72},
+	colorShell:  {168, 120, 80},
+	colorGauge:  {80, 88, 128},
+	colorHPHigh: {104, 216, 104},
+	colorHPHalf: {248, 200, 64},
+	colorHPLow:  {240, 80, 72},
 
 	colorMoss:   {88, 168, 96},
 	colorPine:   {32, 96, 72},
@@ -217,4 +228,22 @@ var Palette = [...][3]uint8{
 	colorRock:      {104, 96, 128},
 	colorDeepRock:  {64, 56, 88},
 	colorCrystal:   {128, 232, 240},
+
+	colorVioletLine:  {56, 32, 96},
+	colorVioletDark:  {96, 64, 152},
+	colorVioletMid:   {144, 104, 208},
+	colorVioletLight: {184, 152, 240},
+	colorVioletShine: {224, 208, 248},
+
+	colorStoneLine:  {40, 40, 64},
+	colorStoneDark:  {80, 80, 112},
+	colorStoneMid:   {120, 120, 152},
+	colorStoneLight: {168, 168, 192},
+	colorStoneShine: {216, 216, 232},
+
+	colorCloudLine:  {72, 80, 128},
+	colorCloudDark:  {144, 160, 208},
+	colorCloudMid:   {200, 216, 240},
+	colorCloudLight: {232, 240, 248},
+	colorCloudShine: {248, 248, 248},
 }

@@ -2,6 +2,7 @@ package game
 
 import (
 	"image"
+	"strings"
 	"testing"
 
 	"github.com/ryomak/gameboys/common/canvas"
@@ -16,17 +17,20 @@ var besideWidth = statusBox.X + statusBox.Width - 6 - besideX
 // 絵にも画面にも使わない色番号。絵が見えている範囲を、画面から数えるために使う。
 const playerInk, enemyInk = 200, 201
 
-// paintLooks は、全種類の絵を、側ごとに1色で塗りつぶした size 四方の絵に替える。
+// paintLooks は、全種類の絵を、1色で塗りつぶした size 四方の絵に替える。戦っている相手の種類だけ enemyInk にする。
 func paintLooks(g *Game, size int) {
 	for i := range g.looks {
-		for side, ink := range [2]uint8{battle.Player: playerInk, battle.Enemy: enemyInk} {
-			pix := make([]uint8, size*size)
-			for p := range pix {
-				pix[p] = ink
-			}
-			g.looks[i].images[side] = canvas.Image{Width: size, Height: size, Pix: pix}
+		ink := uint8(playerInk)
+		if g.fight != nil && g.looks[i].species == g.fight.battle.Parties[battle.Enemy].Current().Species {
+			ink = enemyInk
+		}
+		g.looks[i].drawing = drawing{
+			width: size, height: size,
+			colors: &symbolColors{'x': ink},
+			dots:   strings.Repeat("x", size*size),
 		}
 	}
+	g.pictures = [2]picture{}
 }
 
 func inkCount(screen [canvas.Width * canvas.Height]uint8, ink uint8) int {

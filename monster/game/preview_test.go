@@ -25,7 +25,7 @@ func TestPreviewScenesShowTheIntendedScreens(t *testing.T) {
 		"town":           walkingOn(field.Town),
 		"grassland":      walkingOn(field.Grassland),
 		"battle-message": func(g *Game) bool { return g.scene == battleScene && len(g.fight.pages) > 0 },
-		"battle-command": choosing(chooseCommand, 5),
+		"battle-command": choosing(chooseCommand, 6),
 		"battle-moves3":  choosing(chooseMove, 3),
 		"battle-moves4":  choosing(chooseMove, 4),
 		"status": func(g *Game) bool {
@@ -75,5 +75,24 @@ func TestEveryPreviewedPictureHasItsOwnName(t *testing.T) {
 			t.Errorf("name %q is empty or used twice", p.Name)
 		}
 		seen[p.Name] = true
+	}
+}
+
+func TestWalkingFeetAlternateAndReturnToStanding(t *testing.T) {
+	for d := field.Direction(0); d < field.DirectionCount; d++ {
+		var feet [5][8 * 16]byte
+		for i, p := range PreviewWalk(d) {
+			for y := 0; y < 8; y++ {
+				start := (canvas.Height/2+y)*canvas.Width + canvas.Width/2 - 8
+				for x, color := range p.Pix[start : start+16] {
+					if color == colorOutline {
+						feet[i][y*16+x] = color
+					}
+				}
+			}
+		}
+		if feet[0] != feet[2] || feet[0] != feet[4] || feet[1] == feet[3] || feet[1] == feet[0] || feet[3] == feet[0] {
+			t.Errorf("direction %d: want standing, step, standing, opposite step, standing", d)
+		}
 	}
 }
