@@ -13,7 +13,9 @@ var ForestSpecies = [...]*Species{&Akarimushi, &Kasagaeru, &Soramonga, &Nehorimo
 var CaveSpecies = [...]*Species{&Hiuchigame, &Tsuyuimori, &Kodamamori, &Kirayadori, &Kokedaruma}
 
 // FusionSpecies は、合成でだけ手に入るモンスター。
-var FusionSpecies = [...]*Species{&Mokuhitsuji, &Sunafukuro}
+var FusionSpecies = [...]*Species{
+	&Mokuhitsuji, &Sunafukuro, &Yugedanuki, &Hanajishi, &Dokiwani, &Nijitobi, &Okakujira, &Noroshika,
+}
 
 // AllSpecies は、登録済みのすべての種類を返す。
 func AllSpecies() []*Species {
@@ -351,6 +353,114 @@ var (
 			{Level: 8, Move: Move{Name: "こがらしおとし", Element: Grass, Power: 14}},
 			{Level: 12, Move: Move{Name: "つきよのねらい", Element: Wind, Stat: AttackStat, StageChange: 1}},
 			{Level: 17, Move: Move{Name: "さばくのおおかぜ", Element: Wind, Power: 19}},
+		},
+	}
+	Yugedanuki = Species{
+		Name:        "ユゲダヌキ",
+		Description: "おなかの茶がまで湯をわかすタヌキ。うれしいと、耳から湯気がふき出す。",
+		Element:     Fire,
+		Base:        Stats{MaxHP: 70, Attack: 14, Defense: 12, Speed: 9},
+		CatchRate:   20,
+		ExpYield:    16,
+		Moves: []Move{
+			{Name: "あつあつタックル", Element: Fire, Power: 13},
+			{Name: "おゆかけ", Element: Water, Power: 10},
+			{Name: "ゆげがくれ", Element: Fire, Stat: DefenseStat, StageChange: 1},
+		},
+		Learnset: []Lesson{
+			{Level: 9, Move: Move{Name: "ちゃがまころがし", Element: Earth, Power: 14}},
+			{Level: 13, Move: Move{Name: "ぽんぽこおどり", Element: Fire, Stat: AttackStat, StageChange: 1}},
+			{Level: 18, Move: Move{Name: "ふっとうドカン", Element: Fire, Power: 19}},
+		},
+	}
+	Hanajishi = Species{
+		Name:        "ハナジシ",
+		Description: "花びらのたてがみを持つシシ。ほえると、足もとに花がさく。",
+		Element:     Grass,
+		Base:        Stats{MaxHP: 64, Attack: 15, Defense: 10, Speed: 12},
+		CatchRate:   20,
+		ExpYield:    16,
+		Moves: []Move{
+			{Name: "はなたてがみ", Element: Grass, Power: 13},
+			{Name: "かおるそよかぜ", Element: Wind, Power: 10},
+			{Name: "うっとりかおり", Element: Grass, Stat: DefenseStat, StageChange: -1},
+		},
+		Learnset: []Lesson{
+			{Level: 9, Move: Move{Name: "ひだまりのきば", Element: Fire, Power: 14}},
+			{Level: 13, Move: Move{Name: "まんかいポーズ", Element: Grass, Stat: AttackStat, StageChange: 1}},
+			{Level: 18, Move: Move{Name: "はなのおたけび", Element: Grass, Power: 19}},
+		},
+	}
+	Dokiwani = Species{
+		Name:        "ドキワニ",
+		Description: "焼いた土のよろいを着たワニ。ひびが入ると、どろをぬって自分で直す。",
+		Element:     Earth,
+		Base:        Stats{MaxHP: 72, Attack: 15, Defense: 15, Speed: 5},
+		CatchRate:   20,
+		ExpYield:    16,
+		Moves: []Move{
+			{Name: "どきのキバ", Element: Earth, Power: 13},
+			{Name: "かまどのいき", Element: Fire, Power: 10},
+			{Name: "やきかため", Element: Earth, Stat: DefenseStat, StageChange: 1},
+		},
+		Learnset: []Lesson{
+			{Level: 13, Move: Move{Name: "どろぬりしっぽ", Element: Water, Power: 14}},
+			{Level: 17, Move: Move{Name: "かけらまき", Element: Earth, Stat: SpeedStat, StageChange: -1}},
+			{Level: 21, Move: Move{Name: "ちそうくずし", Element: Earth, Power: 19}},
+		},
+	}
+	Nijitobi = Species{
+		Name:        "ニジトビ",
+		Description: "虹色のひれで空を飛ぶ魚。飛んだあとに、小さな虹がのこる。",
+		Element:     Water,
+		Base:        Stats{MaxHP: 58, Attack: 14, Defense: 9, Speed: 16},
+		CatchRate:   20,
+		ExpYield:    16,
+		Moves: []Move{
+			{Name: "なないろしぶき", Element: Water, Power: 13},
+			{Name: "ひれのかぜきり", Element: Wind, Power: 10},
+			{Name: "にじのまばゆさ", Element: Water, Inflicts: Numbed},
+		},
+		Learnset: []Lesson{
+			{Level: 13, Move: Move{Name: "みずくさのムチ", Element: Grass, Power: 14}},
+			{Level: 17, Move: Move{Name: "くもまでジャンプ", Element: Water, Stat: SpeedStat, StageChange: 1}},
+			{Level: 21, Move: Move{Name: "にじのおおだき", Element: Water, Power: 19}},
+		},
+	}
+	Okakujira = Species{
+		Name:        "オカクジラ",
+		Description: "丘をせおって陸を歩くクジラ。背中の木には、鳥が巣を作る。",
+		Element:     Earth,
+		Base:        Stats{MaxHP: 84, Attack: 13, Defense: 14, Speed: 4},
+		CatchRate:   20,
+		ExpYield:    16,
+		Moves: []Move{
+			{Name: "おかプレス", Element: Earth, Power: 13},
+			{Name: "せなかのこのみ", Element: Grass, Power: 10},
+			{Name: "どっしりかまえる", Element: Earth, Stat: DefenseStat, StageChange: 1},
+		},
+		Learnset: []Lesson{
+			{Level: 13, Move: Move{Name: "しおふきシャワー", Element: Water, Power: 14}},
+			{Level: 17, Move: Move{Name: "じひびきのうた", Element: Earth, Stat: AttackStat, StageChange: -1}},
+			{Level: 21, Move: Move{Name: "おかのおおなだれ", Element: Earth, Power: 19}},
+		},
+	}
+	Noroshika = Species{
+		Name:        "ノロシカ",
+		Description: "角からけむりをのぼらせるシカ。けむりの形で、遠くの仲間と話す。",
+		Element:     Wind,
+		Base:        Stats{MaxHP: 60, Attack: 14, Defense: 9, Speed: 17},
+		CatchRate:   20,
+		ExpYield:    16,
+		Moves: []Move{
+			{Name: "けむりのつの", Element: Wind, Power: 13},
+			{Name: "のろしび", Element: Fire, Power: 10},
+			{Name: "けむりだま", Element: Wind, Stat: AttackStat, StageChange: -1},
+		},
+		Learnset: []Lesson{
+			{Level: 13, Move: Move{Name: "かれきのひづめ", Element: Grass, Power: 14}},
+			{Level: 17, Move: Move{Name: "かぜよみ", Element: Wind, Stat: SpeedStat, StageChange: 1}},
+			{Level: 21, Move: Move{Name: "そらまでのろし", Element: Wind, Power: 19}},
 		},
 	}
 )

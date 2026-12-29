@@ -274,6 +274,31 @@ func TestSpeciesDataIsUsable(t *testing.T) {
 	}
 }
 
+func TestTwentyFourSpeciesAreEitherWildOrOnlyForFusion(t *testing.T) {
+	seen := map[*Species]bool{}
+	for _, group := range [][]*Species{Starters[:], GrasslandSpecies[:], ForestSpecies[:], CaveSpecies[:], FusionSpecies[:]} {
+		for _, s := range group {
+			if seen[s] {
+				t.Errorf("%s is listed twice", s.Name)
+			}
+			seen[s] = true
+		}
+	}
+	wild := len(seen) - len(FusionSpecies)
+	if wild != 16 || len(FusionSpecies) != 8 {
+		t.Errorf("%d wild species and %d only for fusion, want 16 and 8", wild, len(FusionSpecies))
+	}
+	all := AllSpecies()
+	if len(all) != 24 {
+		t.Errorf("%d registered species, want 24", len(all))
+	}
+	for _, s := range all {
+		if !seen[s] {
+			t.Errorf("%s is neither wild nor for fusion", s.Name)
+		}
+	}
+}
+
 func TestEveryElementHasThreeWildSpecies(t *testing.T) {
 	count := map[Element]int{}
 	for _, group := range [][]*Species{Starters[:], GrasslandSpecies[:], ForestSpecies[:], CaveSpecies[:]} {

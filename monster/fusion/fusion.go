@@ -4,30 +4,74 @@ package fusion
 
 import "github.com/ryomak/gameboys/monster/battle"
 
-// recipes は、決まった組み合わせ。親の順番は問わない。
-// 相棒は1匹しか選べないので、合成でだけ手に入る種類は、どの相棒で始めても作れるようにする。
-var recipes = [...]struct{ a, b, child *battle.Species }{
-	{&battle.Hidaneko, &battle.Watapoko, &battle.Mokuhitsuji},
-	{&battle.Shizukurage, &battle.Watapoko, &battle.Mokuhitsuji},
-	{&battle.Tsutamaru, &battle.Watapoko, &battle.Mokuhitsuji},
-	{&battle.Kasagaeru, &battle.Watapoko, &battle.Mokuhitsuji},
-	{&battle.Tsuyuimori, &battle.Watapoko, &battle.Mokuhitsuji},
-	{&battle.Soyosuzume, &battle.Tsuchikoron, &battle.Sunafukuro},
-	{&battle.Soyosuzume, &battle.Nehorimogu, &battle.Sunafukuro},
-	{&battle.Soyosuzume, &battle.Kirayadori, &battle.Sunafukuro},
-	{&battle.Soramonga, &battle.Tsuchikoron, &battle.Sunafukuro},
-	{&battle.Soramonga, &battle.Nehorimogu, &battle.Sunafukuro},
-	{&battle.Soramonga, &battle.Kirayadori, &battle.Sunafukuro},
-	{&battle.Kodamamori, &battle.Tsuchikoron, &battle.Sunafukuro},
-	{&battle.Kodamamori, &battle.Nehorimogu, &battle.Sunafukuro},
-	{&battle.Kodamamori, &battle.Kirayadori, &battle.Sunafukuro},
+// recipes は、決まった組み合わせ。one のどれかと other のどれかから child が生まれる。親の順番は問わない。
+// 考え方は docs/README.md の「生まれる種類」にある。
+var recipes = [...]struct {
+	child      *battle.Species
+	one, other []*battle.Species
+}{
+	{
+		child: &battle.Mokuhitsuji,
+		one:   []*battle.Species{&battle.Watapoko},
+		other: []*battle.Species{&battle.Hidaneko, &battle.Akarimushi, &battle.Hiuchigame, &battle.Shizukurage, &battle.Kasagaeru, &battle.Tsuyuimori, &battle.Tsutamaru},
+	},
+	{
+		child: &battle.Sunafukuro,
+		one:   []*battle.Species{&battle.Soyosuzume, &battle.Soramonga, &battle.Kodamamori},
+		other: []*battle.Species{&battle.Tsuchikoron, &battle.Nehorimogu, &battle.Kirayadori},
+	},
+	{
+		child: &battle.Yugedanuki,
+		one:   []*battle.Species{&battle.Hidaneko, &battle.Akarimushi, &battle.Hiuchigame},
+		other: []*battle.Species{&battle.Shizukurage, &battle.Kasagaeru, &battle.Tsuyuimori},
+	},
+	{
+		child: &battle.Hanajishi,
+		one:   []*battle.Species{&battle.Soramonga, &battle.Kodamamori},
+		other: []*battle.Species{&battle.Tsutamaru, &battle.Watapoko, &battle.Nemuridake, &battle.Kokedaruma},
+	},
+	{
+		child: &battle.Dokiwani,
+		one:   []*battle.Species{&battle.Hiuchigame, &battle.Yugedanuki},
+		other: []*battle.Species{&battle.Tsuchikoron, &battle.Nehorimogu, &battle.Kirayadori},
+	},
+	{
+		child: &battle.Dokiwani,
+		one:   []*battle.Species{&battle.Kirayadori},
+		other: []*battle.Species{&battle.Hidaneko, &battle.Akarimushi},
+	},
+	{
+		child: &battle.Nijitobi,
+		one:   []*battle.Species{&battle.Kodamamori},
+		other: []*battle.Species{&battle.Shizukurage, &battle.Kasagaeru, &battle.Tsuyuimori, &battle.Mokuhitsuji},
+	},
+	{
+		child: &battle.Nijitobi,
+		one:   []*battle.Species{&battle.Tsuyuimori},
+		other: []*battle.Species{&battle.Soyosuzume, &battle.Soramonga, &battle.Sunafukuro},
+	},
+	{
+		child: &battle.Okakujira,
+		one:   []*battle.Species{&battle.Mokuhitsuji, &battle.Hanajishi},
+		other: []*battle.Species{&battle.Tsuchikoron, &battle.Nehorimogu, &battle.Kirayadori, &battle.Dokiwani},
+	},
+	{
+		child: &battle.Noroshika,
+		one:   []*battle.Species{&battle.Sunafukuro},
+		other: []*battle.Species{&battle.Hidaneko, &battle.Akarimushi, &battle.Hiuchigame, &battle.Yugedanuki},
+	},
+	{
+		child: &battle.Noroshika,
+		one:   []*battle.Species{&battle.Yugedanuki},
+		other: []*battle.Species{&battle.Soyosuzume, &battle.Soramonga, &battle.Kodamamori},
+	},
 }
 
 // Result は、a と b の合成で生まれる種類を返す。順番を入れ替えても同じになる。
 // recipes にない組では、親のどちらかと同じ種類になる。
 func Result(a, b *battle.Species) *battle.Species {
 	for _, r := range recipes {
-		if r.a == a && r.b == b || r.a == b && r.b == a {
+		if contains(r.one, a) && contains(r.other, b) || contains(r.one, b) && contains(r.other, a) {
 			return r.child
 		}
 	}
@@ -35,6 +79,15 @@ func Result(a, b *battle.Species) *battle.Species {
 		return a
 	}
 	return b
+}
+
+func contains(group []*battle.Species, s *battle.Species) bool {
+	for _, member := range group {
+		if member == s {
+			return true
+		}
+	}
+	return false
 }
 
 // prevails は、a が b より優先されるかを返す。属性が有利なほう、能力の合計が高いほう、名前の順で先のほう、の順に決める。

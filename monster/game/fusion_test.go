@@ -8,6 +8,7 @@ import (
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/font"
+	"github.com/ryomak/gameboys/monster/fusion"
 	"github.com/ryomak/gameboys/monster/roster"
 )
 
@@ -74,6 +75,62 @@ func TestFusingAnyTwoReplacesThemWithTheChild(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestEveryFusionSpeciesIsIntroducedAndListedInTheDex(t *testing.T) {
+	for _, s := range battle.FusionSpecies {
+		t.Run(s.Name, func(t *testing.T) {
+			a, b := parentsOf(t, s)
+			g := visitFusion(t, roster.Roster{Party: []battle.Monster{
+				battle.NewMonster(a, 9), battle.NewMonster(b, 9), battle.NewMonster(&battle.Hidaneko, 9),
+			}})
+			for _, p := range []int{0, 0, 0, 0, yes} {
+				pick(t, g, p)
+			}
+			hear(t, g)
+			child := g.roster.Party[len(g.roster.Party)-1]
+			if child.Species != s {
+				t.Fatalf("%s was born", child.Species.Name)
+			}
+			lines := birthLines(child, roster.InParty, true)
+			assertContains(t, strings.Join(lines, "\n"), s.Name, "はじめて見つけた")
+			want := canvas.New()
+			g.drawField(want)
+			g.drawProfile(want, child, lines)
+			if render(g) != want.Pix {
+				t.Error("the newborn is not introduced")
+			}
+			closeSheets(t, g)
+
+			openDexPage(t, g, dexSpecies)
+			for i, listed := range allSpecies {
+				if listed == s {
+					assertContains(t, shownItems(g)[i], s.Name)
+					pick(t, g, i)
+				}
+			}
+			want = canvas.New()
+			g.drawField(want)
+			g.drawSpecies(want, s)
+			if render(g) != want.Pix {
+				t.Error("the picture and the description are not in the dex")
+			}
+		})
+	}
+}
+
+// parentsOf は、合成すると child が生まれる、child ではない2種を返す。
+func parentsOf(t *testing.T, child *battle.Species) (a, b *battle.Species) {
+	t.Helper()
+	for _, a := range allSpecies {
+		for _, b := range allSpecies {
+			if a != child && b != child && fusion.Result(a, b) == child {
+				return a, b
+			}
+		}
+	}
+	t.Fatalf("no other species make %s", child.Name)
+	return nil, nil
 }
 
 func TestForecastNamesOnlyDiscoveredSpecies(t *testing.T) {
