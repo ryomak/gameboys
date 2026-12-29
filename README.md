@@ -102,8 +102,10 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 ```bash
 # macOS
 brew install go
+brew tap tinygo-org/tools
+brew trust tinygo-org/tools
 brew install tinygo
-brew install mgba
+brew install mgba   # story の AI の物語には 0.11.0 以上が必要。story/docs/README.md を参照
 
 # Linux (Ubuntu/Debian)
 # Go: https://golang.org/dl/
@@ -209,7 +211,7 @@ make help  # ヘルプ表示
 - A: 決定、次のページへ
 - B: 前のページへ（選択肢の画面では、直前の文章の読み返し）
 
-詳細は [`story/docs/README.md`](story/docs/README.md) を参照。
+内蔵の物語は `make run-story` で遊べます。AIの物語で遊ぶ手順は [`story/docs/README.md`](story/docs/README.md#起動手順) を参照。
 
 ## 共通ライブラリ
 
