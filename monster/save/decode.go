@@ -12,6 +12,7 @@ import (
 
 type layout struct {
 	size, items, party, storage, moves, stride int
+	hasMentors                                 bool
 }
 
 var (
@@ -46,14 +47,17 @@ func Decode(b []byte) (Data, error) {
 	case 1:
 		l = layout{size: 1577, items: 16, party: 4, storage: 30, moves: 4, stride: 14}
 	case version:
-		l = layout{size: Size, items: itemSlots, party: roster.MaxParty, storage: roster.MaxStorage, moves: battle.MaxMoves, stride: monsterSize}
+		l = layout{
+			size: Size, items: itemSlots, party: roster.MaxParty, storage: roster.MaxStorage,
+			moves: battle.MaxMoves, stride: monsterSize, hasMentors: true,
+		}
 	default:
 		return Data{}, ErrVersion
 	}
 	if size != l.size {
 		return Data{}, ErrBroken
 	}
-	d, ok := decodeBody(b[headerSize:], v, l)
+	d, ok := decodeBody(b[headerSize:], l)
 	if !ok || !d.valid() {
 		return Data{}, ErrBroken
 	}
@@ -70,7 +74,7 @@ func blank(b []byte) bool {
 	return b[0] == 0xFF || b[0] == 0x00
 }
 
-func decodeBody(b []byte, v uint16, l layout) (Data, bool) {
+func decodeBody(b []byte, l layout) (Data, bool) {
 	r := reader{b}
 	var d Data
 	d.Position = field.Position{Map: field.MapID(r.byte()), X: int(r.byte()), Y: int(r.byte())}
@@ -95,7 +99,7 @@ func decodeBody(b []byte, v uint16, l layout) (Data, bool) {
 	}
 	found, pairs := r.uint32(), int(r.uint16())
 
-	if v == version {
+	if l.hasMentors {
 		d.MetMentors = r.byte()
 	}
 	monsters := r.take((l.party + l.storage) * l.stride)
@@ -115,7 +119,7 @@ func decodeRoster(b []byte, party, storage int, l layout) (roster.Roster, bool) 
 	monsters := make([]battle.Monster, party+storage)
 	r := reader{b}
 	for i := range monsters {
-		m, ok := decodeMonster(r.take(l.stride), l.moves)
+		m, ok := decodeMonster(r.take(l.stride), l)
 		if !ok {
 			return roster.Roster{}, false
 		}
@@ -124,7 +128,7 @@ func decodeRoster(b []byte, party, storage int, l layout) (roster.Roster, bool) 
 	return roster.Roster{Party: monsters[:party:party], Storage: monsters[party:]}, true
 }
 
-func decodeMonster(b []byte, moveSlots int) (battle.Monster, bool) {
+func decodeMonster(b []byte, l layout) (battle.Monster, bool) {
 	r := reader{b}
 	s, known := speciesOf(r.byte())
 	level, hp, exp := int(r.byte()), int(r.uint16()), int(r.uint16())
@@ -132,8 +136,8 @@ func decodeMonster(b []byte, moveSlots int) (battle.Monster, bool) {
 		return battle.Monster{}, false
 	}
 	m := battle.NewMonster(s, level)
-	moves := r.take(2 * moveSlots)
-	if len(r.rest) > 0 {
+	moves := r.take(2 * l.moves)
+	if l.hasMentors {
 		mentor := battle.Mentor(r.byte())
 		delta := battle.Stats{MaxHP: r.signed(), Attack: r.signed(), Defense: r.signed(), Speed: r.signed()}
 		var ok bool
