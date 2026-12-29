@@ -18,13 +18,30 @@ var endingStory = [...]string{
 	"いっしょに歩いた仲間たちと、\n冒険は、これからも続いていく。",
 }
 
-// エンディングは、endingStory、冒険の記録、終わりの画面の順に進む。
-const (
-	journeyPage   = len(endingStory)
-	farewellPage  = journeyPage + 1
-	endingPages   = farewellPage + 1
-	farewellTitle = "おわり"
-)
+var finalStory = [...]string{
+	"塔の奥で、星の水晶が歌いだす。\n町の合成所で生まれた、\n新しい仲間の産声だ。",
+	"ちりん。\n手の中で、初めて鈴が鳴った。",
+	"もとの水晶のすぐそばで、\n鈴の中の小さなかけらが、\n産声に合わせてふるえている。",
+	"ヨミ「この音を聞かせたかったんだ。\n　さあ、町に帰ろう。\n　あの子の名前を聞きに行こう」",
+	"塔の入り口で、トワが手をふる。\n「先生、おかえりなさい！」\n「……ただいま、トワ」",
+}
+
+const farewellTitle = "おわり"
+
+func (g *Game) storyPages() []string {
+	if g.partTwo {
+		return finalStory[:]
+	}
+	return endingStory[:]
+}
+
+func (g *Game) farewellPage() int {
+	return len(g.storyPages()) + 1
+}
+
+func (g *Game) endingPages() int {
+	return g.farewellPage() + 1
+}
 
 func (g *Game) startEnding() {
 	g.endingPage = 0
@@ -35,14 +52,15 @@ func (g *Game) updateEnding(in Input) bool {
 	if !in.Confirm {
 		return false
 	}
-	if g.endingPage == farewellPage && in.Menu {
+	if g.endingPage < g.farewellPage() {
+		g.endingPage++
+		return true
+	}
+	if !g.partTwo && in.Menu {
 		g.partTwo = true
 		g.walker = field.Start()
 		g.scene = walkScene
-		return true
-	}
-	g.endingPage++
-	if g.endingPage == endingPages {
+	} else {
 		g.returnToTitle()
 	}
 	return true
@@ -56,28 +74,52 @@ func (g *Game) returnToTitle() {
 }
 
 func (g *Game) drawEnding(c *canvas.Canvas) {
+	story := g.storyPages()
 	switch g.endingPage {
-	case journeyPage:
-		c.Clear(colorSky)
-		statusBox.Draw(c, &font.Font, g.journey())
-	case farewellPage:
-		g.drawCompanions(c)
-		font.Font.Draw(c, farewellTitle, (canvas.Width-font.Font.Width(farewellTitle))/2, 2, colorOutline)
-		messageBox.Draw(c, &font.Font, []string{"STARTで、第二部に進む", "Aで、タイトルに戻る"})
+	case len(story):
+		g.drawJourney(c)
+	case g.farewellPage():
+		g.drawFarewell(c, farewellTitle)
 	default:
-		g.drawCompanions(c)
-		messageBox.Draw(c, &font.Font, messageBox.Pages(&font.Font, endingStory[g.endingPage])[0])
+		g.drawStoryPage(c, story[g.endingPage])
 	}
+}
+
+func (g *Game) drawStoryPage(c *canvas.Canvas, story string) {
+	g.drawCompanions(c)
+	messageBox.Draw(c, &font.Font, messageBox.Pages(&font.Font, story)[0])
+}
+
+func (g *Game) drawJourney(c *canvas.Canvas) {
+	c.Clear(colorSky)
+	statusBox.Draw(c, &font.Font, g.journey())
+}
+
+func (g *Game) drawFarewell(c *canvas.Canvas, title string) {
+	g.drawCompanions(c)
+	font.Font.Draw(c, title, (canvas.Width-font.Font.Width(title))/2, 2, colorOutline)
+	messageBox.Draw(c, &font.Font, g.farewellLines())
+}
+
+func (g *Game) farewellLines() []string {
+	if g.partTwo {
+		return []string{"AかSTARTで、タイトルに戻る"}
+	}
+	return []string{"STARTで、第二部に進む", "Aで、タイトルに戻る"}
 }
 
 // journey は、冒険の記録の画面に出す行を返す。
 func (g *Game) journey() []string {
+	team := "王者に勝った仲間"
+	if g.partTwo {
+		team = "ヨミに勝った仲間"
+	}
 	lines := []string{
 		"冒険の記録",
 		"見つけた種類　" + g.discovered(),
 		"試した合成　" + g.fusionCount(),
 		g.purse(),
-		"王者に勝った仲間",
+		team,
 	}
 	for _, m := range g.roster.Party {
 		lines = append(lines, "　"+nameAndElement(m.Species)+"Lv"+strconv.Itoa(m.Level))

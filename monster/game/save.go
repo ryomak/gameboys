@@ -48,7 +48,7 @@ func (g *Game) snapshot() save.Data {
 		wins++
 	}
 	var rematches uint8
-	for id := nagiRematch; id < rivalCount; id++ {
+	for id := nagiRematch; id < yomi; id++ {
 		if g.defeated[id] {
 			rematches |= 1 << (id - nagiRematch)
 		}
@@ -66,7 +66,7 @@ func (g *Game) restore(d save.Data) {
 	for id := nagi; id <= rivalID(d.Wins); id++ {
 		g.defeated[id] = true
 	}
-	for id := nagiRematch; id < rivalCount; id++ {
+	for id := nagiRematch; id < yomi; id++ {
 		g.defeated[id] = d.Rematches&(1<<(id-nagiRematch)) != 0
 	}
 	g.partTwo = d.Wins == save.BeatChampion
