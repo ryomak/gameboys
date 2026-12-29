@@ -63,6 +63,14 @@ func (g *Game) examine() {
 		g.talkTo(shida)
 	case field.CaveRival:
 		g.talkTo(ruri)
+	case field.TowerTowa:
+		g.announce(
+			"トワ「わたしはヨミの弟子だ。\n　先生は、この塔の奥にいる」",
+			"トワ「先生を止められなかった。\n　それがはずかしくて、きみにも\n　行き先をかくしていたんだ」",
+			"トワ「もう、だまっていられない。\n　どうか、先生を止めてくれ」",
+		)
+	case field.TowerYomi:
+		g.talkTo(yomi)
 	case field.HallChampion:
 		g.talkTo(champion)
 	}

@@ -4,6 +4,7 @@ import (
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/common/text"
 	"github.com/ryomak/gameboys/monster/battle"
+	"github.com/ryomak/gameboys/monster/field"
 	"github.com/ryomak/gameboys/monster/font"
 )
 
@@ -59,7 +60,7 @@ func (g *Game) updateSheets(in text.MenuInput) bool {
 		switch {
 		case g.challenger != noRival:
 			g.startRivalFight()
-		case g.defeated[champion] && !g.partTwo:
+		case g.defeated[yomi], g.defeated[champion] && !g.partTwo:
 			g.startEnding()
 		}
 	}
@@ -127,7 +128,11 @@ func (g *Game) drawSheets(c *canvas.Canvas) {
 	if len(g.notices) > 0 {
 		lines = g.notices[0]
 	}
-	messageBox.Draw(c, &font.Font, lines)
+	box := messageBox
+	if len(g.sheets) == 0 && g.walker.Ahead() == field.TowerTowa {
+		box.Y = 4
+	}
+	box.Draw(c, &font.Font, lines)
 }
 
 func fixed(items ...string) func() []string {
