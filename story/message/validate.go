@@ -2,6 +2,7 @@ package message
 
 import (
 	"errors"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -75,11 +76,27 @@ func (r Request) Validate() error {
 			return err
 		}
 	}
+	if err := r.checkEnding(); err != nil {
+		return err
+	}
 	if r.Scene > 1 {
 		return checkChoice("直前の選択", r.Last)
 	}
 	if r.Last != (engine.Choice{}) {
 		return &invalid{"直前の選択", ErrRange, "最初の場面にはない"}
+	}
+	return nil
+}
+
+func (r Request) checkEnding() error {
+	if r.Scene != EndingScene {
+		if r.Ending != "" {
+			return &invalid{"結末の種類", ErrRange, "場面の依頼にはない"}
+		}
+		return nil
+	}
+	if !slices.Contains(engine.Endings(), r.Ending) {
+		return &invalid{"結末の種類", ErrRange, strconv.Quote(string(r.Ending)) + "は一覧にない"}
 	}
 	return nil
 }

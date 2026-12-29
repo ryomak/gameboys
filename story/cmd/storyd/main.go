@@ -2,27 +2,59 @@
 package main
 
 import (
+	"errors"
 	"flag"
+	"io"
 	"log"
 	"os"
+	"strings"
 )
 
 func main() {
-	port := flag.Uint("port", 8765, "待ち受けるポート番号。変えるときは story/bridge/bridge.lua の PORT も同じ値にする")
-	mode := flag.String("mode", "roundtrip", "動作モード。roundtrip は受け取った文章に決まった語を付けて返す")
-	flag.Parse()
-
-	logger := log.New(os.Stderr, "storyd: ", log.LstdFlags)
-	if *mode != "roundtrip" {
-		logger.Fatalf("未対応のモードです: %q", *mode)
+	c, err := parseConfig(os.Args[1:], os.Getenv)
+	if errors.Is(err, flag.ErrHelp) {
+		return
 	}
-	if *port > 65535 {
-		logger.Fatalf("ポート番号が範囲外です: %d", *port)
+	logger := newLogger(os.Stderr, c.key)
+	if err != nil {
+		logger.Fatal(err)
 	}
-	l, err := listen(uint16(*port))
+	l, err := listen(c.port)
 	if err != nil {
 		logger.Fatalf("待ち受けを始められません: %v", err)
 	}
-	logger.Printf("待ち受け中: %s", l.Addr())
-	logger.Fatal(serve(l, logger))
+	logger.Printf("待ち受け中: %s モード=%s", l.Addr(), c.mode)
+	logger.Fatal(serve(l, newResponder(c, logger), logger))
+}
+
+func newResponder(c config, logger *log.Logger) responder {
+	switch c.mode {
+	case modeRoundtrip:
+		return roundtripResponder(logger)
+	case modeFake:
+		return storyResponder(author{newFake(c.fakeDelay, c.fakeResults, logger), c.timeout, logger})
+	default:
+		logger.Printf("モデル=%s 待ち時間の上限=%v", c.model, c.timeout)
+		return storyResponder(author{newClaude(c.key, c.model, c.effort), c.timeout, logger})
+	}
+}
+
+// newLogger は、secret を伏せて書くロガーを返す。API のエラー文など、外から来た文章に含まれていても残さない。
+func newLogger(w io.Writer, secret string) *log.Logger {
+	if secret != "" {
+		w = redactor{w, strings.NewReplacer(secret, "[伏せた API キー]")}
+	}
+	return log.New(w, "storyd: ", log.LstdFlags)
+}
+
+type redactor struct {
+	w        io.Writer
+	replacer *strings.Replacer
+}
+
+func (r redactor) Write(p []byte) (int, error) {
+	if _, err := r.replacer.WriteString(r.w, string(p)); err != nil {
+		return 0, err
+	}
+	return len(p), nil
 }

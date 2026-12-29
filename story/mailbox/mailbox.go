@@ -6,6 +6,9 @@
 // 場所はビルドごとに変わる。Lua は IWRAM から目印を探し、続く「自分の番地」が
 // 見つけた番地と一致することで本物と判断する。
 //
+// link は、Lua が storyd につながっている間、毎フレーム 1 を書く。
+// ROM が 0 に戻すので、Lua が止まっても切断が分かる。
+//
 // 各方向の長さが 0 なら空。書く側は中身、長さの順に書き、読む側は読み終えたら 0 に戻す。
 package mailbox
 
@@ -29,6 +32,7 @@ var box struct {
 	capacity volatile.Register32
 	outLen   volatile.Register32
 	inLen    volatile.Register32
+	link     volatile.Register32
 	out      [Capacity]volatile.Register8
 	in       [Capacity]volatile.Register8
 }
@@ -37,11 +41,19 @@ var box struct {
 func Init() {
 	box.outLen.Set(0)
 	box.inLen.Set(0)
+	box.link.Set(0)
 	box.capacity.Set(Capacity)
 	box.self.Set(uint32(uintptr(unsafe.Pointer(&box))))
 	for i, word := range magic {
 		box.magic[i].Set(word)
 	}
+}
+
+// Alive は、前に呼んでから、Lua が storyd につながっていたかを返す。
+func Alive() bool {
+	alive := box.link.Get() != 0
+	box.link.Set(0)
+	return alive
 }
 
 // CanSend は、前に置いたデータを Lua が受け取り終えたかを返す。

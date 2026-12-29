@@ -15,6 +15,8 @@ const (
 
 	MenuTextWidth  = builtin.ChoiceWidth
 	LinesAboveMenu = 3 // Menu があるときの本文の行数
+
+	WaitSteps = 6 // 待つ画面の絵の数
 )
 
 // View は1画面に出す内容。空の項目は出さない。
@@ -28,6 +30,7 @@ type View struct {
 	Hint       string
 	PageNumber string // Hint と同じ行の右端に出す
 	Background background.ID
+	WaitStep   int // 待つ画面の絵の番号。0 から WaitSteps-1 まで
 }
 
 // View は、いまの画面に出す内容を返す。
@@ -42,6 +45,13 @@ func (g Game) View() View {
 		v.Lines = wrap(builtin.Stages()[g.selected].Description)
 		v.Menu, v.Selected = g.menu(), g.selected
 		v.Hint = "上下:えらぶ A:決める"
+	case ScreenWaiting:
+		v.Heading, v.Progress = g.sceneHeading()
+		if g.state.Finished() {
+			v.Progress = "結末"
+		}
+		v.Lines = []string{"物語のつづきを書いています。", "しばらくお待ちください。"}
+		v.WaitStep = g.waitStep()
 	case ScreenText:
 		v.Heading, v.Progress = g.sceneHeading()
 		v.Background = g.scene.Background

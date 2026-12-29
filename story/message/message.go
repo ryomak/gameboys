@@ -25,6 +25,8 @@ type Request struct {
 
 	Events []string      // 終えた場面の要約。最初の場面から順に、Scene-1 個
 	Last   engine.Choice // 直前の選択。最初の場面ではゼロ値
+
+	Ending engine.Ending // engine が決めた結末の種類。結末の依頼でだけ要り、場面の依頼では空
 }
 
 // Reply は依頼への応答。Play と Number は依頼と同じ値にする。
@@ -61,7 +63,7 @@ type Failure uint8
 const (
 	FailureTimeout     Failure = iota + 1 // 時間内に作れなかった
 	FailureUnavailable                    // 作る手段を使えない
-	FailureInvalid                        // 作った内容が検証を通らなかった
+	FailureInvalid                        // 作った内容を使えない。拒否、途中切れ、形式の不一致、検証の失敗
 )
 
 // 本文の先頭に置く種類。
@@ -84,6 +86,7 @@ func EncodeRequest(r Request) ([]byte, error) {
 	data = appendTexts(data, r.Items)
 	data = appendTexts(data, r.Events)
 	data = appendChoice(data, r.Last)
+	data = append(data, endingNumber(r.Ending))
 	return protocol.Encode(r.Number, data)
 }
 
@@ -104,7 +107,9 @@ func DecodeRequest(m protocol.Message) (Request, error) {
 		Events: in.texts(),
 		Last:   in.choice(),
 	}
-	if !in.done() {
+	ending, known := endingOf(in.byte())
+	r.Ending = ending
+	if !in.done() || !known {
 		return Request{}, ErrMalformed
 	}
 	if err := r.Validate(); err != nil {
