@@ -34,13 +34,19 @@ const (
 	GrasslandRivalFigure
 	ForestRivalFigure
 	CaveRivalFigure
+	HallFloor
+	Carpet
+	HallWall
+	Pillar
+	ChampionFigure
 	TileCount
 )
 
 // Walkable は、入れるマスかを返す。
 func (t Tile) Walkable() bool {
 	switch t {
-	case Ground, Path, Flower, TallGrass, ForestFloor, Fern, Mushroom, CaveMouth, CaveFloor, GlowMoss:
+	case Ground, Path, Flower, TallGrass, ForestFloor, Fern, Mushroom, CaveMouth, CaveFloor, GlowMoss,
+		HallFloor, Carpet:
 		return true
 	}
 	return false
@@ -66,6 +72,7 @@ const (
 	Grassland
 	Forest
 	Cave
+	Hall // 王者の間
 	mapCount
 )
 
@@ -103,6 +110,7 @@ const (
 	GrasslandRival      // ライバルと話して戦う
 	ForestRival
 	CaveRival
+	HallChampion // 王者と話して戦う
 )
 
 // spot は、(x, y) を調べると kind が起きることを表す。
@@ -189,6 +197,16 @@ func tileOf(symbol byte) Tile {
 		return ForestRivalFigure
 	case '3':
 		return CaveRivalFigure
+	case '-':
+		return HallFloor
+	case '|':
+		return Carpet
+	case 'H':
+		return HallWall
+	case 'I':
+		return Pillar
+	case '4':
+		return ChampionFigure
 	}
 	return TileCount
 }

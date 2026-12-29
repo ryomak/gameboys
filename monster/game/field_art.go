@@ -600,6 +600,91 @@ var tileDrawings = [field.TileCount]string{
 		"aaakkNNNNNNkkaaa" +
 		"aaaakttkkttkaaaa" +
 		"aaaakkkaakkkaaaa",
+	field.HallFloor: "" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"PPPPPPPPPPPPPPPP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"PPPPPPPPPPPPPPPP",
+	field.Carpet: "" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrRrrrrrrrrrrrr" +
+		"rrRyRrrrrrrrrrrr" +
+		"rrrRrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrRrrrr" +
+		"rrrrrrrrrrRyRrrr" +
+		"rrrrrrrrrrrRrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr",
+	field.HallWall: "" +
+		"NNNNNNNNNNNNNNNN" +
+		"llllllllllllllll" +
+		"LLLLLLLLLLLLLLLL" +
+		"NNNNNNNNNNNNNNNN" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"NNNNNNNNNNNNNNNN" +
+		"nnnNnnnnnnnnNnnn" +
+		"nnnNnnnnnnnnNnnn" +
+		"nnnNnnnnnnnnNnnn" +
+		"NNNNNNNNNNNNNNNN" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"NNNNNNNNNNNNNNNN",
+	field.Pillar: "" +
+		"ccckkkkkkkkkkccP" +
+		"cckyyyyyyyyyykcP" +
+		"cckkkkkkkkkkkkcP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"PPPPkeecccPkPPPP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cckkkkkkkkkkkkcP" +
+		"cckyyyyyyyyyykcP" +
+		"ckyyyyyyyyyyyykP" +
+		"PkkkkkkkkkkkkkkP",
+	field.ChampionFigure: "" +
+		"rrrrkrrkkrrkrrrr" +
+		"rrrkykkyykkykrrr" +
+		"rrrkyyyxxyyykrrr" +
+		"rrRkkkkkkkkkkrrr" +
+		"rrkhhhhhhhhhhkrr" +
+		"rrkhhsssssshhkrr" +
+		"rrkhsskssksshkrr" +
+		"rrkhsskssksshkrr" +
+		"rrkhsssssssshkrr" +
+		"rrrkhsssssshkrrr" +
+		"rrkLkkkkkkkkLkrr" +
+		"rkLLeeeyyeeeLLkr" +
+		"rkLskeeeeeeksLkr" +
+		"rkLLkeeeeeekLLkr" +
+		"rkLLkttkkttkLLkr" +
+		"rkkkkkkkkkkkkkkr",
 }
 
 const (

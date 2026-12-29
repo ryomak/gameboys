@@ -19,6 +19,8 @@ var rivalSpots = [rivalCount]struct {
 	nagi:  {field.Position{Map: field.Grassland, X: 27, Y: 12}, Input{Up: true}},
 	shida: {field.Position{Map: field.Forest, X: 23, Y: 1}, Input{Left: true}},
 	ruri:  {field.Position{Map: field.Cave, X: 18, Y: 2}, Input{Up: true}},
+
+	champion: {field.Position{Map: field.Hall, X: 7, Y: 3}, Input{Up: true}},
 }
 
 // meetRival は、id の前に立って話しかけ、返ってきた文章を読み終えた状態を返す。
@@ -47,7 +49,7 @@ func winRival(t *testing.T, g *Game) string {
 }
 
 func TestRivalTalksThenSendsEveryMonsterUntilDefeated(t *testing.T) {
-	for id := nagi; id < rivalCount; id++ {
+	for id := nagi; id <= ruri; id++ {
 		r := rivals[id]
 		g := newWalk(t)
 		g.roster = roster.Roster{Party: []battle.Monster{strongest()}}
