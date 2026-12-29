@@ -39,10 +39,8 @@ func (g *Game) settle() {
 	g.roster, _ = g.roster.AfterBattle(b)
 	g.bag = b.Bag
 	g.money += g.prize()
-	for _, m := range b.Parties[battle.Enemy].Members {
-		if m.Fought {
-			g.record = g.record.Find(m.Species)
-		}
+	if g.fight.rival != noRival {
+		g.recordRivalTeam()
 	}
 	switch {
 	case g.fight.lost():
@@ -51,6 +49,15 @@ func (g *Game) settle() {
 	case g.fight.rival != noRival:
 		g.defeated[g.fight.rival] = true
 		g.announce(rivals[g.fight.rival].defeat...)
+	}
+}
+
+// recordRivalTeam は、ライバルが場に出した種類を見つけたことにする。野生は、出会った時点で arrive が記録している。
+func (g *Game) recordRivalTeam() {
+	for _, m := range g.fight.battle.Parties[battle.Enemy].Members {
+		if m.Fought {
+			g.record = g.record.Find(m.Species)
+		}
 	}
 }
 
