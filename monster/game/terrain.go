@@ -38,9 +38,11 @@ const (
 //
 // 歩いている間に選ぶと遅くなるので、起動時にすべて選んでおく。
 type mapTiles struct {
-	width int
-	tiles []*canvas.Tile
-	trees []treeShape // マスを根元とする木
+	person canvas.Image
+	people []field.Position
+	width  int
+	tiles  []*canvas.Tile
+	trees  []treeShape // マスを根元とする木
 }
 
 func (m *mapTiles) at(x, y int) *canvas.Tile {
@@ -57,11 +59,14 @@ func (m *mapTiles) treeAt(x, y int) treeShape {
 
 // tileLook は、マスの絵を決めるもの。これが同じマスは、同じ絵になる。
 type tileLook struct {
+	head    field.Tile
 	terrain field.Tile
 	pattern uint8
 	parts   [4]part // 左上、右上、左下、右下
 	trees   cellTrees
 }
+
+func standingPerson(t field.Tile) bool { return t == field.Villager || t == field.GrasslandRivalFigure }
 
 func newMapTiles(trees *[treeShapeCount]canvas.Image) [field.MapCount]mapTiles {
 	terrains := newTerrains()
@@ -75,20 +80,50 @@ func newMapTiles(trees *[treeShapeCount]canvas.Image) [field.MapCount]mapTiles {
 	for id := range maps {
 		m := field.MapID(id).Get()
 		width, height := m.Size()
-		built := mapTiles{width: width, tiles: make([]*canvas.Tile, 0, width*height), trees: treeShapes(m)}
+		built := mapTiles{width: width, tiles: make([]*canvas.Tile, width*height), trees: treeShapes(m)}
+		switch field.MapID(id) {
+		case field.Grassland:
+			built.person = grasslandRivalFigureDrawing().image()
+		case field.Town:
+			built.person = villagerDrawing().image()
+			house := make([]uint8, housePixels)
+			for y := houseSignRow; y < height; y++ {
+				for x := houseSignCol; x < width; x++ {
+					if style, ok := houseStyleFor(m.At(x, y)); ok {
+						built.placeHouse(x, y, style, house)
+					}
+				}
+			}
+		}
 		for y := 0; y < height; y++ {
 			for x := 0; x < width; x++ {
+				if built.at(x, y) != nil {
+					continue
+				}
 				l := lookAt(m, x, y, &terrains)
+				if standingPerson(l.terrain) {
+					built.people = append(built.people, field.Position{Map: field.MapID(id), X: x, Y: y})
+				}
+				if below := m.At(x, y+1); standingPerson(below) {
+					l.head = below
+				}
 				l.trees = built.treesOver(x, y)
 				tile := drawn[l]
 				if tile == nil {
 					decoded[l.terrain].draw(pix, l)
 					l.trees.drawOn(pix, trees)
+					// 人物は動かないので、歩くたびに全員を描かずに済むよう地形に重ねておく。
+					if standingPerson(l.head) {
+						paintObject(pix, built.person.Pix[:len(pix)])
+					}
+					if standingPerson(l.terrain) {
+						paintObject(pix, built.person.Pix[len(pix):])
+					}
 					picture := canvas.NewTile(pix)
 					tile = &picture
 					drawn[l] = tile
 				}
-				built.tiles = append(built.tiles, tile)
+				built.tiles[y*width+x] = tile
 			}
 		}
 		maps[id] = built
@@ -161,11 +196,7 @@ func (t *terrain) decode() terrainPixels {
 	object := t.object.pixels()
 	for _, d := range t.patterns {
 		pix := d.pixels()
-		for i, color := range object {
-			if color != colorNone {
-				pix[i] = color
-			}
-		}
+		paintObject(pix, object)
 		p.patterns = append(p.patterns, pix)
 	}
 	if t.edge != nil {
@@ -197,6 +228,14 @@ func overlay(dst, src []uint8, index, count int) {
 			if color := src[start+y*width+x]; color != colorNone {
 				dst[y*canvas.TileSize+x] = color
 			}
+		}
+	}
+}
+
+func paintObject(pix, object []uint8) {
+	for i, color := range object {
+		if color != colorNone {
+			pix[i] = color
 		}
 	}
 }

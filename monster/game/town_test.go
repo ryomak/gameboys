@@ -475,3 +475,27 @@ func TestRandomTownPlayNeverBreaksTheRules(t *testing.T) {
 		t.Errorf("only %d visits", visits)
 	}
 }
+
+func TestTownDoorAndSignOpenSameFacility(t *testing.T) {
+	for x, name := range map[int]string{4: "道具屋", 9: "休み所", 14: "預かり所"} {
+		for _, front := range []int{x, x + 1} {
+			g := visit(t, front, 5, roster.Roster{})
+			if g.walker.Y != 5 || !strings.Contains(g.sheets[0].prompt(0), name) {
+				t.Errorf("expected %s from (%d, 5)", name, front)
+			}
+		}
+	}
+}
+
+func TestTownRoofsDistinguishFacilities(t *testing.T) {
+	g := New()
+	town := &g.art.maps[field.Town]
+	seen := map[canvas.Tile]bool{}
+	for _, x := range []int{4, 9, 14} {
+		roof := *town.at(x, 3)
+		if seen[roof] {
+			t.Errorf("roof above door %d repeats another facility", x)
+		}
+		seen[roof] = true
+	}
+}

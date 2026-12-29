@@ -109,7 +109,11 @@ func PreviewArt() []Picture {
 	for d, name := range [field.DirectionCount]string{
 		field.Down: "hero down", field.Up: "hero up", field.Left: "hero left", field.Right: "hero right",
 	} {
-		art = append(art, Picture{name, g.art.hero[d]})
+		art = append(art,
+			Picture{name, g.art.hero[d]},
+			Picture{name + " step 1", g.art.steps[d][0]},
+			Picture{name + " step 2", g.art.steps[d][1]},
+		)
 	}
 	terrains := newTerrains()
 	for t, name := range [field.TileCount]string{
@@ -126,6 +130,20 @@ func PreviewArt() []Picture {
 	} {
 		if name == "" {
 			panic("preview: a tile has no name")
+		}
+		if field.Tile(t) == field.GrasslandRivalFigure {
+			art = append(art, Picture{name, g.art.maps[field.Grassland].person})
+			continue
+		}
+		if field.Tile(t) == field.Villager {
+			art = append(art, Picture{name, g.art.maps[field.Town].person})
+			continue
+		}
+		if style, ok := houseStyleFor(field.Tile(t)); ok {
+			pix := make([]uint8, housePixels)
+			style.draw(pix)
+			art = append(art, Picture{"house " + name, canvas.Image{Width: houseWidth, Height: houseHeight, Pix: pix}})
+			continue
 		}
 		if field.Tile(t) == field.Tree {
 			continue // 木は、草の模様の上に別に重ねる

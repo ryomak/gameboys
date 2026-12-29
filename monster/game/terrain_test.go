@@ -19,7 +19,7 @@ func TestCellsKeepTheirPictureWhileWalking(t *testing.T) {
 	after := render(g)
 	hero := func(x, y int) bool {
 		left, top := canvas.Width/2-size/2, canvas.Height/2-size/2
-		return x >= left && x < left+size && y >= top && y < top+size
+		return x >= left && x < left+size && y >= top-size && y < top+size
 	}
 	for y := 0; y < canvas.Height; y++ {
 		for x := 0; x < canvas.Width-size; x++ {

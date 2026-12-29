@@ -5,7 +5,6 @@ import (
 
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
-	"github.com/ryomak/gameboys/monster/field"
 	"github.com/ryomak/gameboys/monster/font"
 )
 
@@ -88,5 +87,5 @@ func (g *Game) drawCompanions(c *canvas.Canvas) {
 		drawStanding(c, g.pictureOf(m.Species, battle.Player), x, top)
 		x += pitch
 	}
-	c.DrawImage(&g.art.hero[field.Down], (canvas.Width-canvas.TileSize)/2, heroY)
+	c.DrawImage(&g.art.endingHero, (canvas.Width-canvas.TileSize)/2, heroY)
 }

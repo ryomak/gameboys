@@ -8,6 +8,8 @@
 |---|---|
 | ![16x16 の木がある草原](images/tree-art/grassland-before.png) | ![32x32 の木がある草原](images/tree-art/grassland-after.png) |
 
+木を描き直した時点の町。建物を描き直した後の町は[建物の絵](building-art.md)にある。
+
 | 前の町 | 後の町 |
 |---|---|
 | ![16x16 の木がある町](images/tree-art/town-before.png) | ![32x32 の木がある町](images/tree-art/town.png) |
