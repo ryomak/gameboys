@@ -1,8 +1,12 @@
 package game
 
 import (
+	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
+	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
 )
@@ -87,6 +91,76 @@ func TestTowerBattleAfterReload(t *testing.T) {
 			if len(g.roster.Party) != 2 || g.roster.Party[1].Species != wild.Species {
 				t.Fatalf("failed to catch %s", wild.Species.Name)
 			}
+		}
+	}
+}
+
+func TestTowaAtTowerEntrance(t *testing.T) {
+	g := newChallenger(t)
+	g.defeated[champion], g.partTwo = true, true
+	g.walker = field.Walker{Position: field.Position{Map: field.Tower, X: 11, Y: 6}, Facing: field.Left}
+	before := render(g)
+	play(t, g, pressA, release)
+	during := render(g)
+	const row = canvas.TileSize * canvas.Width
+	if !slices.Equal(before[6*row:7*row], during[6*row:7*row]) {
+		t.Error("dialogue covers Towa")
+	}
+	assertContains(t, hear(t, g), "トワ", "弟子", "ヨミ", "止められ", "奥")
+}
+
+func TestYomiRequiresEveryRematch(t *testing.T) {
+	for won := 0; won < 8; won++ {
+		g := newChallenger(t)
+		g.defeated[champion], g.partTwo = true, true
+		for i, id := range []rivalID{nagiRematch, shidaRematch, ruriRematch} {
+			g.defeated[id] = won&(1<<i) != 0
+		}
+		got := meetRival(t, g, yomi)
+		if won == 7 {
+			assertContains(t, got, "ヨミ", "別れ", "すべてのモンスター", "1つ", "鈴", "水晶")
+			if g.scene != battleScene {
+				t.Fatal("no final battle")
+			}
+			team := g.fight.battle.Parties[battle.Enemy].Members
+			elements := map[battle.Element]bool{}
+			for _, m := range team {
+				if m.Level < 26 || m.Level > 28 {
+					t.Errorf("level %d", m.Level)
+				}
+				elements[m.Species.Element] = true
+			}
+			if len(team) != 4 || len(elements) != 4 {
+				t.Fatal("want four different elements")
+			}
+			continue
+		}
+		checkWalkingAt(t, g, rivalSpots[yomi].at)
+		for _, id := range []rivalID{nagiRematch, shidaRematch, ruriRematch} {
+			if strings.Contains(got, rivals[id].name) == g.defeated[id] {
+				t.Errorf("won %d: %s", won, got)
+			}
+		}
+	}
+}
+
+func TestYomiCanBeChallengedAgainAfterLosing(t *testing.T) {
+	g := newChallenger(t)
+	g.partTwo = true
+	for id := champion; id <= ruriRematch; id++ {
+		g.defeated[id] = true
+	}
+	weak := battle.NewMonster(&battle.Hidaneko, 5)
+	g.roster.Party = []battle.Monster{with(weak, 1), with(weak, 0)}
+	for i := 0; i < 2; i++ {
+		meetRival(t, g, yomi)
+		if g.scene != battleScene {
+			t.Fatal("cannot retry")
+		}
+		fightRival(t, g)
+		checkWalkingAt(t, g, field.Start().Position)
+		if !g.partTwo || !reflect.DeepEqual(g.roster, g.roster.Rested()) {
+			t.Fatal("did not recover in part two")
 		}
 	}
 }

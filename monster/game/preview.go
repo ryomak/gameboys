@@ -132,8 +132,8 @@ func PreviewArt() []Picture {
 		field.CaveWall: "cave wall", field.Stalagmite: "stalagmite", field.Crystal: "crystal",
 		field.GrasslandRivalFigure: "grassland rival", field.ForestRivalFigure: "forest rival", field.CaveRivalFigure: "cave rival",
 		field.HallFloor: "hall floor", field.Carpet: "carpet", field.HallWall: "hall wall", field.Pillar: "pillar",
-		field.ChampionFigure: "champion",
-		field.TowerFloor:     "tower floor", field.TowerWall: "tower wall", field.TowerWindow: "tower window",
+		field.ChampionFigure: "champion", field.YomiFigure: "yomi",
+		field.TowerFloor: "tower floor", field.TowerWall: "tower wall", field.TowerWindow: "tower window",
 	} {
 		if name == "" {
 			panic("preview: a tile has no name")

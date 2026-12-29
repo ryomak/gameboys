@@ -19,6 +19,7 @@ const (
 	nagiRematch
 	shidaRematch
 	ruriRematch
+	yomi
 	rivalCount
 )
 
@@ -143,6 +144,22 @@ var rivals = [rivalCount]rival{
 		},
 		farewell: []string{"ルリ「水晶を傷つけずに\n　岩をどけるなら、あたしに任せて！」"},
 	},
+	yomi: {
+		name: "ヨミ",
+		team: []teammate{{&battle.Tsukiusagi, 26}, {&battle.Hoshimuri, 27}, {&battle.Tsuyuimori, 27}, {&battle.Hoshigitsune, 28}},
+		challenge: []string{
+			"ヨミ「大きくなったね。\n　あの鈴を、ずっと持っていて\n　くれたのかい？」",
+			"ヨミ「その鈴には玉がない。\n　星の水晶のかけらを\n　とめてあるんだ」",
+			"ヨミ「もとの水晶のそばでしか、\n　音を返さない。だから、いくら\n　ふっても鳴らなかったんだよ」",
+			"ヨミ「合成で仲間が生まれるたび、\n　洞窟の水晶に産声がひびく。\n　でも、親の声はもう聞けない」",
+			"ヨミ「だから水晶をここに運んだ。\n　これで、すべてのモンスターを\n　1つに合わせるんだ」",
+			"ヨミ「そうすれば、もう二度と\n　別れはない。……止めるのかい？\n　なら、きみたちの力を見せてごらん」",
+		},
+		defeat: []string{
+			"ヨミ「きみが名前を呼ぶたびに、\n　ちがう声が返ってくる。\n　どの声も、消したくないね」",
+			"ヨミ「みんなを1つにするのはやめた。\n　……おや、この声は？」",
+		},
+	},
 }
 
 func (r rival) party() []battle.Monster {
@@ -157,6 +174,12 @@ func (r rival) party() []battle.Monster {
 func (g *Game) talkTo(id rivalID) {
 	if g.partTwo && rivals[id].rematch != noRival {
 		id = rivals[id].rematch
+	}
+	if id == yomi {
+		if left := g.undefeated(nagiRematch, yomi); len(left) > 0 {
+			g.announce("ヨミに挑むには、\n3人との再戦に勝つ必要がある。\n残りは、" + strings.Join(left, "、") + "。")
+			return
+		}
 	}
 	if g.defeated[id] {
 		if lines := rivals[id].farewell; len(lines) > 0 {
@@ -185,18 +208,18 @@ func (g *Game) blocked(to field.MapID) bool {
 		g.announce("この先は森。\n草原のライバル、ナギに勝つまで\n進めない。道のすぐ北にいる。")
 	case to == field.Cave && !g.defeated[shida]:
 		g.announce("この先は洞窟。\n森のライバル、シダに勝つまで\n進めない。入り口のすぐ西にいる。")
-	case to == field.Hall && len(g.undefeated()) > 0:
-		g.announce("この先は王者の間。\n3人のライバルに勝つまで進めない。\n残りは、" + strings.Join(g.undefeated(), "、") + "。")
+	case to == field.Hall && len(g.undefeated(nagi, champion)) > 0:
+		g.announce("この先は王者の間。\n3人のライバルに勝つまで進めない。\n残りは、" + strings.Join(g.undefeated(nagi, champion), "、") + "。")
 	default:
 		return false
 	}
 	return true
 }
 
-// undefeated は、まだ勝っていないライバルの名前を返す。王者は含まない。
-func (g *Game) undefeated() []string {
+// undefeated は、まだ勝っていないライバルの名前を返す。
+func (g *Game) undefeated(first, end rivalID) []string {
 	var names []string
-	for id := nagi; id < champion; id++ {
+	for id := first; id < end; id++ {
 		if !g.defeated[id] {
 			names = append(names, rivals[id].name)
 		}

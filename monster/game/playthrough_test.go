@@ -109,14 +109,14 @@ func (p *player) step(d field.Direction) {
 	}
 }
 
-// nextMap は、from から to へ行くときに、次に入るマップを返す。王者の間は町とだけつながり、ほかは番号の順に並ぶ。
+// nextMap は、from から to へ行くときに、次に入るマップを返す。王者の間と星の塔は町とだけつながり、ほかは番号の順に並ぶ。
 func nextMap(from, to field.MapID) field.MapID {
 	switch {
-	case from == field.Hall:
+	case from == field.Hall || from == field.Tower:
 		return field.Town
-	case to == field.Hall && from == field.Town:
-		return field.Hall
-	case to == field.Hall || to < from:
+	case (to == field.Hall || to == field.Tower) && from == field.Town:
+		return to
+	case to == field.Tower || to == field.Hall || to < from:
 		return from - 1
 	}
 	return from + 1
@@ -175,7 +175,7 @@ func (p *player) train(area field.MapID, level int) {
 		p.goTo(area)
 		wild := func(w field.Walker) bool {
 			switch w.Map.Get().At(w.X, w.Y) {
-			case field.TallGrass, field.Fern, field.CaveFloor:
+			case field.TallGrass, field.Fern, field.CaveFloor, field.TowerFloor:
 				return w.Map == area && w.Position != p.g.walker.Position
 			}
 			return false
@@ -273,6 +273,17 @@ func TestInputsAloneLeadFromTheTitleToTheEnding(t *testing.T) {
 			if p.g.scene != endingScene {
 				t.Fatalf("scene %d after the champion, want the ending", p.g.scene)
 			}
+			for n := 0; n < endingPages; n++ {
+				p.tap(pressStart)
+			}
+			checkWalkingAt(t, p.g, field.Start().Position)
+			p.challenge(field.Grassland, field.GrasslandRival, nagiRematch, field.Tower)
+			p.challenge(field.Forest, field.ForestRival, shidaRematch, field.Tower)
+			p.challenge(field.Cave, field.CaveRival, ruriRematch, field.Tower)
+			p.challenge(field.Tower, field.TowerYomi, yomi, field.Tower)
+			if p.g.scene != endingScene || !p.g.partTwo {
+				t.Fatal("no second ending after Yomi")
+			}
 			t.Logf("reached the ending with %d inputs, partner Lv%d", len(p.inputs), p.g.roster.Party[0].Level)
 
 			again := newConsole()
@@ -283,8 +294,12 @@ func TestInputsAloneLeadFromTheTitleToTheEnding(t *testing.T) {
 				t.Fatal("the same inputs did not lead to the same ending")
 			}
 			for n := 0; n < endingPages; n++ {
+				p.tap(pressA)
 				again.press(pressA)
 				again.press(release)
+				if again.work.Pix != p.work.Pix {
+					t.Fatalf("replay differs after page %d", n)
+				}
 			}
 			if again.work.Pix != title {
 				t.Error("the ending did not return to the title")

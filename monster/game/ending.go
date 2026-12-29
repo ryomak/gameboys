@@ -18,7 +18,15 @@ var endingStory = [...]string{
 	"いっしょに歩いた仲間たちと、\n冒険は、これからも続いていく。",
 }
 
-// エンディングは、endingStory、冒険の記録、終わりの画面の順に進む。
+var finalStory = [len(endingStory)]string{
+	"塔の奥で、星の水晶が歌いだす。\n町の合成所で生まれた、\n新しい仲間の産声だ。",
+	"ちりん。\n手の中で、初めて鈴が鳴った。",
+	"もとの水晶のすぐそばで、\n鈴の中の小さなかけらが、\n産声に合わせてふるえている。",
+	"ヨミ「この音を聞かせたかったんだ。\n　さあ、町に帰ろう。\n　あの子の名前を聞きに行こう」",
+	"塔の入り口で、トワが手をふる。\n「先生、おかえりなさい！」\n「……ただいま、トワ」",
+}
+
+// エンディングは、物語、冒険の記録、終わりの画面の順に進む。
 const (
 	journeyPage   = len(endingStory)
 	farewellPage  = journeyPage + 1
@@ -35,7 +43,7 @@ func (g *Game) updateEnding(in Input) bool {
 	if !in.Confirm {
 		return false
 	}
-	if g.endingPage == farewellPage && in.Menu {
+	if g.endingPage == farewellPage && !g.partTwo && in.Menu {
 		g.partTwo = true
 		g.walker = field.Start()
 		g.scene = walkScene
@@ -63,21 +71,33 @@ func (g *Game) drawEnding(c *canvas.Canvas) {
 	case farewellPage:
 		g.drawCompanions(c)
 		font.Font.Draw(c, farewellTitle, (canvas.Width-font.Font.Width(farewellTitle))/2, 2, colorOutline)
-		messageBox.Draw(c, &font.Font, []string{"STARTで、第二部に進む", "Aで、タイトルに戻る"})
+		lines := []string{"STARTで、第二部に進む", "Aで、タイトルに戻る"}
+		if g.partTwo {
+			lines = []string{"AかSTARTで、タイトルに戻る"}
+		}
+		messageBox.Draw(c, &font.Font, lines)
 	default:
 		g.drawCompanions(c)
-		messageBox.Draw(c, &font.Font, messageBox.Pages(&font.Font, endingStory[g.endingPage])[0])
+		story := &endingStory
+		if g.partTwo {
+			story = &finalStory
+		}
+		messageBox.Draw(c, &font.Font, messageBox.Pages(&font.Font, story[g.endingPage])[0])
 	}
 }
 
 // journey は、冒険の記録の画面に出す行を返す。
 func (g *Game) journey() []string {
+	team := "王者に勝った仲間"
+	if g.partTwo {
+		team = "ヨミに勝った仲間"
+	}
 	lines := []string{
 		"冒険の記録",
 		"見つけた種類　" + g.discovered(),
 		"試した合成　" + g.fusionCount(),
 		g.purse(),
-		"王者に勝った仲間",
+		team,
 	}
 	for _, m := range g.roster.Party {
 		lines = append(lines, "　"+nameAndElement(m.Species)+"Lv"+strconv.Itoa(m.Level))

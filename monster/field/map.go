@@ -42,6 +42,7 @@ const (
 	TowerFloor
 	TowerWall
 	TowerWindow
+	YomiFigure
 	TileCount
 )
 
@@ -115,6 +116,8 @@ const (
 	ForestRival
 	CaveRival
 	HallChampion // 王者と話して戦う
+	TowerTowa
+	TowerYomi
 )
 
 // spot は、(x, y) を調べると kind が起きることを表す。
@@ -215,6 +218,8 @@ func tileOf(symbol byte) Tile {
 		return TowerWall
 	case 'W':
 		return TowerWindow
+	case '5':
+		return YomiFigure
 	case '4':
 		return ChampionFigure
 	}

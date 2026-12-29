@@ -187,7 +187,7 @@ func TestTheEndingShowsTheRecordOfTheJourney(t *testing.T) {
 }
 
 func TestEndingTextFitsTheScreen(t *testing.T) {
-	for _, line := range endingStory {
+	for _, line := range append(endingStory[:], finalStory[:]...) {
 		if pages := messageBox.Pages(&font.Font, line); len(pages) != 1 {
 			t.Errorf("%q takes %d pages", line, len(pages))
 		}

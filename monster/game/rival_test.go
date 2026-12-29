@@ -21,6 +21,7 @@ var rivalSpots = [rivalCount]struct {
 	ruri:  {field.Position{Map: field.Cave, X: 18, Y: 2}, Input{Up: true}},
 
 	champion: {field.Position{Map: field.Hall, X: 7, Y: 3}, Input{Up: true}},
+	yomi:     {field.Position{Map: field.Tower, X: 1, Y: 4}, Input{Left: true}},
 }
 
 // meetRival は、id の前に立って話しかけ、返ってきた文章を読み終えた状態を返す。
@@ -41,8 +42,18 @@ func fightRival(t *testing.T, g *Game) string {
 		if n > 50 {
 			t.Fatal("the battle never ends")
 		}
-		choose(t, g, commandFight)
-		choose(t, g, 0)
+		if g.fight.choice == chooseReplacement {
+			party := g.fight.battle.Parties[battle.Player]
+			for i := range party.Members {
+				if party.CanSwitchTo(i) {
+					choose(t, g, i)
+					break
+				}
+			}
+		} else {
+			choose(t, g, commandFight)
+			choose(t, g, 0)
+		}
 		all += read(t, g)
 	}
 	return all
