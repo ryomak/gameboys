@@ -42,7 +42,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 7, Move: Move{Name: "つむじひっかき", Element: Wind, Power: 13}},
 			{Level: 11, Move: Move{Name: "ひだまりダッシュ", Element: Fire, Stat: SpeedStat, StageChange: 1}},
-			{Level: 16, Move: Move{Name: "おおかがりび", Element: Fire, Power: 18}},
+			{Level: 16, Move: Move{Name: "おおかがりび", Element: Fire, Power: 18, Unobservable: true}},
 		},
 	}
 	Shizukurage = Species{
@@ -60,7 +60,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 7, Move: Move{Name: "どろみずかけ", Element: Earth, Power: 13}},
 			{Level: 11, Move: Move{Name: "あまぐもカーテン", Element: Water, Stat: DefenseStat, StageChange: 1}},
-			{Level: 16, Move: Move{Name: "おおつぶしぐれ", Element: Water, Power: 18}},
+			{Level: 16, Move: Move{Name: "おおつぶしぐれ", Element: Water, Power: 18, Unobservable: true}},
 		},
 	}
 	Tsutamaru = Species{
@@ -78,7 +78,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 7, Move: Move{Name: "はなびらまき", Element: Wind, Power: 13}},
 			{Level: 11, Move: Move{Name: "しめつけツタ", Element: Grass, Stat: SpeedStat, StageChange: -1}},
-			{Level: 16, Move: Move{Name: "もりのおおゆれ", Element: Grass, Power: 18}},
+			{Level: 16, Move: Move{Name: "もりのおおゆれ", Element: Grass, Power: 18, Unobservable: true}},
 		},
 	}
 
@@ -97,7 +97,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 6, Move: Move{Name: "つばさぼこり", Element: Earth, Power: 11}},
 			{Level: 10, Move: Move{Name: "おいかぜにのる", Element: Wind, Stat: SpeedStat, StageChange: 1}},
-			{Level: 15, Move: Move{Name: "そらのおおうず", Element: Wind, Power: 16}},
+			{Level: 15, Move: Move{Name: "そらのおおうず", Element: Wind, Power: 16, Unobservable: true}},
 		},
 	}
 	Tsuchikoron = Species{
@@ -115,7 +115,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 6, Move: Move{Name: "どろしぶき", Element: Water, Power: 11}},
 			{Level: 10, Move: Move{Name: "つちのよろい", Element: Earth, Stat: DefenseStat, StageChange: 1}},
-			{Level: 15, Move: Move{Name: "おおだまくずし", Element: Earth, Power: 16}},
+			{Level: 15, Move: Move{Name: "おおだまくずし", Element: Earth, Power: 16, Unobservable: true}},
 		},
 	}
 	Watapoko = Species{
@@ -133,7 +133,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 6, Move: Move{Name: "わたげつむじ", Element: Wind, Power: 11}},
 			{Level: 10, Move: Move{Name: "ふわふわガード", Element: Grass, Stat: DefenseStat, StageChange: 1}},
-			{Level: 15, Move: Move{Name: "たねのおおあめ", Element: Grass, Power: 16}},
+			{Level: 15, Move: Move{Name: "たねのおおあめ", Element: Grass, Power: 16, Unobservable: true}},
 		},
 	}
 
@@ -152,7 +152,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 9, Move: Move{Name: "かれはあらし", Element: Grass, Power: 13}},
 			{Level: 13, Move: Move{Name: "あかりをともす", Element: Fire, Stat: AttackStat, StageChange: 1}},
-			{Level: 17, Move: Move{Name: "よるのおおあかり", Element: Fire, Power: 17}},
+			{Level: 17, Move: Move{Name: "よるのおおあかり", Element: Fire, Power: 17, Unobservable: true}},
 		},
 	}
 	Kasagaeru = Species{
@@ -170,7 +170,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 9, Move: Move{Name: "どろはねとび", Element: Earth, Power: 13}},
 			{Level: 13, Move: Move{Name: "かさのかまえ", Element: Water, Stat: DefenseStat, StageChange: 1}},
-			{Level: 17, Move: Move{Name: "たきつぼダイブ", Element: Water, Power: 17}},
+			{Level: 17, Move: Move{Name: "たきつぼダイブ", Element: Water, Power: 17, Unobservable: true}},
 		},
 	}
 	Soramonga = Species{
@@ -188,7 +188,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 9, Move: Move{Name: "まさつしっぽ", Element: Fire, Power: 13}},
 			{Level: 13, Move: Move{Name: "えだわたり", Element: Grass, Stat: SpeedStat, StageChange: 1}},
-			{Level: 17, Move: Move{Name: "もりのつむじかぜ", Element: Wind, Power: 17}},
+			{Level: 17, Move: Move{Name: "もりのつむじかぜ", Element: Wind, Power: 17, Unobservable: true}},
 		},
 	}
 	Nehorimogu = Species{
@@ -206,7 +206,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 9, Move: Move{Name: "ねっこなげ", Element: Grass, Power: 13}},
 			{Level: 13, Move: Move{Name: "つめをとぐ", Element: Earth, Stat: AttackStat, StageChange: 1}},
-			{Level: 17, Move: Move{Name: "じめんのおおあな", Element: Earth, Power: 17}},
+			{Level: 17, Move: Move{Name: "じめんのおおあな", Element: Earth, Power: 17, Unobservable: true}},
 		},
 	}
 	Nemuridake = Species{
@@ -224,7 +224,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 9, Move: Move{Name: "あさつゆシャワー", Element: Water, Power: 13}},
 			{Level: 13, Move: Move{Name: "しびれほうし", Element: Grass, Inflicts: Numbed}},
-			{Level: 17, Move: Move{Name: "きのこのおおわ", Element: Grass, Power: 17}},
+			{Level: 17, Move: Move{Name: "きのこのおおわ", Element: Grass, Power: 17, Unobservable: true}},
 		},
 	}
 
@@ -243,7 +243,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 13, Move: Move{Name: "ねっぷうといき", Element: Wind, Power: 14}},
 			{Level: 17, Move: Move{Name: "ちからをためる", Element: Fire, Stat: AttackStat, StageChange: 1}},
-			{Level: 21, Move: Move{Name: "ひうちのおおわざ", Element: Fire, Power: 18}},
+			{Level: 21, Move: Move{Name: "ひうちのおおわざ", Element: Fire, Power: 18, Unobservable: true}},
 		},
 	}
 	Tsuyuimori = Species{
@@ -261,7 +261,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 13, Move: Move{Name: "みずごけなげ", Element: Grass, Power: 14}},
 			{Level: 17, Move: Move{Name: "するするはしり", Element: Water, Stat: SpeedStat, StageChange: 1}},
-			{Level: 21, Move: Move{Name: "ちていのおおみず", Element: Water, Power: 18}},
+			{Level: 21, Move: Move{Name: "ちていのおおみず", Element: Water, Power: 18, Unobservable: true}},
 		},
 	}
 	Kodamamori = Species{
@@ -279,7 +279,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 13, Move: Move{Name: "こいしのあめ", Element: Earth, Power: 14}},
 			{Level: 17, Move: Move{Name: "みみをすます", Element: Wind, Stat: AttackStat, StageChange: 1}},
-			{Level: 21, Move: Move{Name: "こだまのおおうず", Element: Wind, Power: 18}},
+			{Level: 21, Move: Move{Name: "こだまのおおうず", Element: Wind, Power: 18, Unobservable: true}},
 		},
 	}
 	Kirayadori = Species{
@@ -297,7 +297,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 13, Move: Move{Name: "わきみずのはさみ", Element: Water, Power: 14}},
 			{Level: 17, Move: Move{Name: "すいしょうのかべ", Element: Earth, Stat: DefenseStat, StageChange: 1}},
-			{Level: 21, Move: Move{Name: "すいしょうなだれ", Element: Earth, Power: 18}},
+			{Level: 21, Move: Move{Name: "すいしょうなだれ", Element: Earth, Power: 18, Unobservable: true}},
 		},
 	}
 	Kokedaruma = Species{
@@ -315,7 +315,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 13, Move: Move{Name: "ほたるびゴケ", Element: Fire, Power: 14}},
 			{Level: 17, Move: Move{Name: "おきあがり", Element: Grass, Stat: DefenseStat, StageChange: 1}},
-			{Level: 21, Move: Move{Name: "こけのおおなみ", Element: Grass, Power: 18}},
+			{Level: 21, Move: Move{Name: "こけのおおなみ", Element: Grass, Power: 18, Unobservable: true}},
 		},
 	}
 
@@ -334,7 +334,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 8, Move: Move{Name: "わかくさダイブ", Element: Grass, Power: 14}},
 			{Level: 12, Move: Move{Name: "ねむけのきり", Element: Water, Stat: SpeedStat, StageChange: -1}},
-			{Level: 17, Move: Move{Name: "ひつじぐもの大雨", Element: Water, Power: 19}},
+			{Level: 17, Move: Move{Name: "ひつじぐもの大雨", Element: Water, Power: 19, Unobservable: true}},
 		},
 	}
 	Sunafukuro = Species{
@@ -352,7 +352,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 8, Move: Move{Name: "こがらしおとし", Element: Grass, Power: 14}},
 			{Level: 12, Move: Move{Name: "つきよのねらい", Element: Wind, Stat: AttackStat, StageChange: 1}},
-			{Level: 17, Move: Move{Name: "さばくのおおかぜ", Element: Wind, Power: 19}},
+			{Level: 17, Move: Move{Name: "さばくのおおかぜ", Element: Wind, Power: 19, Unobservable: true}},
 		},
 	}
 	Yugedanuki = Species{
@@ -370,7 +370,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 9, Move: Move{Name: "ちゃがまころがし", Element: Earth, Power: 14}},
 			{Level: 13, Move: Move{Name: "ぽんぽこおどり", Element: Fire, Stat: AttackStat, StageChange: 1}},
-			{Level: 18, Move: Move{Name: "ふっとうドカン", Element: Fire, Power: 19}},
+			{Level: 18, Move: Move{Name: "ふっとうドカン", Element: Fire, Power: 19, Unobservable: true}},
 		},
 	}
 	Hanajishi = Species{
@@ -388,7 +388,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 9, Move: Move{Name: "ひだまりのきば", Element: Fire, Power: 14}},
 			{Level: 13, Move: Move{Name: "まんかいポーズ", Element: Grass, Stat: AttackStat, StageChange: 1}},
-			{Level: 18, Move: Move{Name: "はなのおたけび", Element: Grass, Power: 19}},
+			{Level: 18, Move: Move{Name: "はなのおたけび", Element: Grass, Power: 19, Unobservable: true}},
 		},
 	}
 	Dokiwani = Species{
@@ -406,7 +406,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 13, Move: Move{Name: "どろぬりしっぽ", Element: Water, Power: 14}},
 			{Level: 17, Move: Move{Name: "かけらまき", Element: Earth, Stat: SpeedStat, StageChange: -1}},
-			{Level: 21, Move: Move{Name: "ちそうくずし", Element: Earth, Power: 19}},
+			{Level: 21, Move: Move{Name: "ちそうくずし", Element: Earth, Power: 19, Unobservable: true}},
 		},
 	}
 	Nijitobi = Species{
@@ -424,7 +424,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 13, Move: Move{Name: "みずくさのムチ", Element: Grass, Power: 14}},
 			{Level: 17, Move: Move{Name: "くもまでジャンプ", Element: Water, Stat: SpeedStat, StageChange: 1}},
-			{Level: 21, Move: Move{Name: "にじのおおだき", Element: Water, Power: 19}},
+			{Level: 21, Move: Move{Name: "にじのおおだき", Element: Water, Power: 19, Unobservable: true}},
 		},
 	}
 	Okakujira = Species{
@@ -442,7 +442,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 13, Move: Move{Name: "しおふきシャワー", Element: Water, Power: 14}},
 			{Level: 17, Move: Move{Name: "じひびきのうた", Element: Earth, Stat: AttackStat, StageChange: -1}},
-			{Level: 21, Move: Move{Name: "おかのおおなだれ", Element: Earth, Power: 19}},
+			{Level: 21, Move: Move{Name: "おかのおおなだれ", Element: Earth, Power: 19, Unobservable: true}},
 		},
 	}
 	Noroshika = Species{
@@ -460,7 +460,7 @@ var (
 		Learnset: []Lesson{
 			{Level: 13, Move: Move{Name: "かれきのひづめ", Element: Grass, Power: 14}},
 			{Level: 17, Move: Move{Name: "かぜよみ", Element: Wind, Stat: SpeedStat, StageChange: 1}},
-			{Level: 21, Move: Move{Name: "そらまでのろし", Element: Wind, Power: 19}},
+			{Level: 21, Move: Move{Name: "そらまでのろし", Element: Wind, Power: 19, Unobservable: true}},
 		},
 	}
 )

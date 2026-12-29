@@ -1,13 +1,18 @@
 package battle
 
-import "github.com/ryomak/gameboys/common/math"
+import (
+	"slices"
+
+	"github.com/ryomak/gameboys/common/math"
+)
 
 // progress は、進めている途中の戦闘と、そこまでの出来事。
 // Battle は呼び出し元から複製したもので、直接書き換える。
 type progress struct {
 	Battle
-	rng    *math.Source
-	events []Event
+	rng       *math.Source
+	events    []Event
+	observing bool
 }
 
 func (p *progress) current(side Side) *Combatant {
@@ -78,6 +83,9 @@ func (p *progress) act(side Side, action Action) {
 	case Flee:
 		p.Fled = true
 		p.emit(Event{Kind: Fled, Side: side})
+	case Observe:
+		p.observing = true
+		p.emit(Event{Kind: Observing, Side: side, Member: p.Parties[side].Active})
 	case UseMove:
 		p.tryMove(side, action.Index)
 	}
@@ -117,7 +125,28 @@ func (p *progress) tryMove(side Side, index int) {
 		p.emit(Event{Kind: Immobilized, Side: side, Ailment: user.Ailment})
 		return
 	}
-	p.useMove(side, user.Moves[index])
+	move := user.Moves[index]
+	p.useMove(side, move)
+	if side == Enemy && p.observing && !p.current(Player).Fainted() {
+		p.resolveInsight(move)
+	}
+}
+
+func (p *progress) resolveInsight(move Move) {
+	insight := Insight{Member: p.Parties[Player].Active, Move: move}
+	e := Event{Side: Player, Member: insight.Member, Move: move}
+	switch {
+	case move.Unobservable:
+		e.Kind = MoveUnreadable
+	case p.current(Player).Knows(move) || slices.Contains(p.Insights, insight):
+		e.Kind = MoveAlreadyKnown
+	case p.rng.Intn(100) < 40:
+		p.Insights = append(p.Insights, insight)
+		e.Kind = MoveUnderstood
+	default:
+		e.Kind = InsightFailed
+	}
+	p.emit(e)
 }
 
 func (p *progress) switchTo(side Side, index int) {

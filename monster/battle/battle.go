@@ -77,6 +77,7 @@ const (
 	Catch                      // CatchBell で野生の相手を捕まえようとする
 	UseItem                    // Item を、手持ちの Index 番の個体に使う
 	Flee                       // 野生との戦闘から逃げる。必ず成功する
+	Observe                    // 相手が使う技をみやぶろうとする
 )
 
 // Action は、1ターンの行動。
@@ -98,14 +99,21 @@ const (
 	Useless              // 道具を使っても効果がない
 )
 
+// Insight は、Player の手持ちの Member 番の個体がこの戦闘でみやぶった技。
+type Insight struct {
+	Member int
+	Move   Move
+}
+
 // Battle は戦闘の状態。場に出るのは1匹ずつ。Parties は Side で引く。
 type Battle struct {
-	Parties [2]Party
-	Bag     Bag  // Player の道具
-	Wild    bool // 野生との戦闘か
-	HasRoom bool // 捕まえた個体の入る所があるか
-	Caught  bool // Enemy の場の個体を捕まえて終わった
-	Fled    bool // Player が逃げて終わった
+	Parties  [2]Party
+	Insights []Insight
+	Bag      Bag  // Player の道具
+	Wild     bool // 野生との戦闘か
+	HasRoom  bool // 捕まえた個体の入る所があるか
+	Caught   bool // Enemy の場の個体を捕まえて終わった
+	Fled     bool // Player が逃げて終わった
 }
 
 // NewBattle は、それぞれの手持ちで始める戦闘を返す。手持ちは1匹以上。
@@ -175,7 +183,7 @@ func (b Battle) Replace(side Side, index int) (Battle, []Event) {
 }
 
 // Check は、side が行動 a を選べるかを返す。選べないときは、その理由を返す。
-// 捕まえる、道具を使う、逃げる、を選べるのは Player だけ。
+// 捕まえる、道具を使う、逃げる、みやぶる、を選べるのは Player だけ。
 func (b Battle) Check(side Side, a Action) Refusal {
 	party := b.Parties[side]
 	switch {
@@ -185,6 +193,8 @@ func (b Battle) Check(side Side, a Action) Refusal {
 		return allowedIf(party.CanSwitchTo(a.Index), NoSuchChoice)
 	case side != Player:
 		return NoSuchChoice
+	case a.Kind == Observe:
+		return Allowed
 	case a.Kind == Catch:
 		return b.checkCatch()
 	case a.Kind == UseItem:
@@ -223,6 +233,7 @@ func allowedIf(ok bool, otherwise Refusal) Refusal {
 }
 
 func (b Battle) clone() Battle {
+	b.Insights = append([]Insight(nil), b.Insights...)
 	for _, s := range sides {
 		b.Parties[s].Members = append([]Combatant(nil), b.Parties[s].Members...)
 	}
