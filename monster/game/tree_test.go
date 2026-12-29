@@ -99,19 +99,24 @@ func TestTreesStayStillWhileWalking(t *testing.T) {
 		in   Input
 	}{
 		"right": {field.Position{Map: field.Grassland, X: 13, Y: 7}, Input{Right: true}},
-		"left":  {field.Position{Map: field.Grassland, X: 28, Y: 11}, Input{Left: true}},
+		"left":  {field.Position{Map: field.Grassland, X: 20, Y: 8}, Input{Left: true}},
 		"down":  {field.Position{Map: field.Grassland, X: 21, Y: 5}, Input{Down: true}},
 		"up":    {field.Position{Map: field.Grassland, X: 10, Y: 18}, Input{Up: true}},
-		"town":  {field.Position{Map: field.Town, X: 1, Y: 12}, Input{Right: true}},
+		"town":  {field.Position{Map: field.Town, X: 7, Y: 12}, Input{Right: true}},
 	} {
 		g := newWalk(t)
 		g.walker.Position = walk.from
 		width, height := walk.from.Map.Get().Size()
 		seen := map[[2]int]uint8{}
+		firstLeft, firstTop, scrolled := 0, 0, false
 		for step := 0; step < 5*size/walkSpeed; step++ {
 			dx, dy := g.walker.Facing.Delta()
 			heroX, heroY := g.walker.X*size-dx*g.walkLeft, g.walker.Y*size-dy*g.walkLeft
 			left, top := scroll(heroX, canvas.Width, width*size), scroll(heroY, canvas.Height, height*size)
+			if step == 0 {
+				firstLeft, firstTop = left, top
+			}
+			scrolled = scrolled || left != firstLeft || top != firstTop
 			for i, color := range render(g) {
 				x, y := left+i%canvas.Width, top+i/canvas.Width
 				if x >= heroX && x < heroX+size && y >= heroY && y < heroY+size {
@@ -126,6 +131,9 @@ func TestTreesStayStillWhileWalking(t *testing.T) {
 			if g.scene != walkScene {
 				break // 草むらで出会った
 			}
+		}
+		if !scrolled {
+			t.Errorf("%s: the screen never scrolled, so no tree came in from outside", name)
 		}
 	}
 }

@@ -61,6 +61,7 @@ func shapeAt(m *field.Map, x, y int) treeShape {
 
 // nearerInRow は、横に並ぶ木のうち、(x, y) の木を両隣より手前に描くかを返す。
 // 1本おきに手前へ出すと、同じ形が端から順に重なるより、自然な茂みに見える。
+// 上下左右に隣り合うマスで必ず逆になる。drawOn がこれを前提にしているので、式を変えるときは一緒に直す。
 func nearerInRow(x, y int) bool {
 	return (x+y)&1 == 0
 }
@@ -92,6 +93,7 @@ func (trees *cellTrees) drawOn(pix []uint8, images *[treeShapeCount]canvas.Image
 	}
 	trees.drawRow(pix, images, 0, first)
 	trees.drawRow(pix, images, 0, second)
+	// 1つ南の行では、手前と奥が逆になる（nearerInRow が市松模様のため）
 	trees.drawRow(pix, images, 1, second)
 	trees.drawRow(pix, images, 1, first)
 }

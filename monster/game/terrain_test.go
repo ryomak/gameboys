@@ -172,7 +172,7 @@ func TestEdgesAppearOnlyWhereTheTerrainEnds(t *testing.T) {
 						}
 					}
 					if got, leaves := middle(tile, g.art.maps[id].at(x, y), s); got+leaves < least || got > most {
-						t.Errorf("map %d (%d, %d) side %+v: %d grass pixels, want %d to %d", id, x, y, s, got, least, most)
+						t.Errorf("map %d (%d, %d) side %+v: %d grass pixels and %d hidden by leaves, want %d to %d", id, x, y, s, got, leaves, least, most)
 					}
 				}
 			}
