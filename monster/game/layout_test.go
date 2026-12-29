@@ -1,9 +1,11 @@
 package game
 
 import (
+	"image"
 	"testing"
 
 	"github.com/ryomak/gameboys/common/canvas"
+	"github.com/ryomak/gameboys/common/text"
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/font"
 )
@@ -72,15 +74,36 @@ func TestLargestPicturesAreFullyVisibleInBattle(t *testing.T) {
 	}
 }
 
-func TestPanelsStayAboveTheLowestFrame(t *testing.T) {
-	lowest := min(fourMoves.Y, messageBox.Y, promptBox.Y, commandBox.Y)
-	for side, at := range standings {
-		if bottom := at.panelY + panelHeight; bottom > lowest {
-			t.Errorf("side %d: the panel ends at %d, below %d", side, bottom, lowest)
-		}
+// 絵と枠は描く順に上へ載るので、見えている画素だけでは、先に描いた枠に絵が重なっても分からない。
+// 描く順番に左右されないよう、置き場所の矩形どうしで確かめる。
+func TestPicturesAndFramesDoNotOverlapInBattle(t *testing.T) {
+	rect := func(x, y, width, height int) image.Rectangle { return image.Rect(x, y, x+width, y+height) }
+	frame := func(b text.Box) image.Rectangle { return rect(b.X, b.Y, b.Width, b.Height) }
+	player, enemy := standings[battle.Player], standings[battle.Enemy]
+	type place struct {
+		name string
+		area image.Rectangle
 	}
-	if standings[battle.Enemy].panelY+panelHeight > standings[battle.Player].panelY {
-		t.Error("the panels overlap")
+	combatants := []place{
+		{"player picture", rect(player.x, player.y, pictureSize, pictureSize)},
+		{"enemy picture", rect(enemy.x, enemy.y, pictureSize, pictureSize)},
+		{"player panel", rect(player.panelX, player.panelY, panelWidth, panelHeight)},
+		{"enemy panel", rect(enemy.panelX, enemy.panelY, panelWidth, panelHeight)},
+	}
+	frames := []place{
+		{"message", frame(messageBox)}, {"prompt", frame(promptBox)},
+		{"command", frame(commandBox)}, {"four moves", frame(fourMoves)},
+	}
+	screen := image.Rect(0, 0, canvas.Width, canvas.Height)
+	for i, a := range combatants {
+		if !a.area.In(screen) {
+			t.Errorf("%s %v is off the screen", a.name, a.area)
+		}
+		for _, b := range append(combatants[i+1:len(combatants):len(combatants)], frames...) {
+			if a.area.Overlaps(b.area) {
+				t.Errorf("%s %v overlaps %s %v", a.name, a.area, b.name, b.area)
+			}
+		}
 	}
 }
 
