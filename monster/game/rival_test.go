@@ -277,10 +277,22 @@ func TestPartTwoRematchesInAnyOrder(t *testing.T) {
 			assertContains(t, saveGame(t, g), "セーブした")
 			g = New(g.backup)
 			play(t, g, pressA, release)
+			if g.blocked(field.Hall) {
+				t.Fatalf("hall blocked after loading wins %v", order[:i+1])
+			}
+			if g.blocked(field.Tower) {
+				t.Fatalf("tower blocked after loading wins %v", order[:i+1])
+			}
 			for _, won := range order[:i+1] {
 				again := meetRival(t, g, won)
-				if again == "" || (won == id && again == after) || g.scene != walkScene || g.money != money || g.blocked(field.Hall) || g.blocked(field.Tower) {
-					t.Fatalf("after loading: %q, scene %d, coins %d", again, g.scene, g.money)
+				if again == "" || (won == id && again == after) {
+					t.Fatalf("%s: unexpected farewell after loading: %q", rivals[won].name, again)
+				}
+				if g.scene != walkScene {
+					t.Fatalf("%s: scene %d after revisiting, want walking", rivals[won].name, g.scene)
+				}
+				if g.money != money {
+					t.Fatalf("%s: got %d coins after revisiting, want %d", rivals[won].name, g.money, money)
 				}
 			}
 		}
