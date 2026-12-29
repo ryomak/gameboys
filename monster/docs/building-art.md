@@ -23,7 +23,7 @@
 
 ## 建物を足すとき
 
-1. [`field/map.go`](../field/map.go) に看板の `Tile` を足し、`tileOf` で地図の看板文字に対応付ける。休み所は `R` で `RestSign` を返す
+1. [`field/map.go`](../field/map.go) に看板の `Tile` を足し、`tileOf` で地図の看板文字に対応付ける。休み所は `R` で `RestSign` を返す。道に隣接する看板を境目のテストでも判定できるように、[`game/terrain_test.go`](../game/terrain_test.go) の `joins` で `field.RestSign` など既存の看板と同じ `case`（`return true`）に新しい `Tile` を加える
 2. [`game/building_art.go`](../game/building_art.go) の `houseStyleFor` にその `Tile` の分岐を加える。`case field.RestSign:` では赤い屋根とハートの印を次のように指定する
    - `roof` に[共通パレット](../game/art.go)の基準色 `colorRedLine`（37）を指定する。`houseStyle.draw` は基準の番号に1、2、3、4を足した色を順に暗部、中間、明部、つやに使う。休み所では[配色表](#施設ごとの配色)の38〜41になる
    - `mark` に横11文字×9行の印を、各行を改行なしでつないで指定する。`m` は屋根の暗部（`roof + 1`、休み所は38）、`W` はクリーム色の明部（`colorCreamLight`、50）。休み所では `W` の地に `m` でハートを描く

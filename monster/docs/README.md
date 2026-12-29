@@ -727,6 +727,8 @@ TinyGo 0.39.0 の `gameboy-advance` で使えるスタックは、実質 1KB し
 
 ### ライバルを足すとき
 
+森のライバルのように1マスに収める場合は、手順2〜4の代わりに、[`game/people_art.go`](../game/people_art.go) に16×16画素の原画を用意し、[`game/field_art.go`](../game/field_art.go) の `newTerrains` に `field.ForestRivalFigure: {patterns: []drawing{forestRivalFigureDrawing()}}` のように直接登録する。
+
 草原のナギのように[16×32画素の立ち絵](people-art.md)を使うときは、足元の地形と人物の原画を別々に登録する。現在はマップごとに `mapTiles.person` が1枚だけあり、同じマップで `standingPerson` に該当する全員が1種類の立ち絵を共有する。
 
 1. [`field/map.go`](../field/map.go) に人物の `Tile` と会話用の `Spot` を足し、`tileOf` で地図の文字を `Tile` に対応付ける。ナギは `1` が `GrasslandRivalFigure` に対応する。[`field/maps.go`](../field/maps.go) の `Grassland` では、`rows` の (27, 11) に `1` を置き、`spots` に `{27, 11, GrasslandRival}` を登録する
