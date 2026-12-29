@@ -340,3 +340,24 @@ func TestEverySpotCanBeExaminedFromTheRoad(t *testing.T) {
 		}
 	}
 }
+
+func TestStandableOnlyOnWalkableCellsInsideTheMaps(t *testing.T) {
+	for name, tt := range map[string]struct {
+		at   Position
+		want bool
+	}{
+		"start":        {Start().Position, true},
+		"cave floor":   {Position{Cave, 11, 18}, true},
+		"tree":         {Position{Town, 0, 0}, false},
+		"person":       {Position{Town, 7, 5}, false},
+		"exit":         {Position{Town, 19, 6}, false},
+		"right of map": {Position{Town, 20, 6}, false},
+		"below map":    {Position{Town, 9, 14}, false},
+		"negative":     {Position{Town, -1, 6}, false},
+		"unknown map":  {Position{MapCount, 1, 1}, false},
+	} {
+		if got := tt.at.Standable(); got != tt.want {
+			t.Errorf("%s: %+v.Standable() = %v, want %v", name, tt.at, got, tt.want)
+		}
+	}
+}

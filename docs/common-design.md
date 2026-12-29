@@ -38,6 +38,8 @@ common/
 │   │   └── vram.go       # VRAM操作
 │   ├── screen/           # 作業用バッファの表示（Mode 4）
 │   │   └── screen.go     # 裏の面への転送、VBlankでの切り替え
+│   ├── sram/             # カートリッジの SRAM
+│   │   └── sram.go       # 1バイト単位の読み書き
 │   ├── timer/            # ハードウェアのタイマー
 │   │   └── timer.go      # フレーム数の計測
 │   └── interrupt/        # 割り込み処理

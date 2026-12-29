@@ -19,7 +19,7 @@ func TestCellsKeepTheirPictureWhileWalking(t *testing.T) {
 	after := render(g)
 	hero := func(x, y int) bool {
 		left, top := canvas.Width/2-size/2, canvas.Height/2-size/2
-		return x >= left && x < left+size && y >= top && y < top+size
+		return x >= left && x < left+size && y >= top-size && y < top+size
 	}
 	for y := 0; y < canvas.Height; y++ {
 		for x := 0; x < canvas.Width-size; x++ {
@@ -54,7 +54,7 @@ func TestTownLooksTheSameAfterComingBack(t *testing.T) {
 // 隣の並びが同じマスどうしを比べ、境目の違いを模様の違いに数えないようにする。
 func TestTerrainsUseSeveralPatternsOnEachMap(t *testing.T) {
 	type surroundings [3][3]field.Tile
-	g := New()
+	g := New(noBackup{})
 	for _, id := range grassMaps {
 		m := id.Get()
 		width, height := m.Size()
@@ -110,38 +110,48 @@ func hasEdges(tile field.Tile) bool {
 // side は、マスの4辺の1つ。(dx, dy) が隣のマスの向き。
 type side struct{ dx, dy int }
 
-// border は、マスの s の辺に並ぶ画素が、境目の外の草かどうかを返す。
-// 草むらは本体にも colorMeadowDark を使うので、本体に使わない colorMeadowMid だけで見分ける。
-func (s side) border(terrain field.Tile, tile *canvas.Tile) (grass [canvas.TileSize]bool) {
+// colors は、マスの s の辺に並ぶ画素の色を返す。
+func (s side) colors(tile *canvas.Tile) (colors [canvas.TileSize]uint8) {
 	const last = canvas.TileSize - 1
 	var c canvas.Canvas
 	c.DrawTile(tile, 0, 0)
-	for i := range grass {
+	for i := range colors {
 		x, y := i, i
 		if s.dx != 0 {
 			x = (s.dx + 1) / 2 * last
 		} else {
 			y = (s.dy + 1) / 2 * last
 		}
-		color := c.Pix[y*canvas.Width+x]
+		colors[i] = c.Pix[y*canvas.Width+x]
+	}
+	return colors
+}
+
+// border は、マスの s の辺に並ぶ画素が、境目の外の草かどうかを返す。
+// 草むらは本体にも colorMeadowDark を使うので、本体に使わない colorMeadowMid だけで見分ける。
+func (s side) border(terrain field.Tile, tile *canvas.Tile) (grass [canvas.TileSize]bool) {
+	for i, color := range s.colors(tile) {
 		grass[i] = color == colorMeadowMid || color == colorMeadowDark && terrain != field.TallGrass
 	}
 	return grass
 }
 
-// middle は、角の境目が届かない範囲の、境目の外の草の画素を数える。
-func middle(terrain field.Tile, tile *canvas.Tile, s side) (count int) {
-	border := s.border(terrain, tile)
-	for _, grass := range border[5:11] {
-		if grass {
-			count++
+// middle は、角の境目が届かない範囲で、境目の外の草の画素と、木の葉に隠れた画素を数える。
+func middle(terrain field.Tile, tile *canvas.Tile, s side) (grass, leaves int) {
+	colors, border := s.colors(tile), s.border(terrain, tile)
+	for i := 5; i < 11; i++ {
+		switch {
+		case isTree(colors[i]):
+			leaves++
+		case border[i]:
+			grass++
 		}
 	}
-	return count
+	return grass, leaves
 }
 
 func TestEdgesAppearOnlyWhereTheTerrainEnds(t *testing.T) {
-	g := New()
+	g := New(noBackup{})
 	for _, id := range grassMaps {
 		m := id.Get()
 		width, height := m.Size()
@@ -161,8 +171,8 @@ func TestEdgesAppearOnlyWhereTheTerrainEnds(t *testing.T) {
 							least = 4 // 下の縁は、草の根元の影が端に届く所がある
 						}
 					}
-					if got := middle(tile, g.art.maps[id].at(x, y), s); got < least || got > most {
-						t.Errorf("map %d (%d, %d) side %+v: %d grass pixels, want %d to %d", id, x, y, s, got, least, most)
+					if got, leaves := middle(tile, g.art.maps[id].at(x, y), s); got+leaves < least || got > most {
+						t.Errorf("map %d (%d, %d) side %+v: %d grass pixels and %d hidden by leaves, want %d to %d", id, x, y, s, got, leaves, least, most)
 					}
 				}
 			}
@@ -181,7 +191,7 @@ func TestEdgesContinueAcrossCells(t *testing.T) {
 		}
 		return false
 	}
-	g := New()
+	g := New(noBackup{})
 	for _, id := range grassMaps {
 		m := id.Get()
 		width, height := m.Size()

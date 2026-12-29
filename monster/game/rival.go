@@ -125,6 +125,7 @@ func (g *Game) startRivalFight() {
 }
 
 // blocked は、to に進むために勝つ相手が残っていれば、理由を知らせて true を返す。
+// 条件は、save の Wins.opens と合わせる。
 func (g *Game) blocked(to field.MapID) bool {
 	switch {
 	case to == field.Forest && !g.defeated[nagi]:

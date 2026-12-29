@@ -88,7 +88,7 @@ func TestDefeatingTheChampionShowsTheEndingAndReturnsToTheTitle(t *testing.T) {
 		}
 		seen = now
 	}
-	if seen != render(New()) {
+	if seen != render(New(&memory{})) {
 		t.Fatal("the ending did not return to the title")
 	}
 }

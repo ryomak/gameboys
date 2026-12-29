@@ -108,7 +108,15 @@ func (g *Game) drawField(c *canvas.Canvas) {
 			c.DrawTile(tiles.at(x, y), x*size-cameraX, y*size-cameraY)
 		}
 	}
-	c.DrawImage(&g.art.hero[g.walker.Facing], heroX-cameraX, heroY-cameraY)
+	hero := g.art.heroFrame(g.walker.Facing, g.walkLeft)
+	g.art.drawHero(c, tiles, hero, heroX, heroY, cameraX, cameraY)
+	// 主人公が奥を通るときだけ、地形に重ねておいた人物を描き直す。
+	for _, v := range tiles.people {
+		x, y := v.X*size, v.Y*size
+		if heroY < y && heroY+2*size > y && heroX+size > x && heroX < x+size {
+			c.DrawImage(&tiles.person, x-cameraX, y-size-cameraY)
+		}
+	}
 }
 
 // scroll は、主人公を画面の中央に置く表示の始まりを返す。マップの外は映さない。

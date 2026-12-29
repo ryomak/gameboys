@@ -6,7 +6,7 @@ import "github.com/ryomak/gameboys/monster/battle"
 const (
 	// MaxParty は、手持ちの上限。
 	MaxParty = 4
-	// MaxStorage は、預かり所の上限。セーブの容量の見積もりは docs/README.md にある。
+	// MaxStorage は、預かり所の上限。一覧の画面で選びやすい数に抑える。
 	MaxStorage = 30
 )
 

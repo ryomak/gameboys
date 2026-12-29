@@ -1,6 +1,10 @@
 package fusion
 
-import "github.com/ryomak/gameboys/monster/battle"
+import (
+	"slices"
+
+	"github.com/ryomak/gameboys/monster/battle"
+)
 
 // Record は、見つけた種類と、試した組み合わせの記録。どの操作も元の Record を変えない。
 type Record struct {
@@ -10,6 +14,12 @@ type Record struct {
 
 // Pair は、合成を試した2種。A が先に選んだ親。
 type Pair struct{ A, B *battle.Species }
+
+// RestoreRecord は、保存しておいた found と tried から Record を作る。どちらも重なりがないこと。
+// tried の親と、生まれた種類は、found に入れておく。
+func RestoreRecord(found []*battle.Species, tried []Pair) Record {
+	return Record{found: slices.Clone(found), tried: slices.Clone(tried)}
+}
 
 // Find は、s を見つけた種類に加えた Record を返す。
 func (r Record) Find(s *battle.Species) Record {

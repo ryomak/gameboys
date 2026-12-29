@@ -6,6 +6,7 @@ import (
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
+	"github.com/ryomak/gameboys/monster/save"
 )
 
 // console は、本体の代わりに Game を動かす。main.go と同じく、描き直しが要るときだけ作業用バッファに描く。
@@ -15,7 +16,7 @@ type console struct {
 }
 
 func newConsole() *console {
-	c := &console{g: New(), work: canvas.New()}
+	c := &console{g: New(&memory{}), work: canvas.New()}
 	c.g.Draw(c.work)
 	return c
 }
@@ -151,6 +152,9 @@ func (p *player) rest() {
 	p.hear()
 	if m := p.g.roster.Party[0]; m.HP != m.Stats.MaxHP {
 		p.t.Fatal("resting did not heal")
+	}
+	if _, err := save.Decode(save.Encode(p.g.snapshot())); err != nil {
+		p.t.Fatalf("this progress cannot be continued from a save: %v", err)
 	}
 }
 
