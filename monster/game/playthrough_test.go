@@ -1,11 +1,13 @@
 package game
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
+	"github.com/ryomak/gameboys/monster/font"
 	"github.com/ryomak/gameboys/monster/save"
 )
 
@@ -273,7 +275,7 @@ func TestInputsAloneLeadFromTheTitleToTheEnding(t *testing.T) {
 			if p.g.scene != endingScene {
 				t.Fatalf("scene %d after the champion, want the ending", p.g.scene)
 			}
-			for n := 0; n < endingPages; n++ {
+			for n := 0; n < len(endingStory)+2; n++ {
 				p.tap(pressStart)
 			}
 			checkWalkingAt(t, p.g, field.Start().Position)
@@ -293,14 +295,39 @@ func TestInputsAloneLeadFromTheTitleToTheEnding(t *testing.T) {
 			if again.g.scene != endingScene || again.work.Pix != p.work.Pix {
 				t.Fatal("the same inputs did not lead to the same ending")
 			}
-			for n := 0; n < endingPages; n++ {
+			want := canvas.New()
+			checkAndAdvance := func(page string) {
+				t.Helper()
+				if p.work.Pix != want.Pix {
+					t.Fatalf("unexpected final ending screen: %s", page)
+				}
 				p.tap(pressA)
 				again.press(pressA)
 				again.press(release)
 				if again.work.Pix != p.work.Pix {
-					t.Fatalf("replay differs after page %d", n)
+					t.Fatalf("replay differs after %s", page)
 				}
 			}
+			for _, story := range finalStory {
+				p.g.drawCompanions(want)
+				messageBox.Draw(want, &font.Font, messageBox.Pages(&font.Font, story)[0])
+				checkAndAdvance(story)
+			}
+			want.Clear(colorSky)
+			partner := p.g.roster.Party[0]
+			statusBox.Draw(want, &font.Font, []string{
+				"冒険の記録",
+				"見つけた種類　" + p.g.discovered(),
+				"試した合成　" + p.g.fusionCount(),
+				p.g.purse(),
+				"ヨミに勝った仲間",
+				"　" + nameAndElement(partner.Species) + "Lv" + strconv.Itoa(partner.Level),
+			})
+			checkAndAdvance("冒険の記録")
+			p.g.drawCompanions(want)
+			font.Font.Draw(want, "おわり", (canvas.Width-font.Font.Width("おわり"))/2, 2, colorOutline)
+			messageBox.Draw(want, &font.Font, []string{"AかSTARTで、タイトルに戻る"})
+			checkAndAdvance("おわり")
 			if again.work.Pix != title {
 				t.Error("the ending did not return to the title")
 			}

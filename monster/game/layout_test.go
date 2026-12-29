@@ -183,7 +183,7 @@ func TestFourLargestPicturesFitInTheEnding(t *testing.T) {
 	g.roster.Party = []battle.Monster{m, m, m, m}
 	paintLooks(g, pictureSize)
 	g.scene = endingScene
-	for _, page := range []int{0, farewellPage} {
+	for _, page := range []int{0, len(endingStory) + 1} {
 		g.endingPage = page
 		screen := render(g)
 		for y := 0; y < canvas.Height; y++ {

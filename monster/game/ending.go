@@ -18,7 +18,7 @@ var endingStory = [...]string{
 	"いっしょに歩いた仲間たちと、\n冒険は、これからも続いていく。",
 }
 
-var finalStory = [len(endingStory)]string{
+var finalStory = [...]string{
 	"塔の奥で、星の水晶が歌いだす。\n町の合成所で生まれた、\n新しい仲間の産声だ。",
 	"ちりん。\n手の中で、初めて鈴が鳴った。",
 	"もとの水晶のすぐそばで、\n鈴の中の小さなかけらが、\n産声に合わせてふるえている。",
@@ -26,13 +26,14 @@ var finalStory = [len(endingStory)]string{
 	"塔の入り口で、トワが手をふる。\n「先生、おかえりなさい！」\n「……ただいま、トワ」",
 }
 
-// エンディングは、物語、冒険の記録、終わりの画面の順に進む。
-const (
-	journeyPage   = len(endingStory)
-	farewellPage  = journeyPage + 1
-	endingPages   = farewellPage + 1
-	farewellTitle = "おわり"
-)
+const farewellTitle = "おわり"
+
+func (g *Game) storyPages() []string {
+	if g.partTwo {
+		return finalStory[:]
+	}
+	return endingStory[:]
+}
 
 func (g *Game) startEnding() {
 	g.endingPage = 0
@@ -43,14 +44,15 @@ func (g *Game) updateEnding(in Input) bool {
 	if !in.Confirm {
 		return false
 	}
-	if g.endingPage == farewellPage && !g.partTwo && in.Menu {
+	if g.endingPage < len(g.storyPages())+1 {
+		g.endingPage++
+		return true
+	}
+	if !g.partTwo && in.Menu {
 		g.partTwo = true
 		g.walker = field.Start()
 		g.scene = walkScene
-		return true
-	}
-	g.endingPage++
-	if g.endingPage == endingPages {
+	} else {
 		g.returnToTitle()
 	}
 	return true
@@ -64,11 +66,12 @@ func (g *Game) returnToTitle() {
 }
 
 func (g *Game) drawEnding(c *canvas.Canvas) {
+	story := g.storyPages()
 	switch g.endingPage {
-	case journeyPage:
+	case len(story):
 		c.Clear(colorSky)
 		statusBox.Draw(c, &font.Font, g.journey())
-	case farewellPage:
+	case len(story) + 1:
 		g.drawCompanions(c)
 		font.Font.Draw(c, farewellTitle, (canvas.Width-font.Font.Width(farewellTitle))/2, 2, colorOutline)
 		lines := []string{"STARTで、第二部に進む", "Aで、タイトルに戻る"}
@@ -78,10 +81,6 @@ func (g *Game) drawEnding(c *canvas.Canvas) {
 		messageBox.Draw(c, &font.Font, lines)
 	default:
 		g.drawCompanions(c)
-		story := &endingStory
-		if g.partTwo {
-			story = &finalStory
-		}
 		messageBox.Draw(c, &font.Font, messageBox.Pages(&font.Font, story[g.endingPage])[0])
 	}
 }
