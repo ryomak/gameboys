@@ -861,6 +861,12 @@ EWRAM の 256KB は、ほとんどをモンスターの絵などで使ってい�
 5. `game/rival.go` の `rivalID` と `rivals` に足す。`rivalID` では第一部の相手を `champion` より前、第二部の再戦相手を後ろに置く。前にいる全員に勝つことが、王者の間に入る条件になる。名前は、戦闘の文章が1ページに収まるよう2文字にする
 6. `game/town.go` の `examine` から `talkTo` を呼ぶ。先へ進む条件にするなら、`blocked` と、[セーブの検証](#種類や形式を変えるとき)に使う `save/data.go` の `Wins` と `opens` に足す
 
+第二部の再戦相手を足すときは、次の手順で勝利記録も更新する。
+
+1. 既存の再戦IDの順序を保ち、新しいIDを再戦IDの末尾に足す。第一部の相手の `rematch` にそのIDを指定する。`id - nagiRematch` が保存ビットの位置になるため、途中に挿入すると以前のセーブで勝った相手が変わってしまう
+2. [`game/save.go`](../game/save.go) の `snapshot` と `restore` の両方で、ループの上限（現在は `ruriRematch`）を新しい末尾のIDに変える
+3. [`save/data.go`](../save/data.go) の `valid` で `Rematches` の上限を人数に合わせる。4人目なら3ビットの `7` から4ビットの `15` に変え、[セーブの形式](#セーブの形式)の表も更新する。5人目からは上位4ビットに収まらないため、保存形式の変更が必要になる
+
 描画と表示の仕様は [`docs/mode4-work-buffer.md`](../../docs/mode4-work-buffer.md) にある。
 
 ## 文章を足すとき
