@@ -15,6 +15,7 @@ var species = [...]*battle.Species{
 	&battle.Hiuchigame, &battle.Tsuyuimori, &battle.Kodamamori, &battle.Kirayadori, &battle.Kokedaruma,
 	&battle.Mokuhitsuji, &battle.Sunafukuro, &battle.Yugedanuki, &battle.Hanajishi,
 	&battle.Dokiwani, &battle.Nijitobi, &battle.Okakujira, &battle.Noroshika,
+	&battle.Hoshigitsune, &battle.Tsukiusagi, &battle.Hoshimuri,
 }
 
 // speciesID は s の番号を返す。

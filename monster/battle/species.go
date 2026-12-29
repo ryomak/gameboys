@@ -17,13 +17,16 @@ var FusionSpecies = [...]*Species{
 	&Mokuhitsuji, &Sunafukuro, &Yugedanuki, &Hanajishi, &Dokiwani, &Nijitobi, &Okakujira, &Noroshika,
 }
 
+var TowerSpecies = [...]*Species{&Hoshigitsune, &Tsukiusagi, &Hoshimuri}
+
 // AllSpecies は、登録済みのすべての種類を返す。
 func AllSpecies() []*Species {
 	all := append([]*Species{}, Starters[:]...)
 	all = append(all, GrasslandSpecies[:]...)
 	all = append(all, ForestSpecies[:]...)
 	all = append(all, CaveSpecies[:]...)
-	return append(all, FusionSpecies[:]...)
+	all = append(all, FusionSpecies[:]...)
+	return append(all, TowerSpecies[:]...)
 }
 
 var (
@@ -461,6 +464,60 @@ var (
 			{Level: 13, Move: Move{Name: "かれきのひづめ", Element: Grass, Power: 14}},
 			{Level: 17, Move: Move{Name: "かぜよみ", Element: Wind, Stat: SpeedStat, StageChange: 1}},
 			{Level: 21, Move: Move{Name: "そらまでのろし", Element: Wind, Power: 19, Unobservable: true}},
+		},
+	}
+	Hoshigitsune = Species{
+		Name:        "ホシギツネ",
+		Description: "流れ星のしっぽを持つキツネ。走ったあとに火の粉が光る。",
+		Element:     Fire,
+		Base:        Stats{MaxHP: 60, Attack: 15, Defense: 9, Speed: 14},
+		CatchRate:   35,
+		ExpYield:    15,
+		Moves: []Move{
+			{Name: "ほしび", Element: Fire, Power: 12},
+			{Name: "かぜのきば", Element: Wind, Power: 9},
+			{Name: "ひのこまく", Element: Fire, Stat: AttackStat, StageChange: -1},
+		},
+		Learnset: []Lesson{
+			{Level: 23, Move: Move{Name: "こいしはじき", Element: Earth, Power: 14}},
+			{Level: 27, Move: Move{Name: "おにびのまい", Element: Fire, Stat: SpeedStat, StageChange: 1}},
+			{Level: 31, Move: Move{Name: "りゅうせいび", Element: Fire, Power: 18, Unobservable: true}},
+		},
+	}
+	Tsukiusagi = Species{
+		Name:        "ツキウサギ",
+		Description: "三日月にこしかけるウサギ。長い耳で夜風をつかむ。",
+		Element:     Wind,
+		Base:        Stats{MaxHP: 55, Attack: 13, Defense: 10, Speed: 17},
+		CatchRate:   35,
+		ExpYield:    15,
+		Moves: []Move{
+			{Name: "よかぜげり", Element: Wind, Power: 12},
+			{Name: "つゆのつぶ", Element: Water, Power: 9},
+			{Name: "みみあおぎ", Element: Wind, Stat: SpeedStat, StageChange: -1},
+		},
+		Learnset: []Lesson{
+			{Level: 23, Move: Move{Name: "くさぶえ", Element: Grass, Power: 14}},
+			{Level: 27, Move: Move{Name: "つきみのまい", Element: Wind, Stat: AttackStat, StageChange: 1}},
+			{Level: 31, Move: Move{Name: "みかづきのうず", Element: Wind, Power: 18, Unobservable: true}},
+		},
+	}
+	Hoshimuri = Species{
+		Name:        "ホシムリ",
+		Description: "星のからをせおうカタツムリ。夜空の星を数えながら歩く。",
+		Element:     Earth,
+		Base:        Stats{MaxHP: 76, Attack: 12, Defense: 15, Speed: 5},
+		CatchRate:   35,
+		ExpYield:    15,
+		Moves: []Move{
+			{Name: "ほしくずうち", Element: Earth, Power: 12},
+			{Name: "しずくのつの", Element: Water, Power: 9},
+			{Name: "からにこもる", Element: Earth, Stat: DefenseStat, StageChange: 1},
+		},
+		Learnset: []Lesson{
+			{Level: 23, Move: Move{Name: "ひばなのつの", Element: Fire, Power: 14}},
+			{Level: 27, Move: Move{Name: "ほしのまばたき", Element: Earth, Stat: DefenseStat, StageChange: 1}},
+			{Level: 31, Move: Move{Name: "ほしくずなだれ", Element: Earth, Power: 18, Unobservable: true}},
 		},
 	}
 )

@@ -274,9 +274,9 @@ func TestSpeciesDataIsUsable(t *testing.T) {
 	}
 }
 
-func TestTwentyFourSpeciesAreEitherWildOrOnlyForFusion(t *testing.T) {
+func TestRegisteredSpeciesAreEitherWildOrOnlyForFusion(t *testing.T) {
 	seen := map[*Species]bool{}
-	for _, group := range [][]*Species{Starters[:], GrasslandSpecies[:], ForestSpecies[:], CaveSpecies[:], FusionSpecies[:]} {
+	for _, group := range [][]*Species{Starters[:], GrasslandSpecies[:], ForestSpecies[:], CaveSpecies[:], TowerSpecies[:], FusionSpecies[:]} {
 		for _, s := range group {
 			if seen[s] {
 				t.Errorf("%s is listed twice", s.Name)
@@ -285,12 +285,12 @@ func TestTwentyFourSpeciesAreEitherWildOrOnlyForFusion(t *testing.T) {
 		}
 	}
 	wild := len(seen) - len(FusionSpecies)
-	if wild != 16 || len(FusionSpecies) != 8 {
-		t.Errorf("%d wild species and %d only for fusion, want 16 and 8", wild, len(FusionSpecies))
+	if wild != 19 || len(FusionSpecies) != 8 {
+		t.Errorf("%d wild species and %d only for fusion, want 19 and 8", wild, len(FusionSpecies))
 	}
 	all := AllSpecies()
-	if len(all) != 24 {
-		t.Errorf("%d registered species, want 24", len(all))
+	if len(all) != 27 {
+		t.Errorf("%d registered species, want 27", len(all))
 	}
 	for _, s := range all {
 		if !seen[s] {
@@ -301,7 +301,7 @@ func TestTwentyFourSpeciesAreEitherWildOrOnlyForFusion(t *testing.T) {
 
 func TestEveryElementHasThreeWildSpecies(t *testing.T) {
 	count := map[Element]int{}
-	for _, group := range [][]*Species{Starters[:], GrasslandSpecies[:], ForestSpecies[:], CaveSpecies[:]} {
+	for _, group := range [][]*Species{Starters[:], GrasslandSpecies[:], ForestSpecies[:], CaveSpecies[:], TowerSpecies[:]} {
 		for _, s := range group {
 			count[s.Element]++
 		}
@@ -310,5 +310,21 @@ func TestEveryElementHasThreeWildSpecies(t *testing.T) {
 		if count[e] < 3 {
 			t.Errorf("%s has %d wild species, want at least 3", e.Name(), count[e])
 		}
+	}
+}
+
+func TestTowerSpecies(t *testing.T) {
+	seen := map[Element]bool{}
+	for _, s := range TowerSpecies {
+		if seen[s.Element] {
+			t.Errorf("%s repeats a tower element", s.Name)
+		}
+		seen[s.Element] = true
+		if len(s.Moves) != 3 || len(s.MovesLearned(22, MaxLevel)) != 3 {
+			t.Errorf("%s should start with three moves and learn three more after capture at level 22", s.Name)
+		}
+	}
+	if len(seen) != 3 {
+		t.Errorf("got %d tower elements, want 3", len(seen))
 	}
 }
