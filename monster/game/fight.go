@@ -29,6 +29,7 @@ const (
 	commandItem
 	commandSwitch
 	commandFlee
+	commandObserve
 )
 
 // usableItems は、道具のメニューに並べる道具。捕まえる道具は「捕まえる」で使う。
@@ -163,7 +164,9 @@ func (f *fight) newMenu(c choice) text.Menu {
 	switch c {
 	case chooseCommand:
 		return text.Menu{Columns: 2, Items: []string{
-			commandFight: "戦う", commandCatch: "捕まえる", commandItem: "道具", commandSwitch: "交代", commandFlee: "逃げる",
+			commandFight: "戦う", commandCatch: "捕まえる",
+			commandItem: "道具", commandSwitch: "交代",
+			commandFlee: "逃げる", commandObserve: "みやぶる",
 		}}
 	case chooseMove:
 		return text.Menu{Items: moveLines(party.Current().Moves)}
@@ -238,6 +241,8 @@ func (f *fight) command(selected int, rng *math.Source) {
 		f.open(chooseItem)
 	case commandSwitch:
 		f.open(chooseSwitch)
+	case commandObserve:
+		f.act(battle.Action{Kind: battle.Observe}, rng)
 	case commandFlee:
 		f.act(battle.Action{Kind: battle.Flee}, rng)
 	}

@@ -25,7 +25,7 @@ func TestPreviewScenesShowTheIntendedScreens(t *testing.T) {
 		"town":           walkingOn(field.Town),
 		"grassland":      walkingOn(field.Grassland),
 		"battle-message": func(g *Game) bool { return g.scene == battleScene && len(g.fight.pages) > 0 },
-		"battle-command": choosing(chooseCommand, 5),
+		"battle-command": choosing(chooseCommand, 6),
 		"battle-moves3":  choosing(chooseMove, 3),
 		"battle-moves4":  choosing(chooseMove, 4),
 		"status": func(g *Game) bool {
