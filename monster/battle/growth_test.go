@@ -198,7 +198,8 @@ func TestMentorGrowth(t *testing.T) {
 		}
 		for _, s := range AllSpecies() {
 			m := NewMonster(s, 1).WithMentor(tc.mentor)
-			for level := 1; level <= MaxLevel; level++ {
+			startLevel := m.Level
+			for level := startLevel; level <= MaxLevel; level++ {
 				v := m.Stats
 				if v.MaxHP < 1 || v.Attack < 1 || v.Defense < 1 || v.Speed < 1 {
 					t.Fatalf("%s mentor %d Lv%d: %+v", s.Name, tc.mentor, level, v)
@@ -208,7 +209,7 @@ func TestMentorGrowth(t *testing.T) {
 				}
 				next := m.GainExp(ExpToNext(level))
 				want := tc.perLevel
-				if level >= 3 {
+				if level-startLevel >= 2 {
 					want = Stats{6, 2, 2, 2}
 				}
 				if growthSince(m, next) != want {
