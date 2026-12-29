@@ -196,7 +196,7 @@ func TestEverySpotCanBeExaminedFromTheRoad(t *testing.T) {
 			queue = append(queue, next.Position)
 		}
 	}
-	for _, want := range []Spot{RestHouse, ItemShop, StorageHouse, TownGuide, GateGuide} {
+	for _, want := range []Spot{RestHouse, ItemShop, StorageHouse, FusionHouse, TownGuide, GateGuide} {
 		if !reached[want] {
 			t.Errorf("spot %d cannot be examined", want)
 		}

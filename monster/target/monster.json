@@ -1,0 +1,4 @@
+{
+	"inherits": ["gameboy-advance"],
+	"linkerscript": "target/monster.ld"
+}
