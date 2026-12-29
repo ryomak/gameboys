@@ -62,6 +62,7 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
     ├── main.go          # ハードウェアとの接続
     ├── draw.go          # 描画
     ├── play/            # 画面の移り変わり
+    ├── remote/          # 補助プログラムへの依頼と応答の照合
     ├── target/          # TinyGoのビルド設定（スタックの配置）
     ├── go.mod
     ├── Makefile
@@ -78,6 +79,7 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
     └── docs/
         ├── README.md    # 操作、画面の流れ、構成
         ├── story-rules.md # 物語の規則
+        ├── ai-generation.md # 補助プログラムとAIの物語
         ├── builtin-stories.md # 内蔵の物語の作り
         └── backgrounds.md # 背景の一覧と作り方
 
@@ -87,8 +89,8 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 
 ### 必須
 
-- **Go**: 1.21以上
-- **TinyGo**: 0.30以上（GBAターゲットサポート）
+- **Go**: 1.25（1.21以上が入っていれば、`go.work` の指定で自動的に取得される）
+- **TinyGo**: 0.39以上（GBAターゲットと Go 1.25 に対応）
 
 ### 推奨
 
@@ -198,7 +200,7 @@ make help  # ヘルプ表示
 詳細は [`monster/docs/README.md`](monster/docs/README.md) を参照。
 
 ### story
-舞台を選び、10場面の選択を重ねて結末にたどり着く物語ゲーム。3つの物語が入っています。
+舞台を選び、10場面の選択を重ねて結末にたどり着く物語ゲーム。3つの物語が入っています。PCの補助プログラムにつなぐと、AIが物語を作ります。
 
 **操作方法:**
 - START: タイトルから始める
@@ -220,6 +222,7 @@ make help  # ヘルプ表示
 - **gba/input**: キー入力処理
 - **gba/memory**: DMA転送、メモリ操作
 - **gba/screen**: 作業用バッファの表示（Mode 4）
+- **gba/timer**: タイマーでフレーム数を数える
 - **font**: 全文字入りの12ドット日本語フォント（東雲フォント）
 - **math**: 固定小数点演算、ベクトル、乱数
 - **text**: 日本語の文字と文章枠の描画、折り返し、ページ分け、選択メニュー

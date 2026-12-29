@@ -38,9 +38,10 @@ common/
 │   │   └── vram.go       # VRAM操作
 │   ├── screen/           # 作業用バッファの表示（Mode 4）
 │   │   └── screen.go     # 裏の面への転送、VBlankでの切り替え
+│   ├── timer/            # ハードウェアのタイマー
+│   │   └── timer.go      # フレーム数の計測
 │   └── interrupt/        # 割り込み処理
-│       ├── interrupt.go  # 割り込み設定
-│       └── timer.go      # タイマー
+│       └── interrupt.go  # 割り込み設定
 ├── font/                 # 全文字入りの日本語フォント（字形、文字幅、使える文字の判定）
 │   └── source/           # 元の BDF とライセンス
 ├── cmd/fontgen/          # common/font のデータを作るプログラム（別モジュール）
