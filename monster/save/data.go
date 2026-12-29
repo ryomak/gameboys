@@ -34,6 +34,7 @@ const (
 )
 
 // opens は、id のマップに入れるところまで勝ち進んだかを返す。
+// 条件は、game の Game.blocked と合わせる。
 func (w Wins) opens(id field.MapID) bool {
 	switch id {
 	case field.Forest:
