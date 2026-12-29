@@ -31,6 +31,9 @@ const (
 	CaveWall
 	Stalagmite
 	Crystal
+	GrasslandRivalFigure
+	ForestRivalFigure
+	CaveRivalFigure
 	TileCount
 )
 
@@ -90,13 +93,16 @@ type exit struct {
 type Spot uint8
 
 const (
-	NoSpot       Spot = iota
-	RestHouse         // 手持ちを回復する
-	ItemShop          // 道具を買う
-	StorageHouse      // モンスターを預ける
-	FusionHouse       // モンスターを合成する
-	TownGuide         // 町の施設の案内
-	GateGuide         // 草原、森、洞窟の案内
+	NoSpot         Spot = iota
+	RestHouse           // 手持ちを回復する
+	ItemShop            // 道具を買う
+	StorageHouse        // モンスターを預ける
+	FusionHouse         // モンスターを合成する
+	TownGuide           // 町の施設の案内
+	GateGuide           // 草原、森、洞窟の案内
+	GrasslandRival      // ライバルと話して戦う
+	ForestRival
+	CaveRival
 )
 
 // spot は、(x, y) を調べると kind が起きることを表す。
@@ -177,6 +183,12 @@ func tileOf(symbol byte) Tile {
 		return Stalagmite
 	case 'Z':
 		return Crystal
+	case '1':
+		return GrasslandRivalFigure
+	case '2':
+		return ForestRivalFigure
+	case '3':
+		return CaveRivalFigure
 	}
 	return TileCount
 }

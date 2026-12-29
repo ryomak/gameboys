@@ -11,9 +11,13 @@ const maxBonusPercent = 15
 
 // Damage は、攻撃の技が与えるダメージを返す。レベルが 1 以上なら、必ず 1 以上になる。
 func Damage(attacker, target Combatant, move Move, rng *math.Source) int {
+	return damageBeforeBonus(attacker, target, move) * (100 + rng.Intn(maxBonusPercent+1)) / 100
+}
+
+// damageBeforeBonus は、乱数で増える前のダメージを返す。Damage はこれより小さくならない。
+func damageBeforeBonus(attacker, target Combatant, move Move) int {
 	attack := attacker.Stats.Attack * attacker.Stages.percent(AttackStat)
 	defense := target.Stats.Defense * target.Stages.percent(DefenseStat)
 	base := attacker.Level + move.Power*attack/defense
-	scaled := base * affinityScale[move.Element.Against(target.Species.Element)]
-	return scaled * (100 + rng.Intn(maxBonusPercent+1)) / 100
+	return base * affinityScale[move.Element.Against(target.Species.Element)]
 }

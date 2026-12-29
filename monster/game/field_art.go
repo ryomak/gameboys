@@ -549,6 +549,57 @@ var tileDrawings = [field.TileCount]string{
 		"aAkkxkexxwkwkAaa" +
 		"AAAkkkkkkkkkkAAA" +
 		"aAAAAAAAAAAAAAAa",
+	field.GrasslandRivalFigure: "" +
+		"ggggggkkkkkggggg" +
+		"ggggkkyyyyykkggg" +
+		"gggkyyyyyyyyykgg" +
+		"gggkyyyyyyyyyykg" +
+		"ggkyyysyysyyykgg" +
+		"ggkyyssssssyykgg" +
+		"ggkysskssksssykg" +
+		"gggksskssksskkgg" +
+		"gggkssssssssgkgg" +
+		"ggggkWWWWWWkgggg" +
+		"gggkWwWWWWwWkkkg" +
+		"ggkskcccccckWWWk" +
+		"ggkkkcccccckkWWk" +
+		"ggggkcccccckgkkg" +
+		"ggggkbbkkbbkgggg" +
+		"ggggkkkggkkkgggg",
+	field.ForestRivalFigure: "" +
+		"qqqqqqqkkqqqqqqq" +
+		"qqqqqkkgGkkqqqqq" +
+		"qqqqkGgGGGgkqqqq" +
+		"qqqkGGgGGGGGkqqq" +
+		"qqqkGkkkkkkGkqqq" +
+		"qqkGkhsssshkGkqq" +
+		"qqkGksssssskGkqq" +
+		"qqkGkskssksskGkq" +
+		"qqqkkskssksskkqq" +
+		"qqqqkssssssskqqq" +
+		"qqqkGkkkkkkGkqqq" +
+		"qqkGGGgyygGGGkqq" +
+		"qqkskGGggGGkskqq" +
+		"qqqkkGGGGGGkkqqq" +
+		"qqqqkttkkttkqqqq" +
+		"qqqqkkkqqkkkqqqq",
+	field.CaveRivalFigure: "" +
+		"aaaaakkkkkkaaaaa" +
+		"aaakkLLLLLLkkaaa" +
+		"aakLLLlLLLLLLkaa" +
+		"aakLkkkkkkkkLkaa" +
+		"aakLkxekkxekLkaa" +
+		"aakLkxxkkxxkLkaa" +
+		"aakLLkkkkkkLLkaa" +
+		"aakLssksskssLkaa" +
+		"aakLssssssssLkaa" +
+		"aaakLssssssLkaaa" +
+		"aaakNkkkkkkNkaaa" +
+		"aakNNNNxxNNNNkaa" +
+		"aakskNNxxNNkskaa" +
+		"aaakkNNNNNNkkaaa" +
+		"aaaakttkkttkaaaa" +
+		"aaaakkkaakkkaaaa",
 }
 
 const (

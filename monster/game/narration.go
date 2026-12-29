@@ -25,8 +25,8 @@ func tell(message string, parties [2]battle.Party) []page {
 }
 
 // narrate は、parties から始まる出来事を、起きた順のページにする。
-// 送る回数を減らすため、1つの行動とその結果を1ページにまとめる。
-func narrate(parties [2]battle.Party, events []battle.Event) []page {
+// 送る回数を減らすため、1つの行動とその結果を1ページにまとめる。rival は相手のライバル。
+func narrate(parties [2]battle.Party, events []battle.Event, rival rivalID) []page {
 	var pages []page
 	for len(events) > 0 {
 		n := 1
@@ -36,7 +36,7 @@ func narrate(parties [2]battle.Party, events []battle.Event) []page {
 		var lines []string
 		for _, e := range events[:n] {
 			parties[e.Side] = after(parties[e.Side], e)
-			if line := describe(e, parties); line != "" {
+			if line := describe(e, parties, rival); line != "" {
 				lines = append(lines, line)
 			}
 		}
@@ -83,17 +83,20 @@ func after(p battle.Party, e battle.Event) battle.Party {
 	return p
 }
 
-func nameOf(side battle.Side, m battle.Combatant) string {
-	if side == battle.Enemy {
-		return "野生の" + m.Species.Name
+func nameOf(side battle.Side, m battle.Combatant, rival rivalID) string {
+	switch {
+	case side == battle.Player:
+		return m.Species.Name
+	case rival != noRival:
+		return rivals[rival].name + "の" + m.Species.Name
 	}
-	return m.Species.Name
+	return "野生の" + m.Species.Name
 }
 
 // describe は、出来事を1文にする。言うことがなければ空を返す。parties は、出来事のあとの手持ち。
-func describe(e battle.Event, parties [2]battle.Party) string {
+func describe(e battle.Event, parties [2]battle.Party, rival rivalID) string {
 	party := parties[e.Side]
-	name := nameOf(e.Side, party.Current())
+	name := nameOf(e.Side, party.Current(), rival)
 	switch e.Kind {
 	case battle.MoveUsed:
 		return name + "の" + e.Move.Name + "！"
@@ -105,7 +108,10 @@ func describe(e battle.Event, parties [2]battle.Party) string {
 		if e.Side == battle.Enemy {
 			return "戦えるモンスターがいない……"
 		}
-		return nameOf(battle.Enemy, parties[battle.Enemy].Current()) + "に勝った！"
+		if rival != noRival {
+			return rivals[rival].name + "に勝った！"
+		}
+		return nameOf(battle.Enemy, parties[battle.Enemy].Current(), rival) + "に勝った！"
 	case battle.Switched:
 		return name + "が前に出た！"
 	case battle.StageChanged:
@@ -162,6 +168,11 @@ func affinityLine(a battle.Affinity) string {
 // refusalText は、行動 a を選べない理由を文章にする。
 func refusalText(r battle.Refusal, a battle.Action, party battle.Party) string {
 	switch r {
+	case battle.NotWild:
+		if a.Kind == battle.Catch {
+			return "ライバルのモンスターは、捕まえられない"
+		}
+		return "ライバルとの勝負からは、逃げられない"
 	case battle.NoRoom:
 		return "手持ちも預かり所もいっぱいで、捕まえられない"
 	case battle.OutOfItem:

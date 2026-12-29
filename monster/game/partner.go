@@ -68,6 +68,7 @@ func (g *Game) updateConfirm(in text.MenuInput) bool {
 		g.record = fusion.Record{}.Find(g.partner())
 		g.bag = startingBag
 		g.money = startingMoney
+		g.defeated = [rivalCount]bool{}
 		g.walker = field.Start()
 		g.scene = walkScene
 	}

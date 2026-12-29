@@ -47,7 +47,7 @@ var maps = [mapCount]Map{
 			"T.....::::::::::::::.........T",
 			"::::::::::::::::::::..TT.....T",
 			"::::::::...........:..TT.....T",
-			"T......::..........::........T",
+			"T......::..........::......1.T",
 			"T.www..::...~~~~~...::::::::::",
 			"T.wwww.::..~~~~~~~...:::::::::",
 			"T.wwww.::..~~~~~~~......::...T",
@@ -63,6 +63,7 @@ var maps = [mapCount]Map{
 			{29, 12, Position{Forest, 1, 9}},
 			{29, 13, Position{Forest, 1, 10}},
 		},
+		spots: []spot{{27, 11, GrasslandRival}},
 		// 種類は battle.GrasslandSpecies とそろえる。
 		wilds: []wild{
 			{species: &battle.Soyosuzume, minLevel: 2, maxLevel: 4, percent: 40},
@@ -73,7 +74,7 @@ var maps = [mapCount]Map{
 	Forest: {
 		rows: []string{
 			"CCCCCCCCCCCCCCCCCCCCCCXOOX",
-			"C,,,,CC,,ffff,,CCC,fff,::C",
+			"C,,,,CC,,ffff,,CCC,fff2::C",
 			"C,ff,CC,ffffff,CC,,ffff::C",
 			"C,fff,C,ffffff,,C,,ffff::C",
 			"C,fff,,,,ffff,,,,,,fff,::C",
@@ -99,6 +100,7 @@ var maps = [mapCount]Map{
 			{23, 0, Position{Cave, 11, 18}},
 			{24, 0, Position{Cave, 12, 18}},
 		},
+		spots: []spot{{22, 1, ForestRival}},
 		// 種類は battle.ForestSpecies と battle.Starters にそろえる。
 		wilds: []wild{
 			{species: &battle.Akarimushi, minLevel: 5, maxLevel: 7, percent: 17},
@@ -114,7 +116,7 @@ var maps = [mapCount]Map{
 	Cave: {
 		rows: []string{
 			"XXXXXXXXXXXXXXXXXXXXXXXX",
-			"XXXXX____XXXXXXX_____XXX",
+			"XXXXX____XXXXXXX__3__XXX",
 			"XXX________XXX_______ZXX",
 			"XX___A______X_____~~__XX",
 			"XX_____XX________~~~~__X",
@@ -138,6 +140,7 @@ var maps = [mapCount]Map{
 			{11, 19, Position{Forest, 23, 1}},
 			{12, 19, Position{Forest, 24, 1}},
 		},
+		spots: []spot{{18, 1, CaveRival}},
 		// 種類は battle.CaveSpecies とそろえる。
 		wilds: []wild{
 			{species: &battle.Kodamamori, minLevel: 9, maxLevel: 11, percent: 24},

@@ -331,7 +331,7 @@ func TestEveryWalkableCellCanBeReachedFromTheStart(t *testing.T) {
 
 func TestEverySpotCanBeExaminedFromTheRoad(t *testing.T) {
 	_, reached := reachable()
-	for _, want := range []Spot{RestHouse, ItemShop, StorageHouse, FusionHouse, TownGuide, GateGuide} {
+	for _, want := range []Spot{RestHouse, ItemShop, StorageHouse, FusionHouse, TownGuide, GateGuide, GrasslandRival, ForestRival, CaveRival} {
 		if !reached[want] {
 			t.Errorf("spot %d cannot be examined", want)
 		}

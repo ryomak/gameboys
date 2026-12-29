@@ -26,22 +26,31 @@ func (g *Game) updateBattle(in text.MenuInput) bool {
 		g.fight.wrapUp(place, g.prize())
 	}
 	if g.fight.finished() {
-		g.settle()
 		g.scene = walkScene
+		g.settle()
 		return true
 	}
 	return changed
 }
 
-// settle は、終わった戦闘の結果を手持ち、道具、お金に映す。負けていたら、全員を回復して町に戻す。
+// settle は、終わった戦闘の結果を手持ち、道具、お金、記録に映す。負けていたら、全員を回復して町に戻す。
 func (g *Game) settle() {
 	b := g.fight.battle
 	g.roster, _ = g.roster.AfterBattle(b)
 	g.bag = b.Bag
 	g.money += g.prize()
-	if g.fight.lost() {
+	for _, m := range b.Parties[battle.Enemy].Members {
+		if m.Fought {
+			g.record = g.record.Find(m.Species)
+		}
+	}
+	switch {
+	case g.fight.lost():
 		g.roster = g.roster.Rested()
 		g.walker = field.Start()
+	case g.fight.rival != noRival:
+		g.defeated[g.fight.rival] = true
+		g.announce(rivals[g.fight.rival].defeat...)
 	}
 }
 

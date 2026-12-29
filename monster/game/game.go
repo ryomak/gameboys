@@ -26,7 +26,7 @@ const (
 	partnerScene       // 相棒を選んでいる
 	confirmScene       // 選んだ相棒でよいかを確かめている
 	walkScene          // マップを歩いている
-	battleScene        // 野生のモンスターと戦っている
+	battleScene        // 野生のモンスターかライバルと戦っている
 	sheetScene         // マップの上に、メニューか文章を出している
 )
 
@@ -52,7 +52,9 @@ type Game struct {
 	walkLeft int             // いまのマスに着くまでの残りの画素数
 	asked    Input           // 歩いている途中に押された Menu と Confirm。マスに着いてから応える
 
-	fight *fight // 最後に始めた戦闘
+	fight      *fight  // 最後に始めた戦闘
+	challenger rivalID // 文章を読み終えたら戦うライバル。いなければ noRival
+	defeated   [rivalCount]bool
 
 	sheets  []sheet    // 開いているメニュー。最後のものを操作する
 	notices [][]string // sheets より先に読む文章。1つが1ページ
