@@ -272,3 +272,14 @@ func TestRepeatedFusionNeverExceedsAnOrdinaryMonster(t *testing.T) {
 		}
 	}
 }
+
+func TestChildDoesNotInheritMentorsOrTheirGrowth(t *testing.T) {
+	a := battle.NewMonster(&battle.Hidaneko, 5).WithMentor(battle.Gou).GainExp(battle.ExpToNext(5))
+	b := battle.NewMonster(&battle.Tsutamaru, 5).WithMentor(battle.Iwa).GainExp(battle.ExpToNext(5))
+	child := Child(a, b, a.Moves[0], b.Moves[0])
+	wild := battle.NewMonster(child.Species, child.Level)
+	exp := battle.ExpToNext(child.Level)
+	if child.Mentor != battle.NoMentor || child.Stats != wild.Stats || child.GainExp(exp).Stats != wild.GainExp(exp).Stats {
+		t.Errorf("child inherited its parents' training: %+v", child)
+	}
+}

@@ -41,6 +41,9 @@ type Monster struct {
 	Stats   Stats
 	HP      int
 	Moves   []Move
+
+	Mentor      Mentor
+	growthDelta Stats // これまでのレベルアップで積み上げた標準の伸びとの差
 }
 
 // NewMonster は、HP が満タンで、種類の最初の技だけを覚えた個体を返す。level は 1 以上。
