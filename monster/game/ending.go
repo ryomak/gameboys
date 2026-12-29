@@ -42,10 +42,11 @@ func (g *Game) updateEnding(in Input) bool {
 	return true
 }
 
-// returnToTitle は、遊んだ状態をすべて捨ててタイトルに戻る。
+// returnToTitle は、遊んだ状態をすべて捨ててタイトルに戻る。セーブは残る。
 // 絵は作り直すと時間がかかるので、残す。titleFrames は、次の乱数の種が前と重なりにくいよう、続きから数える。
 func (g *Game) returnToTitle() {
-	*g = Game{title: g.title, art: g.art, looks: g.looks, titleFrames: g.titleFrames}
+	*g = Game{title: g.title, art: g.art, looks: g.looks, titleFrames: g.titleFrames, backup: g.backup}
+	g.openTitle()
 }
 
 func (g *Game) drawEnding(c *canvas.Canvas) {

@@ -387,7 +387,7 @@ func TestLongestTextsFit(t *testing.T) {
 }
 
 func TestEveryMonsterHasItsOwnPicture(t *testing.T) {
-	g := New()
+	g := New(&memory{})
 	seen := map[string]string{}
 	for _, s := range allSpecies {
 		for _, side := range []battle.Side{battle.Player, battle.Enemy} {

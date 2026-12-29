@@ -15,6 +15,12 @@ import (
 // このファイルは tools/artpreview のためのもので、ROM には入らない。
 // make font に集められないよう、日本語の文字列は書かない。
 
+// noBackup は、何もセーブしていない置き場所。
+type noBackup struct{}
+
+func (noBackup) Read([]byte)  {}
+func (noBackup) Write([]byte) {}
+
 // Picture は、名前を付けた絵か画面。
 type Picture struct {
 	Name string
@@ -36,7 +42,7 @@ type previewScene struct {
 }
 
 func previewScenes() []previewScene {
-	title, partner := New(), New()
+	title, partner := New(noBackup{}), New(noBackup{})
 	partner.Update(Input{Confirm: true})
 	town, grassland := previewWalk(), previewWalk()
 	grassland.walker.Position = field.Position{Map: field.Grassland, X: 11, Y: 9}
@@ -87,7 +93,7 @@ func PreviewWalk(d field.Direction) []Picture {
 // PreviewMonster は、s の名前と、相手の側と味方の側の絵を並べた札を返す。
 func PreviewMonster(s *battle.Species) Picture {
 	const margin = 4
-	g := New()
+	g := New(noBackup{})
 	enemy, player := g.pictureOf(s, battle.Enemy), g.pictureOf(s, battle.Player)
 	width, height := 2*pictureSize+3*margin, pictureSize+24
 	c := canvas.New()
@@ -104,7 +110,7 @@ func PreviewMonster(s *battle.Species) Picture {
 
 // PreviewArt は、ゲームが使うすべての絵を返す。モンスターは相手の側の絵を返す。
 func PreviewArt() []Picture {
-	g := New()
+	g := New(noBackup{})
 	art := []Picture{{"title", g.title}}
 	for d, name := range [field.DirectionCount]string{
 		field.Down: "hero down", field.Up: "hero up", field.Left: "hero left", field.Right: "hero right",
@@ -153,7 +159,7 @@ func terrainPictures(name string, t *terrain) []Picture {
 
 // previewWalk は、最初の候補を相棒に選び、町に立った状態を返す。
 func previewWalk() *Game {
-	g := New()
+	g := New(noBackup{})
 	for i := 0; i < 3; i++ {
 		g.Update(Input{Confirm: true})
 	}
