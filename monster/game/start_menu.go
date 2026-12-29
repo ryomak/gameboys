@@ -10,16 +10,16 @@ import (
 )
 
 var (
-	startBox  = window(164, 4, 72, 56)
+	startBox  = window(164, 4, 72, 72)
 	memberBox = window(100, 4, 136, 40)
 	statusBox = window(4, 4, 232, 152)
 )
 
 func (g *Game) openStartMenu() {
-	actions := [...]func(){g.openParty, g.openBag, g.openDex}
+	actions := [...]func(){g.openParty, g.openBag, g.openDex, g.openSave}
 	g.open(sheet{
 		box:    startBox,
-		items:  fixed("手持ち", "道具", "図鑑"),
+		items:  fixed("手持ち", "道具", "図鑑", "セーブ"),
 		prompt: func(int) string { return g.purse() },
 		pick:   func(selected int) { actions[selected]() },
 	})

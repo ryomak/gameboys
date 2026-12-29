@@ -13,6 +13,12 @@ import (
 // このファイルは tools/artpreview のためのもので、ROM には入らない。
 // make font に集められないよう、日本語の文字列は書かない。
 
+// noBackup は、何もセーブしていない置き場所。
+type noBackup struct{}
+
+func (noBackup) Read([]byte)  {}
+func (noBackup) Write([]byte) {}
+
 // Picture は、名前を付けた絵か画面。
 type Picture struct {
 	Name string
@@ -34,7 +40,7 @@ type previewScene struct {
 }
 
 func previewScenes() []previewScene {
-	title, partner := New(), New()
+	title, partner := New(noBackup{}), New(noBackup{})
 	partner.Update(Input{Confirm: true})
 	town, grassland := previewWalk(), previewWalk()
 	grassland.walker.Position = field.Position{Map: field.Grassland, X: 11, Y: 9}
@@ -88,7 +94,7 @@ func PreviewMonster(s *battle.Species) Picture {
 	c := canvas.New()
 	c.Clear(colorGrass)
 	font.Font.Draw(c, s.Name, margin, margin, colorOutline)
-	g := New()
+	g := New(noBackup{})
 	c.DrawImage(g.pictureOf(s, battle.Enemy), margin, height-monsterSize-margin)
 	c.DrawImage(g.pictureOf(s, battle.Player), 2*margin+monsterSize, height-monsterSize-margin)
 	pix := make([]uint8, 0, width*height)
@@ -100,7 +106,7 @@ func PreviewMonster(s *battle.Species) Picture {
 
 // PreviewArt は、ゲームが使うすべての絵を返す。モンスターは相手の側の絵を返す。
 func PreviewArt() []Picture {
-	g := New()
+	g := New(noBackup{})
 	art := []Picture{{"title", monster}}
 	for d, name := range [field.DirectionCount]string{
 		field.Down: "hero down", field.Up: "hero up", field.Left: "hero left", field.Right: "hero right",
@@ -128,7 +134,7 @@ func PreviewArt() []Picture {
 
 // previewWalk は、最初の候補を相棒に選び、町に立った状態を返す。
 func previewWalk() *Game {
-	g := New()
+	g := New(noBackup{})
 	for i := 0; i < 3; i++ {
 		g.Update(Input{Confirm: true})
 	}

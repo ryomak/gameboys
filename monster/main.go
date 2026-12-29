@@ -6,8 +6,15 @@ import (
 	"github.com/ryomak/gameboys/common/gba/graphics"
 	"github.com/ryomak/gameboys/common/gba/input"
 	"github.com/ryomak/gameboys/common/gba/screen"
+	"github.com/ryomak/gameboys/common/gba/sram"
 	"github.com/ryomak/gameboys/monster/game"
 )
+
+// cartridge は、カートリッジの SRAM の先頭をセーブの置き場所にする。
+type cartridge struct{}
+
+func (cartridge) Read(dst []byte)  { sram.Read(dst, 0) }
+func (cartridge) Write(src []byte) { sram.Write(0, src) }
 
 func main() {
 	for i, c := range game.Palette {
@@ -17,7 +24,7 @@ func main() {
 
 	keys := input.NewKeyState()
 	work := canvas.New()
-	g := game.New()
+	g := game.New(cartridge{})
 
 	changed := true
 	for {

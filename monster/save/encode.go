@@ -91,5 +91,12 @@ func appendMonster(b []byte, m battle.Monster) []byte {
 
 // checksum は、検査値の欄を除いた b の CRC-32 を返す。
 func checksum(b []byte) uint32 {
-	return crc32.Update(crc32.ChecksumIEEE(b[:checksumAt]), crc32.IEEETable, b[headerSize:])
+	// crc32 の関数は、初回に 8KB の表をヒープに作って残す。GBA のメモリに余裕がないので使わない。
+	sum := ^uint32(0)
+	for _, part := range [...][]byte{b[:checksumAt], b[headerSize:]} {
+		for _, v := range part {
+			sum = crc32.IEEETable[byte(sum)^v] ^ sum>>8
+		}
+	}
+	return ^sum
 }
