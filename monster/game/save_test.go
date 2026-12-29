@@ -157,6 +157,28 @@ func TestWithoutASaveOnlyANewGameCanBeChosen(t *testing.T) {
 	}
 }
 
+func TestSaveFitsBeforeSlotStamp(t *testing.T) {
+	if save.Size > stampAt {
+		t.Fatalf("save needs %d bytes, only %d available before stamp", save.Size, stampAt)
+	}
+}
+
+func TestSecondSlotWithoutStamp(t *testing.T) {
+	for _, fill := range []byte{0, 0xFF} {
+		m := &memory{}
+		for i := range m.data {
+			m.data[i] = fill
+		}
+		if err := New(m).saveErr; err != save.ErrNoSave {
+			t.Errorf("empty SRAM filled with %02x: %v", fill, err)
+		}
+		m.data[slotSize+save.Size-1] ^= 1
+		if err := New(m).saveErr; err != save.ErrBroken {
+			t.Errorf("partial second save with %02x stamp: got %v, want ErrBroken", fill, err)
+		}
+	}
+}
+
 func TestUnreadableSaveIsReportedAndANewGameStarts(t *testing.T) {
 	saved := &memory{}
 	saveGame(t, veteran(t, saved))
@@ -166,10 +188,14 @@ func TestUnreadableSaveIsReportedAndANewGameStarts(t *testing.T) {
 	}{
 		"blank header":  {func(b []byte) { clear(b[:12]) }, brokenSaveText},
 		"broken":        {func(b []byte) { b[100] ^= 1 }, brokenSaveText},
-		"other version": {asOtherVersion, versionSaveText},
+		"other version": {func(b []byte) { asOtherVersion(b[:save.Size]) }, versionSaveText},
+		"second save without stamp": {func(b []byte) {
+			copy(b[slotSize:], b[:save.Size])
+			clear(b[:slotSize])
+		}, brokenSaveText},
 	} {
 		m := &memory{data: saved.data}
-		tt.damage(m.data[:save.Size])
+		tt.damage(m.data[:])
 		before := m.data
 		g := New(m)
 		want := canvas.New()

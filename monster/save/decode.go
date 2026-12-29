@@ -30,7 +30,7 @@ func Decode(b []byte) (Data, error) {
 	if len(b) < headerSize {
 		return Data{}, ErrBroken
 	}
-	if blank(b[:headerSize]) {
+	if IsBlank(b[:headerSize]) {
 		return Data{}, ErrNoSave
 	}
 	size := int(order.Uint16(b[sizeAt:]))
@@ -67,8 +67,11 @@ func Decode(b []byte) (Data, error) {
 	return d, nil
 }
 
-// blank は、何も書いていない SRAM かを返す。新品は、すべて 0xFF か、すべて 0x00 になっている。
-func blank(b []byte) bool {
+// IsBlank は、SRAM から読んだ範囲がすべて 0xFF か、すべて 0x00 かを返す。
+func IsBlank(b []byte) bool {
+	if len(b) == 0 {
+		return true
+	}
 	for _, v := range b {
 		if v != b[0] {
 			return false

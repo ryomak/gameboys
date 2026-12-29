@@ -50,14 +50,16 @@ func (s saveSlot) generation() byte {
 func (s saveSlot) decode(backup Backup, buf []byte) (save.Data, error) {
 	// 世代の印がない従来のセーブは先頭だけにあり、世代 0 として扱う。
 	blank := s.stamp == [3]byte{}
-	if blank {
-		if s.offset != 0 {
-			return save.Data{}, save.ErrNoSave
-		}
-	} else if s.stamp[0] != complete || s.stamp[1] != ^s.stamp[2] {
+	if !blank && (s.stamp[0] != complete || s.stamp[1] != ^s.stamp[2]) {
 		return save.Data{}, save.ErrBroken
 	}
 	backup.Read(buf, s.offset)
+	if blank && s.offset != 0 {
+		if save.IsBlank(buf) {
+			return save.Data{}, save.ErrNoSave
+		}
+		return save.Data{}, save.ErrBroken
+	}
 	d, err := save.Decode(buf)
 	if !blank && err == save.ErrNoSave {
 		err = save.ErrBroken
