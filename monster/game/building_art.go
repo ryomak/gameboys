@@ -6,20 +6,23 @@ import (
 )
 
 const (
-	houseCols   = 4
-	houseRows   = 3
-	houseWidth  = houseCols * canvas.TileSize
-	houseHeight = houseRows * canvas.TileSize
-	housePixels = houseWidth * houseHeight
+	houseCols    = 4
+	houseRows    = 3
+	houseSignCol = 2
+	houseSignRow = 2
+	houseWidth   = houseCols * canvas.TileSize
+	houseHeight  = houseRows * canvas.TileSize
+	housePixels  = houseWidth * houseHeight
 )
 
 type houseStyle struct {
-	roof, ink uint8
-	mark      string
+	roof uint8
+	mark string
 }
 
 func (m *mapTiles) placeHouse(x, y int, style houseStyle, pix []uint8) {
 	style.draw(pix)
+	left, top := x-houseSignCol, y-houseSignRow
 	const size = canvas.TileSize
 	var cell [size * size]uint8
 	for row := 0; row < houseRows; row++ {
@@ -29,17 +32,17 @@ func (m *mapTiles) placeHouse(x, y int, style houseStyle, pix []uint8) {
 				copy(cell[i*size:], pix[at:at+size])
 			}
 			tile := canvas.NewTile(cell[:])
-			m.tiles[(y-2+row)*m.width+x-2+col] = &tile
+			m.tiles[(top+row)*m.width+left+col] = &tile
 		}
 	}
 }
 
 func houseStyleFor(sign field.Tile) (houseStyle, bool) {
-	var roof, ink uint8
+	var roof uint8
 	var mark string
 	switch sign {
 	case field.RestSign:
-		roof, ink = colorRedLine, colorRedDark
+		roof = colorRedLine
 		mark = "WmmmWWWmmmW" +
 			"mmmmmmmmmmm" +
 			"mmmmmmmmmmm" +
@@ -50,7 +53,7 @@ func houseStyleFor(sign field.Tile) (houseStyle, bool) {
 			"WWWWmmmWWWW" +
 			"WWWWWmWWWWW"
 	case field.ShopSign:
-		roof, ink = colorYellowLine, colorYellowDark
+		roof = colorYellowLine
 		mark = "WWWmmmmmWWW" +
 			"WWmmmmmmmWW" +
 			"WmmmWWWmmmW" +
@@ -61,7 +64,7 @@ func houseStyleFor(sign field.Tile) (houseStyle, bool) {
 			"WWmmmmmmmWW" +
 			"WWWmmmmmWWW"
 	case field.StorageSign:
-		roof, ink = colorBlueLine, colorBlueDark
+		roof = colorBlueLine
 		mark = "WWmmWWWmmWW" +
 			"WWmmWWWmmWW" +
 			"mmWWWWWWWmm" +
@@ -72,7 +75,7 @@ func houseStyleFor(sign field.Tile) (houseStyle, bool) {
 			"WmmmmWmmmmW" +
 			"WWmmWWWmmWW"
 	case field.FusionSign:
-		roof, ink = colorVioletLine, colorVioletDark
+		roof = colorVioletLine
 		mark = "WWWWWmWWWWW" +
 			"WWWWmmmWWWW" +
 			"WWWWmmmWWWW" +
@@ -85,15 +88,16 @@ func houseStyleFor(sign field.Tile) (houseStyle, bool) {
 	default:
 		return houseStyle{}, false
 	}
-	return houseStyle{roof: roof, ink: ink, mark: mark}, true
+	return houseStyle{roof: roof, mark: mark}, true
 }
 
 func (h houseStyle) draw(pix []uint8) {
+	roofDark := h.roof + 1
 	colors := &symbolColors{
 		'g': colorMeadowMid, 'k': colorOutline, 'b': colorCreamLine, 't': colorBrownMid, 'T': colorBrownLight,
 		'c': colorCreamDark, 'C': colorCreamMid, 'W': colorCreamLight, 'Y': colorYellowLight,
 		'u': colorAquaDark, 'U': colorAquaMid, 'L': colorAquaShine,
-		'd': h.roof + 1, 'r': h.roof + 2, 'h': h.roof + 3, 's': h.roof + 4, 'm': h.ink,
+		'd': roofDark, 'r': h.roof + 2, 'h': h.roof + 3, 's': h.roof + 4, 'm': roofDark,
 	}
 	const dots = "ggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgggggg" +
 		"ggggggkYYksssssssssssssssssssssssssssssssssssssssssssskYYkgggggg" +
@@ -144,8 +148,10 @@ func (h houseStyle) draw(pix []uint8) {
 		"gggkkkkkkkkkkkkkCCCCCCCCCCCCCCCCkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggg" +
 		"gggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggg"
 	drawing{width: houseWidth, height: houseHeight, colors: colors, dots: dots}.decode(pix)
+	const markX = houseSignCol*canvas.TileSize + 3
+	const markY = houseSignRow * canvas.TileSize
 	for y := 0; y < 9; y++ {
-		start := (32+y)*houseWidth + 35
+		start := (markY+y)*houseWidth + markX
 		drawing{width: 11, height: 1, colors: colors, dots: h.mark[y*11 : y*11+11]}.decode(pix[start : start+11])
 	}
 }
