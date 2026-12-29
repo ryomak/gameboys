@@ -2,6 +2,7 @@ package play_test
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -95,81 +96,106 @@ func TestOutsideStoryReachesEndingTwice(t *testing.T) {
 
 // どの場面で使えなくなっても、それまでの状態を引き継いだ内蔵の物語で、結末まで進む。
 func TestSwitchesToBuiltinForTheRestOfThePlay(t *testing.T) {
-	stage := builtin.Stages()[0]
-	for lostAt := 1; lostAt <= engine.SceneCount+1; lostAt++ {
-		for _, waits := range []bool{false, true} {
+	for lostAt := 1; lostAt <= engine.SceneCount; lostAt++ {
+		eachWayToLose(t, fmt.Sprintf("%d場面目", lostAt), func(t *testing.T, waits bool) {
 			o := &outside{ready: true}
-			state := engine.New(stage)
-			g := press(t, newGame(o), start)
-			for n := 1; n <= lostAt; n++ {
-				if n == lostAt {
-					o.ready = false
-					if !waits {
-						o.err = errors.New("つながらない")
-					}
-				}
-				g = press(t, g, a) // 舞台か、直前の選択を決める
-				if n == lostAt {
-					break
-				}
-				g = toChoices(t, g)
-				scene, err := o.Scene(state)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if state, err = state.Choose(scene, 0); err != nil {
-					t.Fatal(err)
-				}
-			}
-			if waits {
-				g = press(t, g, frames(1))
-				o.err = errors.New("待ち時間の上限")
-				g = press(t, g, frames(1))
-			}
+			g, state := playUntilLost(t, o, lostAt, waits)
 
 			// 切り替えた後に使えるようになっても、もう尋ねない。
 			o.ready, o.err = true, nil
 			asked := o.asked
-			var shown strings.Builder
-			for v := g.View(); v.Screen == play.ScreenText; v = g.View() {
-				shown.WriteString(text(v))
-				g = press(t, g, a)
-			}
-			if state.Finished() {
-				want, err := builtin.Source{}.Ending(state)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if got := g.View().Heading; got != "結末「"+want.Name+"」" {
-					t.Errorf("見出し %q, want %q", got, want.Name)
-				}
-				continue
-			}
 			want, err := builtin.Source{}.Scene(state)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := shown.String(); got != want.Text {
-				t.Errorf("%d 場面目の本文 %q, want %q", lostAt, got, want.Text)
+			g, got := readText(t, g, play.ScreenText)
+			if got != want.Text {
+				t.Errorf("本文 %q, want %q", got, want.Text)
 			}
 			g, chosen := finish(t, g, func() int { return 0 })
 			if got := lostAt - 1 + len(chosen); got != engine.SceneCount {
 				t.Errorf("全部で %d 場面", got)
 			}
-			var ending strings.Builder
-			for g.View().Screen == play.ScreenEnding {
-				ending.WriteString(text(g.View()))
-				g = press(t, g, a)
-			}
-			if got := strings.Count(ending.String(), "外の選択"); got != lostAt-1 {
-				t.Errorf("道のりに残った外の選択 %d, want %d", got, lostAt-1)
-			}
+			g = checkOutsideChoices(t, g, lostAt-1)
 			if o.asked != asked {
 				t.Errorf("切り替えた後に %d 回尋ねた", o.asked-asked)
 			}
 			if g = begin(t, g, 0); text(g.View()) != "外の場面" {
 				t.Errorf("次のプレイが外の物語ではない: %+v", g.View())
 			}
+		})
+	}
+}
+
+func TestSwitchesToBuiltinEnding(t *testing.T) {
+	eachWayToLose(t, "結末", func(t *testing.T, waits bool) {
+		g, state := playUntilLost(t, &outside{ready: true}, engine.SceneCount+1, waits)
+		want, err := builtin.Source{}.Ending(state)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := g.View().Heading; got != "結末「"+want.Name+"」" {
+			t.Errorf("見出し %q, want %q", got, want.Name)
+		}
+		checkOutsideChoices(t, g, engine.SceneCount)
+	})
+}
+
+// eachWayToLose は、頼んですぐ失敗する場合と、待ってから失敗する場合を試す。
+func eachWayToLose(t *testing.T, name string, test func(t *testing.T, waits bool)) {
+	t.Helper()
+	t.Run(name+"/すぐ失敗", func(t *testing.T) { test(t, false) })
+	t.Run(name+"/待ってから失敗", func(t *testing.T) { test(t, true) })
+}
+
+// playUntilLost は、最初の舞台で lostAt 番目の場面（SceneCount+1 なら結末）を頼むまで外の物語で進め、
+// そこで o を失敗させる。切り替わった直後のゲームと、そのときにあるべき状態を返す。
+func playUntilLost(t *testing.T, o *outside, lostAt int, waits bool) (play.Game, engine.State) {
+	t.Helper()
+	state := engine.New(builtin.Stages()[0])
+	g := press(t, newGame(o), start)
+	for n := 1; n < lostAt; n++ {
+		g = toChoices(t, press(t, g, a))
+		scene, err := o.Scene(state)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if state, err = state.Choose(scene, 0); err != nil {
+			t.Fatal(err)
 		}
 	}
+
+	lost := errors.New("使えない")
+	if !waits {
+		o.err = lost
+		return press(t, g, a), state
+	}
+	o.ready = false
+	g = press(t, g, a, frames(1))
+	if got := g.View().Screen; got != play.ScreenWaiting {
+		t.Fatalf("届く前の画面 %v", got)
+	}
+	o.err = lost
+	return press(t, g, frames(1)), state
+}
+
+// readText は、screen の間 A で読み進め、出た文章をつないで返す。
+func readText(t *testing.T, g play.Game, screen play.Screen) (play.Game, string) {
+	t.Helper()
+	var shown strings.Builder
+	for g.View().Screen == screen {
+		shown.WriteString(text(g.View()))
+		g = press(t, g, a)
+	}
+	return g, shown.String()
+}
+
+// checkOutsideChoices は、結末を読み終え、道のりに外の選択が want 個残っていることを確かめる。
+func checkOutsideChoices(t *testing.T, g play.Game, want int) play.Game {
+	t.Helper()
+	g, ending := readText(t, g, play.ScreenEnding)
+	if got := strings.Count(ending, "外の選択"); got != want {
+		t.Errorf("道のりに残った外の選択 %d, want %d", got, want)
+	}
+	return g
 }
