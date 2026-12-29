@@ -41,6 +41,8 @@ func (w Wins) opens(id field.MapID) bool {
 		return w >= BeatGrasslandRival
 	case field.Cave:
 		return w >= BeatForestRival
+	case field.Tower:
+		return w >= BeatChampion
 	case field.Hall:
 		return w >= BeatCaveRival
 	}

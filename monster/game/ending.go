@@ -5,6 +5,7 @@ import (
 
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
+	"github.com/ryomak/gameboys/monster/field"
 	"github.com/ryomak/gameboys/monster/font"
 )
 
@@ -34,6 +35,12 @@ func (g *Game) updateEnding(in Input) bool {
 	if !in.Confirm {
 		return false
 	}
+	if g.endingPage == farewellPage && in.Menu {
+		g.partTwo = true
+		g.walker = field.Start()
+		g.scene = walkScene
+		return true
+	}
 	g.endingPage++
 	if g.endingPage == endingPages {
 		g.returnToTitle()
@@ -56,7 +63,7 @@ func (g *Game) drawEnding(c *canvas.Canvas) {
 	case farewellPage:
 		g.drawCompanions(c)
 		font.Font.Draw(c, farewellTitle, (canvas.Width-font.Font.Width(farewellTitle))/2, 2, colorOutline)
-		messageBox.Draw(c, &font.Font, []string{"遊んでくれて、ありがとう！", "Aで、タイトルに戻る"})
+		messageBox.Draw(c, &font.Font, []string{"STARTで、第二部に進む", "Aで、タイトルに戻る"})
 	default:
 		g.drawCompanions(c)
 		messageBox.Draw(c, &font.Font, messageBox.Pages(&font.Font, endingStory[g.endingPage])[0])

@@ -373,9 +373,11 @@ func TestGameGoesOnWithoutMoneyOrItems(t *testing.T) {
 
 func TestTownspeopleExplain(t *testing.T) {
 	r := roster.Roster{Party: party(1)}
-	for _, message := range append(townGuide[:], gateGuide[:]...) {
-		if pages := messageBox.Pages(&font.Font, message); len(pages) != 1 {
-			t.Errorf("%q takes %d pages", message, len(pages))
+	for _, guide := range [][]string{townGuide[:], gateGuide[:], towerGuide[:]} {
+		for _, message := range guide {
+			if pages := messageBox.Pages(&font.Font, message); len(pages) != 1 {
+				t.Errorf("%q takes %d pages", message, len(pages))
+			}
 		}
 	}
 	assertContains(t, hear(t, visit(t, 7, 6, r)), "休み所", "道具屋", "預かり所", "START")

@@ -25,7 +25,7 @@ type rival struct {
 	team      []teammate
 	challenge []string // 戦う前
 	defeat    []string // 負けたとき
-	farewell  []string // 負けたあとに話しかけられたとき。王者には、エンディングのあとに会えないので、ない
+	farewell  []string // 負けたあとに話しかけられたとき
 }
 
 // teammate は、ライバルの手持ちの1匹。先に書いた順に出る。
@@ -110,7 +110,9 @@ func (r rival) party() []battle.Monster {
 // talkTo は、id に話しかける。まだ勝っていなければ、話のあとに戦う。
 func (g *Game) talkTo(id rivalID) {
 	if g.defeated[id] {
-		g.announce(rivals[id].farewell...)
+		if lines := rivals[id].farewell; len(lines) > 0 {
+			g.announce(lines...)
+		}
 		return
 	}
 	g.challenger = id
@@ -128,6 +130,8 @@ func (g *Game) startRivalFight() {
 // 条件は、save の Wins.opens と合わせる。
 func (g *Game) blocked(to field.MapID) bool {
 	switch {
+	case to == field.Tower && !g.partTwo:
+		g.announce("この先は星の塔。\n王者トワに勝つまで進めない。")
 	case to == field.Forest && !g.defeated[nagi]:
 		g.announce("この先は森。\n草原のライバル、ナギに勝つまで\n進めない。道のすぐ北にいる。")
 	case to == field.Cave && !g.defeated[shida]:
