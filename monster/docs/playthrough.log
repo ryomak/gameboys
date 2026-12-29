@@ -1,0 +1,171 @@
+$ go version
+go version go1.26.0 darwin/arm64
+$ tinygo version
+tinygo version 0.45.0 darwin/arm64 (using go version go1.26.0 and LLVM version 22.1.4)
+$ cd common && go test -count=1 ./math/... ./canvas/... ./font/... ./text/... ./util/...
+ok  	github.com/ryomak/gameboys/common/math	0.220s
+ok  	github.com/ryomak/gameboys/common/canvas	0.224s
+ok  	github.com/ryomak/gameboys/common/font	0.259s
+ok  	github.com/ryomak/gameboys/common/text	0.211s
+ok  	github.com/ryomak/gameboys/common/text/charset	0.211s
+?   	github.com/ryomak/gameboys/common/util	[no test files]
+$ cd monster && go test -count=1 ./battle ./field ./font ./fusion ./game ./roster ./save
+ok  	github.com/ryomak/gameboys/monster/battle	0.284s
+ok  	github.com/ryomak/gameboys/monster/field	0.243s
+ok  	github.com/ryomak/gameboys/monster/font	0.241s
+ok  	github.com/ryomak/gameboys/monster/fusion	0.251s
+ok  	github.com/ryomak/gameboys/monster/game	1.156s
+ok  	github.com/ryomak/gameboys/monster/roster	0.216s
+ok  	github.com/ryomak/gameboys/monster/save	2.021s
+$ cd monster && go test -count=1 -v ./game ./font ./battle -run "Fit|StayInside|EveryCharacter|Townspeople|InputsAlone|CatchSucceedsMoreOften"
+=== RUN   TestLongestTextsFit
+--- PASS: TestLongestTextsFit (0.01s)
+=== RUN   TestEndingTextFitsTheScreen
+--- PASS: TestEndingTextFitsTheScreen (0.00s)
+=== RUN   TestFullDexFitsAndEveryLineIsReachable
+--- PASS: TestFullDexFitsAndEveryLineIsReachable (0.03s)
+=== RUN   TestSpeciesDetailsStayInsideTheFrame
+--- PASS: TestSpeciesDetailsStayInsideTheFrame (0.00s)
+=== RUN   TestLongestFusionSheetsFit
+--- PASS: TestLongestFusionSheetsFit (0.00s)
+=== RUN   TestLongestGrowthTextsFit
+--- PASS: TestLongestGrowthTextsFit (0.00s)
+=== RUN   TestFourLargestPicturesFitInTheEnding
+--- PASS: TestFourLargestPicturesFitInTheEnding (0.00s)
+=== RUN   TestTitleAndPartnerMessagesFitOnePage
+--- PASS: TestTitleAndPartnerMessagesFitOnePage (0.00s)
+=== RUN   TestInputsAloneLeadFromTheTitleToTheEnding
+=== RUN   TestInputsAloneLeadFromTheTitleToTheEnding/ヒダネコ
+=== PAUSE TestInputsAloneLeadFromTheTitleToTheEnding/ヒダネコ
+=== RUN   TestInputsAloneLeadFromTheTitleToTheEnding/シズクラゲ
+=== PAUSE TestInputsAloneLeadFromTheTitleToTheEnding/シズクラゲ
+=== RUN   TestInputsAloneLeadFromTheTitleToTheEnding/ツタマル
+=== PAUSE TestInputsAloneLeadFromTheTitleToTheEnding/ツタマル
+=== CONT  TestInputsAloneLeadFromTheTitleToTheEnding/ヒダネコ
+=== CONT  TestInputsAloneLeadFromTheTitleToTheEnding/ツタマル
+=== CONT  TestInputsAloneLeadFromTheTitleToTheEnding/シズクラゲ
+    playthrough_test.go:275: reached the ending with 15544 inputs, partner Lv23
+=== NAME  TestInputsAloneLeadFromTheTitleToTheEnding/ツタマル
+    playthrough_test.go:275: reached the ending with 16816 inputs, partner Lv24
+=== NAME  TestInputsAloneLeadFromTheTitleToTheEnding/ヒダネコ
+    playthrough_test.go:275: reached the ending with 18906 inputs, partner Lv24
+--- PASS: TestInputsAloneLeadFromTheTitleToTheEnding (0.00s)
+    --- PASS: TestInputsAloneLeadFromTheTitleToTheEnding/シズクラゲ (0.25s)
+    --- PASS: TestInputsAloneLeadFromTheTitleToTheEnding/ツタマル (0.26s)
+    --- PASS: TestInputsAloneLeadFromTheTitleToTheEnding/ヒダネコ (0.29s)
+=== RUN   TestRivalLinesFitOnOnePage
+--- PASS: TestRivalLinesFitOnOnePage (0.00s)
+=== RUN   TestTownspeopleExplain
+--- PASS: TestTownspeopleExplain (0.00s)
+=== RUN   TestLongestSheetsFit
+--- PASS: TestLongestSheetsFit (0.00s)
+PASS
+ok  	github.com/ryomak/gameboys/monster/game	0.396s
+=== RUN   TestEveryCharacterInTheGameIsInTheFont
+--- PASS: TestEveryCharacterInTheGameIsInTheFont (0.01s)
+PASS
+ok  	github.com/ryomak/gameboys/monster/font	0.067s
+=== RUN   TestCatchSucceedsMoreOftenAsHPFalls
+    wild_test.go:63: HP 100%: caught 2004 of 10000, expected 1999
+    wild_test.go:63: HP  75%: caught 3043 of 10000, expected 2999
+    wild_test.go:63: HP  50%: caught 3954 of 10000, expected 3999
+    wild_test.go:63: HP  25%: caught 5082 of 10000, expected 5000
+    wild_test.go:63: HP   1%: caught 5994 of 10000, expected 5959
+--- PASS: TestCatchSucceedsMoreOftenAsHPFalls (0.02s)
+PASS
+ok  	github.com/ryomak/gameboys/monster/battle	0.081s
+$ make build-all
+Building all games...
+
+Building demo...
+Building demo...
+tinygo build -o ../bin/demo.gba -target=gameboy-advance -opt=z main.go
+Build complete: ../bin/demo.gba
+
+Building freethrow...
+Building freethrow...
+tinygo build -o ../bin/freethrow.gba -target=gameboy-advance -opt=z main.go
+Build complete: ../bin/freethrow.gba
+
+Building monster...
+Building monster...
+tinygo build -o ../bin/monster.gba -target=target/monster.json -opt=z .
+Build complete: ../bin/monster.gba
+
+Building story...
+Building story...
+tinygo build -o ../bin/story.gba -target=target/story.json -opt=z .
+Build complete: ../bin/story.gba
+
+All games built successfully!
+ROMs are in bin/ directory
+$ shasum -a 256 bin/monster.gba
+705eedc6fc1cd2039078826def7290e31421e8ad105f7bc11d1280568edf717c  bin/monster.gba
+$ git diff --exit-code HEAD -- demo freethrow
+exit 0
+
+One-off measurements (temporary Go tests, cd monster)
+Text: game, battle, field, fusion, roster, save. Excludes imports and tests.
+Champion: NewTrainedMonster, first move or bestMove, no items, replace only after fainting, seeds 1..300.
+=== RUN   TestMeasureText
+    measure_test.go:23: 2731 nonempty string literals, 4611 lines, maximum 216 / 220 px
+--- PASS: TestMeasureText (0.01s)
+=== RUN   TestMeasureChampion
+    measure_test.go:43: level 16 first: 0/300 wins
+    measure_test.go:43: level 16 bestMove: 10/300 wins
+    measure_test.go:43: level 18 first: 69/300 wins
+    measure_test.go:43: level 18 bestMove: 179/300 wins
+    measure_test.go:43: level 20 first: 212/300 wins
+    measure_test.go:43: level 20 bestMove: 292/300 wins
+--- PASS: TestMeasureChampion (0.03s)
+PASS
+ok  	github.com/ryomak/gameboys/monster/game	0.267s
+
+Game tests with temporary bounds and glyph checks in Font.Draw, Box.Draw and Menu.Draw
+ok  	github.com/ryomak/gameboys/monster/game	1.187s
+Route in Go (battle counts in order: wild, Nagi, Shida, Ruri, Towa)
+=== RUN   TestRecordRoute
+    record_test.go:17: 135 ツチコロン
+    record_test.go:17: 189 ワタポコ
+    record_test.go:16: 1129 ナギ 8
+    record_test.go:16: 3191 シダ 12
+    record_test.go:16: 7611 ルリ 18
+    record_test.go:16: 8911 ルリ 19
+    record_test.go:16: 10438 ルリ 20
+    record_test.go:16: 11888 ルリ 21
+    record_test.go:16: 13433 ルリ 22
+    record_test.go:16: 13963 トワ 23
+    record_test.go:16: 15537 トワ 24
+    record_test.go:19: battles [69 1 1 5 2] losses [0 0 0 4 1] caught 2
+--- PASS: TestRecordRoute (0.21s)
+PASS
+ok  	github.com/ryomak/gameboys/monster/game	0.443s
+
+mGBA 0.10.5 replay of playthrough.keys (DMA output omitted)
+scene  expected-screen-index  frame-since-reset  seconds-since-reset
+extra 923 = fusion notice, extra 13963 = champion introduction
+frames 93442
+title 1 188 3.15
+town 4 211 3.53
+grass 44 371 6.21
+wild 117 702 11.75
+catch 133 1119 18.74
+extra 923 6866
+fusion 924 6906 115.63
+dex 929 7057 118.15
+nagi 1130 8097 135.57
+forest 1187 8855 148.26
+shida 3192 20957 350.88
+cave 3893 25567 428.06
+ruri 7612 45383 759.83
+hall 13931 81438 1363.49
+extra 13963 81671
+champion 13964 81710 1368.05
+end0 15625 92764 1553.12
+end1 15626 92861 1554.74
+end2 15627 92958 1556.37
+end3 15628 93055 1557.99
+end4 15629 93152 1559.62
+end5 15630 93249 1561.24
+end6 15631 93345 1562.85
+done 15632 93442
