@@ -10,7 +10,7 @@ import (
 
 const (
 	magic   = "MNST"
-	version = 1
+	version = 2
 
 	// 先頭の部分。版が変わっても、この並びは変えない。
 	versionAt  = 4
@@ -24,11 +24,11 @@ const (
 	pairSlots    = speciesSlots * (speciesSlots + 1) / 2
 
 	monsterSlots = roster.MaxParty + roster.MaxStorage
-	monsterSize  = 6 + 2*battle.MaxMoves
+	monsterSize  = 6 + 2*battle.MaxMoves + 5
 	fixedSize    = 7 + 4 + itemSlots + speciesSlots/8 + 2
 
 	// Size は、保存するバイト列の大きさ。中身によらず同じになる。
-	Size = headerSize + fixedSize + monsterSlots*monsterSize + pairSlots*2
+	Size = headerSize + fixedSize + 1 + monsterSlots*monsterSize + pairSlots*2
 )
 
 var order = binary.LittleEndian
@@ -39,7 +39,7 @@ func Encode(d Data) []byte {
 
 	b := make([]byte, headerSize, Size)
 	b = append(b, byte(d.Position.Map), byte(d.Position.X), byte(d.Position.Y), byte(d.Facing),
-		byte(d.Wins), byte(len(d.Roster.Party)), byte(len(d.Roster.Storage)))
+		byte(d.Wins)|d.Rematches<<4, byte(len(d.Roster.Party)), byte(len(d.Roster.Storage)))
 	b = order.AppendUint32(b, uint32(d.Money))
 	var items [itemSlots]byte
 	for i, n := range d.Bag {
@@ -54,6 +54,7 @@ func Encode(d Data) []byte {
 	}
 	b = order.AppendUint32(b, found)
 	b = order.AppendUint16(b, uint16(len(pairs)))
+	b = append(b, d.MetMentors)
 	for _, m := range d.Roster.Party {
 		b = appendMonster(b, m)
 	}
@@ -74,7 +75,7 @@ func Encode(d Data) []byte {
 	return b
 }
 
-// appendMonster は、m を monsterSize バイトにして加える。能力は、種類とレベルから計算できるので保存しない。
+// appendMonster は、m を monsterSize バイトにして加える。
 func appendMonster(b []byte, m battle.Monster) []byte {
 	b = append(b, speciesID(m.Species), byte(m.Level))
 	b = order.AppendUint16(b, uint16(m.HP))
@@ -86,7 +87,8 @@ func appendMonster(b []byte, m battle.Monster) []byte {
 		}
 		b = append(b, owner, slot)
 	}
-	return b
+	delta := m.GrowthDelta()
+	return append(b, byte(m.Mentor), byte(delta.MaxHP), byte(delta.Attack), byte(delta.Defense), byte(delta.Speed))
 }
 
 // checksum は、検査値の欄を除いた b の CRC-32 を返す。

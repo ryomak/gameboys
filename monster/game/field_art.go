@@ -65,6 +65,10 @@ func newTerrains() [field.TileCount]terrain {
 		field.Carpet:               {patterns: []drawing{carpetDrawing()}},
 		field.HallWall:             {patterns: []drawing{hallWallDrawing()}},
 		field.Pillar:               {patterns: []drawing{pillarDrawing()}},
+		field.TowerFloor:           {patterns: []drawing{towerFloorDrawing()}},
+		field.TowerWall:            {patterns: []drawing{towerWallDrawing()}},
+		field.TowerWindow:          {patterns: []drawing{towerWallDrawing()}, object: towerWindowDrawing()},
+		field.YomiFigure:           {patterns: []drawing{yomiFigureDrawing()}},
 		field.ChampionFigure:       {patterns: []drawing{championFigureDrawing()}},
 	}
 }

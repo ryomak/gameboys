@@ -18,8 +18,8 @@ import (
 // noBackup は、何もセーブしていない置き場所。
 type noBackup struct{}
 
-func (noBackup) Read([]byte)  {}
-func (noBackup) Write([]byte) {}
+func (noBackup) Read([]byte, int)  {}
+func (noBackup) Write(int, []byte) {}
 
 // Picture は、名前を付けた絵か画面。
 type Picture struct {
@@ -132,7 +132,8 @@ func PreviewArt() []Picture {
 		field.CaveWall: "cave wall", field.Stalagmite: "stalagmite", field.Crystal: "crystal",
 		field.GrasslandRivalFigure: "grassland rival", field.ForestRivalFigure: "forest rival", field.CaveRivalFigure: "cave rival",
 		field.HallFloor: "hall floor", field.Carpet: "carpet", field.HallWall: "hall wall", field.Pillar: "pillar",
-		field.ChampionFigure: "champion",
+		field.ChampionFigure: "champion", field.YomiFigure: "yomi",
+		field.TowerFloor: "tower floor", field.TowerWall: "tower wall", field.TowerWindow: "tower window",
 	} {
 		if name == "" {
 			panic("preview: a tile has no name")

@@ -59,6 +59,14 @@ func TestTheHallOpensOnlyAfterDefeatingAllThreeRivals(t *testing.T) {
 	}
 }
 
+func TestTalkingToDefeatedChampionKeepsWalking(t *testing.T) {
+	g := newChallenger(t)
+	g.defeated[champion], g.partTwo = true, true
+	g.walker = field.Walker{Position: rivalSpots[champion].at, Facing: field.Up}
+	play(t, g, pressA)
+	checkWalkingAt(t, g, rivalSpots[champion].at)
+}
+
 func TestDefeatingTheChampionShowsTheEndingAndReturnsToTheTitle(t *testing.T) {
 	g := newChallenger(t)
 	meetRival(t, g, champion)
@@ -171,15 +179,31 @@ func TestTheEndingShowsTheRecordOfTheJourney(t *testing.T) {
 	g := newChallenger(t)
 	g.roster.Party = party(4)
 	g.record = g.record.Try(&battle.Watapoko, &battle.Hidaneko)
-	lines := strings.Join(g.journey(), "\n")
-	assertContains(t, lines, "見つけた種類　"+g.discovered(), "試した合成　1件")
-	for _, m := range g.roster.Party {
-		assertContains(t, lines, m.Species.Name, strconv.Itoa(m.Level))
+	for _, tc := range []struct {
+		partTwo bool
+		team    string
+	}{
+		{false, "王者に勝った仲間"},
+		{true, "ヨミに勝った仲間"},
+	} {
+		g.partTwo = tc.partTwo
+		lines := strings.Join(g.journey(), "\n")
+		assertContains(t, lines, "冒険の記録", "見つけた種類　"+g.discovered(), "試した合成　1件", g.purse(), tc.team)
+		for _, m := range g.roster.Party {
+			assertContains(t, lines, nameAndElement(m.Species)+"Lv"+strconv.Itoa(m.Level))
+		}
 	}
 }
 
+func TestSecondEndingExplainsTheBellAndReturnsOnlyToTitle(t *testing.T) {
+	g := newChallenger(t)
+	g.partTwo = true
+	assertContains(t, strings.Join(g.storyPages(), ""), "初めて鈴が鳴った", "水晶", "かけら", "産声")
+	assertContains(t, strings.Join(g.farewellLines(), ""), "AかSTARTで、タイトルに戻る")
+}
+
 func TestEndingTextFitsTheScreen(t *testing.T) {
-	for _, line := range endingStory {
+	for _, line := range append(endingStory[:], finalStory[:]...) {
 		if pages := messageBox.Pages(&font.Font, line); len(pages) != 1 {
 			t.Errorf("%q takes %d pages", line, len(pages))
 		}

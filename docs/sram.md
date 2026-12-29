@@ -39,6 +39,12 @@ mGBA は、この文字列ではなく、最初の読み書きで種類を決め
 
 SRAM の中身は、電池が切れると不定になります。読んだデータは、検査値で確かめてから使います。例は [monster のセーブの形式](../monster/docs/README.md#セーブの形式)にあります。
 
+## 書き込み中の電源断
+
+[GBATEK の SRAM/FRAM の仕様](https://mgba-emu.github.io/gbatek/#gba-cart-backup-sramfram)では、SRAM への書き込みは1バイト単位です。複数バイトの記録を上書きしている途中で電源が切れると、新旧のデータが混ざることがあります。
+
+[monster の例](../monster/docs/README.md#セーブの形式)では、32 KB を半分ずつ使います。前の記録を残し、反対側に書いて読み直し、最後に完了の印を1バイトだけ書きます。2か所とも同じ電池で保持するため、電池切れには対応できません。
+
 ## 出典
 
 1. [GBATEK: GBA Cart Backup SRAM/FRAM](https://problemkaputt.de/gbatek-gba-cart-backup-sram-fram.htm)

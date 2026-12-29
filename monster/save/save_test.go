@@ -20,7 +20,11 @@ const sramSize = 32 * 1024
 
 // full は、保存する項目がどれも上限まで埋まった状態を返す。
 func full(t *testing.T) save.Data {
-	return fullWithSpecies(t, battle.AllSpecies())
+	d := fullWithSpecies(t, battle.AllSpecies())
+	d.Rematches = 5
+	d.MetMentors = 7
+	d.Roster.Storage[roster.MaxStorage-1] = battle.NewMonster(&battle.Hidaneko, 1).WithMentor(battle.Haya).GainExp(1_000_000)
+	return d
 }
 
 func fullWithSpecies(t *testing.T, all []*battle.Species) save.Data {
@@ -108,7 +112,7 @@ func TestDecodeRestoresEverything(t *testing.T) {
 	for name, want := range map[string]save.Data{"full": full(t), "start": start()} {
 		t.Run(name, func(t *testing.T) {
 			encoded := save.Encode(want)
-			if len(encoded) != save.Size || save.Size > sramSize {
+			if len(encoded) != save.Size || 2*save.Size > sramSize {
 				t.Fatalf("encoded into %d bytes, save.Size = %d, SRAM = %d", len(encoded), save.Size, sramSize)
 			}
 			sram := bytes.Repeat([]byte{0xFF}, sramSize)
@@ -145,12 +149,39 @@ func TestEverySpeciesAndMoveCanBeSaved(t *testing.T) {
 	}
 }
 
-// testdata/v1.bin は、版 1 で full を変換したもの。これが読めなくなる変更では、版の番号を上げる。
-func TestSaveWrittenByVersion1StillLoads(t *testing.T) {
+func TestVersion1ChampionIsUnsupported(t *testing.T) {
 	b, err := os.ReadFile("testdata/v1.bin")
 	if err != nil {
 		t.Fatal(err)
 	}
+	if _, err := save.Decode(b); err != save.ErrVersion {
+		t.Fatalf("champion: got %v, want ErrVersion", err)
+	}
+	b[winsAt] |= 0x50
+	reseal(b)
+	if _, err := save.Decode(b); err != save.ErrVersion {
+		t.Fatalf("rematches: got %v, want ErrVersion", err)
+	}
+	b[partyAt] = 0
+	reseal(b)
+	if _, err := save.Decode(b); err != save.ErrBroken {
+		t.Fatalf("invalid party: got %v, want ErrBroken", err)
+	}
+}
+
+func version1FirstPart(t *testing.T) []byte {
+	t.Helper()
+	b, err := os.ReadFile("testdata/v1.bin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b[winsAt] = byte(save.BeatForestRival)
+	reseal(b)
+	return b
+}
+
+func TestSaveWrittenByVersion1StillLoads(t *testing.T) {
+	b := version1FirstPart(t)
 	got, err := save.Decode(b)
 	if err != nil {
 		t.Fatal(err)
@@ -163,7 +194,23 @@ func TestSaveWrittenByVersion1StillLoads(t *testing.T) {
 		&battle.Mokuhitsuji, &battle.Sunafukuro, &battle.Yugedanuki, &battle.Hanajishi,
 		&battle.Dokiwani, &battle.Nijitobi, &battle.Okakujira, &battle.Noroshika,
 	}
-	assertSame(t, got, fullWithSpecies(t, v1Species))
+	want := fullWithSpecies(t, v1Species)
+	want.Wins = save.BeatForestRival
+	assertSame(t, got, want)
+	got, err = save.Decode(append(b, make([]byte, save.Size-len(b))...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertSame(t, got, want)
+	updated := save.Encode(got)
+	if binary.LittleEndian.Uint16(updated[versionAt:]) != 2 {
+		t.Fatal("expected version 2 after saving again")
+	}
+	got, err = save.Decode(updated)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertSame(t, got, want)
 }
 
 func TestBlankMemoryIsNoSave(t *testing.T) {
@@ -227,8 +274,9 @@ const (
 	itemsAt    = 23
 	foundAt    = 39
 	pairsAt    = 43
-	monsterAt  = 45
-	pairAt     = 521
+	metAt      = 45
+	monsterAt  = 46
+	pairAt     = 692
 )
 
 // reseal は、書き換えた b の検査値を正しく直す。
@@ -240,7 +288,12 @@ func reseal(b []byte) {
 func TestImpossibleValuesAreBrokenEvenWithAValidChecksum(t *testing.T) {
 	const level, hp, exp, moves = monsterAt + 1, monsterAt + 2, monsterAt + 4, monsterAt + 6
 	for name, change := range map[string]map[int]byte{
-		"unknown map":                  {mapAt: 5},
+		"unknown mentor met":           {metAt: 8},
+		"unknown mentor":               {monsterAt + 14: 4},
+		"impossible growth":            {monsterAt + 15: 2},
+		"too many levels with Gou":     {monsterAt + 16: 5, monsterAt + 17: 251},
+		"unknown map":                  {mapAt: 255},
+		"tower before champion":        {mapAt: byte(field.Tower)},
 		"inside a tree":                {xAt: 0, yAt: 0},
 		"on an exit":                   {xAt: 19, yAt: 6},
 		"outside the map":              {xAt: 200},
@@ -248,6 +301,8 @@ func TestImpossibleValuesAreBrokenEvenWithAValidChecksum(t *testing.T) {
 		"cave with one win":            {mapAt: byte(field.Cave), xAt: 11, yAt: 18, winsAt: 1},
 		"hall with two wins":           {mapAt: byte(field.Hall), xAt: 7, yAt: 10, winsAt: 2},
 		"unknown direction":            {facingAt: 4},
+		"rematch before champion":      {winsAt: 0x13},
+		"unknown rematch":              {winsAt: 0x84},
 		"too many wins":                {winsAt: 5},
 		"no party":                     {partyAt: 0},
 		"party of five":                {partyAt: 5},
@@ -319,7 +374,7 @@ func TestOtherVersionIsNotCalledBroken(t *testing.T) {
 	for name, size := range map[string]int{"same size": save.Size, "shorter": 100, "longer": 5000} {
 		t.Run(name, func(t *testing.T) {
 			b := append(save.Encode(start()), make([]byte, 5000)...)[:size]
-			b[versionAt] = 2
+			b[versionAt]++
 			binary.LittleEndian.PutUint16(b[sizeAt:], uint16(size))
 			reseal(b)
 			if _, err := save.Decode(b); !errors.Is(err, save.ErrVersion) {
@@ -345,4 +400,22 @@ func FuzzDecodeNeverPanics(f *testing.F) {
 		}
 		assertSame(t, again, d)
 	})
+}
+
+func TestVersion1RosterLayout(t *testing.T) {
+	b := version1FirstPart(t)
+	d, err := save.Decode(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(d.Roster.Party) != 4 || len(d.Roster.Storage) != 30 || len(d.Record.TriedPairs()) != 300 {
+		t.Fatal("wrong version 1 roster or pair count")
+	}
+	for _, party := range []byte{3, 5} {
+		b[partyAt], b[storageAt] = party, 34-party
+		reseal(b)
+		if _, err := save.Decode(b); err != save.ErrBroken {
+			t.Errorf("party %d, storage %d: got %v, want ErrBroken", party, 34-party, err)
+		}
+	}
 }

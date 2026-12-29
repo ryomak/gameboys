@@ -10,11 +10,11 @@ import (
 	"github.com/ryomak/gameboys/monster/game"
 )
 
-// cartridge は、カートリッジの SRAM の先頭をセーブの置き場所にする。
+// cartridge は、カートリッジの SRAM をセーブの置き場所にする。
 type cartridge struct{}
 
-func (cartridge) Read(dst []byte)  { sram.Read(dst, 0) }
-func (cartridge) Write(src []byte) { sram.Write(0, src) }
+func (cartridge) Read(dst []byte, offset int)  { sram.Read(dst, offset) }
+func (cartridge) Write(offset int, src []byte) { sram.Write(offset, src) }
 
 func main() {
 	for i, c := range game.Palette {

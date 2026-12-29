@@ -269,3 +269,92 @@ func pillarDrawing() drawing {
 			"PkkkkkkkkkkkkkkP",
 	}
 }
+
+func towerFloorDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			's': colorCloudDark,
+			'p': colorCloudMid,
+			'h': colorCloudLight,
+		},
+		dots: "" +
+			"shhhhhhhhhhhhhhs" +
+			"shppppppppppppps" +
+			"shppppppppppppps" +
+			"shppppppppppppps" +
+			"shppppphppppppps" +
+			"shppppphppppppps" +
+			"shpppphhhpppppps" +
+			"shpphhhhhhhpppps" +
+			"shpppphhhpppppps" +
+			"shppppphppppppps" +
+			"shppppphppppppps" +
+			"shppppppppppppps" +
+			"shppppppppppppps" +
+			"shppppppppppppps" +
+			"shppppppppppppps" +
+			"ssssssssssssssss",
+	}
+}
+
+func towerWallDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			'k': colorStoneLine,
+			'd': colorStoneDark,
+			'm': colorStoneMid,
+			'l': colorStoneLight,
+			'y': colorYellowLight,
+		},
+		dots: "" +
+			"lllllllllllllllk" +
+			"mmmmmmmmmmmmmmmd" +
+			"dddddddddddddddd" +
+			"yyyyyyyyyyyyyyyy" +
+			"kkkkkkkkkkkkkkkk" +
+			"mmmmmmmkmmmmmmmk" +
+			"dddddddkdddddddk" +
+			"dddddddkdddddddk" +
+			"kkkkkkkkkkkkkkkk" +
+			"mmmkmmmmmmmkmmmm" +
+			"dddkdddddddkdddd" +
+			"dddkdddddddkdddd" +
+			"kkkkkkkkkkkkkkkk" +
+			"mmmmmmmkmmmmmmmk" +
+			"dddddddkdddddddk" +
+			"kkkkkkkkkkkkkkkk",
+	}
+}
+
+func towerWindowDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			'k': colorStoneLine,
+			'l': colorStoneLight,
+			'b': colorWindow,
+			'v': colorVioletDark,
+			'y': colorYellowLight,
+			'h': colorCloudShine,
+		},
+		dots: "" +
+			"................" +
+			"......kkkk......" +
+			"....kkllllkk...." +
+			"...kllyyyyllk..." +
+			"..klyybbbbyylk.." +
+			"..klybbbhbbylk.." +
+			"..klybbbhbbylk.." +
+			"..klybhhyhhylk.." +
+			"..klybbbhbbylk.." +
+			"..klybbbhbbylk.." +
+			"..klyvhbbbbylk.." +
+			"..klyvvvbvvylk.." +
+			"..klyvvvvvvylk.." +
+			".kllllllllllllk." +
+			".kkkkkkkkkkkkkk." +
+			"................",
+	}
+}

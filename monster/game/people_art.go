@@ -402,3 +402,35 @@ func championFigureDrawing() drawing {
 			"rkkkkkkkkkkkkkkr",
 	}
 }
+
+func yomiFigureDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			'a': colorStoneDark,
+			'k': colorOutline,
+			'w': colorStoneShine,
+			's': colorSkin,
+			'b': colorViolet,
+			'x': colorCrystal,
+			'y': colorHat,
+		},
+		dots: "" +
+			"aaaaakkkkkkaaaaa" +
+			"aaakkwwwwwwkkaaa" +
+			"aakwwwwwwwwwwkaa" +
+			"aakwwwkwwwwwwkaa" +
+			"akwwwsskkwwwwwka" +
+			"akwwsssssskkwwka" +
+			"akwwsksssskswwka" +
+			"akwwsksssskswwka" +
+			"akwsssssssssswka" +
+			"aakwsssssssswkaa" +
+			"aakbkksssskkbkaa" +
+			"akbbbbyxxybbbbka" +
+			"akbsbbbyybbbsbka" +
+			"akkbbbbbbbbbbkka" +
+			"aakbbbbbbbbbbkaa" +
+			"aakkkkkkkkkkkkaa",
+	}
+}
