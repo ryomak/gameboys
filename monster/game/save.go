@@ -61,7 +61,7 @@ func (s saveSlot) decode(backup Backup, buf []byte) (save.Data, error) {
 		return save.Data{}, save.ErrBroken
 	}
 	d, err := save.Decode(buf)
-	if !blank && err == save.ErrNoSave {
+	if err == save.ErrNoSave && (!blank || !save.IsBlank(buf)) {
 		err = save.ErrBroken
 	}
 	return d, err

@@ -186,7 +186,19 @@ func TestUnreadableSaveIsReportedAndANewGameStarts(t *testing.T) {
 		damage func(b []byte)
 		want   string
 	}{
-		"blank header":  {func(b []byte) { clear(b[:12]) }, brokenSaveText},
+		"blank header": {func(b []byte) { clear(b[:12]) }, brokenSaveText},
+		"zeroed legacy header": {func(b []byte) {
+			clear(b[:12])
+			clear(b[stampAt:slotSize])
+		}, brokenSaveText},
+		"erased legacy header": {func(b []byte) {
+			for i := range b[:12] {
+				b[i] = 0xFF
+			}
+			for i := stampAt; i < slotSize; i++ {
+				b[i] = 0xFF
+			}
+		}, brokenSaveText},
 		"broken":        {func(b []byte) { b[100] ^= 1 }, brokenSaveText},
 		"other version": {func(b []byte) { asOtherVersion(b[:save.Size]) }, versionSaveText},
 		"second save without stamp": {func(b []byte) {
