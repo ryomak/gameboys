@@ -33,7 +33,8 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   │   ├── graphics/   # グラフィックス描画
 │   │   ├── input/      # キー入力
 │   │   ├── memory/     # メモリ操作・DMA
-│   │   └── screen/     # 作業用バッファの表示（Mode 4）
+│   │   ├── screen/     # 作業用バッファの表示（Mode 4）
+│   │   └── sram/       # SRAM の読み書き
 │   ├── font/            # 全文字入りの日本語フォント（東雲）と出典
 │   ├── cmd/fontgen/     # common/font のデータを作る道具
 │   ├── math/            # 数学関数（固定小数点演算）
@@ -52,6 +53,7 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   ├── battle/          # モンスターと技のデータ、戦闘の計算
 │   ├── field/           # マップ、移動、出会いの判定
 │   ├── fusion/          # 合成の規則と記録
+│   ├── save/            # セーブ用のバイト列への変換と復元
 │   ├── font/            # 使う文字だけのフォント（make font で生成）
 │   ├── target/          # TinyGoのビルド設定（スタックの配置）
 │   ├── go.mod
@@ -222,6 +224,7 @@ make help  # ヘルプ表示
 - **gba/input**: キー入力処理
 - **gba/memory**: DMA転送、メモリ操作
 - **gba/screen**: 作業用バッファの表示（Mode 4）
+- **gba/sram**: カートリッジの SRAM の読み書き
 - **gba/timer**: タイマーでフレーム数を数える
 - **font**: 全文字入りの12ドット日本語フォント（東雲フォント）
 - **math**: 固定小数点演算、ベクトル、乱数
@@ -307,6 +310,7 @@ GAMES = demo your-game
 - **[common-design.md](docs/common-design.md)**: 共通ライブラリの設計
 - **[mode4-work-buffer.md](docs/mode4-work-buffer.md)**: Mode 4 の書き込み単位と作業用バッファ
 - **[mgba-scripting.md](docs/mgba-scripting.md)**: mGBA のスクリプト仕様と実測結果
+- **[sram.md](docs/sram.md)**: SRAM へのセーブの仕様と、読み書きの決まり
 
 ## ビルド方法
 

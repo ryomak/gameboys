@@ -142,6 +142,12 @@ import "github.com/ryomak/gameboys/common/gba/memory"
 memory.DMA3Fill16(unsafe.Pointer(&buffer), 0, len(buffer))
 ```
 
+### gba/sram
+カートリッジの SRAM の読み書き。仕様は [`docs/sram.md`](../docs/sram.md) を参照
+
+**主な機能:**
+- `Read(dst, offset)`、`Write(offset, src)` - 1バイトずつ読み書きする。範囲は `Size`（32 KB）に収める
+
 ### gba/timer
 ハードウェアのタイマーで時間を数える
 
