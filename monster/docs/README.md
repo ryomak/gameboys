@@ -727,9 +727,14 @@ TinyGo 0.39.0 の `gameboy-advance` で使えるスタックは、実質 1KB し
 
 ### ライバルを足すとき
 
-1. `field/map.go` に人の絵の `Tile` と、`Spot` を足す。`field/maps.go` に置き、絵を `game/people_art.go` に書いて、`game/field_art.go` の `newTerrains` に足す。草の上に立つ人なら `grassy` にも足す
-2. `game/rival.go` の `rivalID` と `rivals` に足す。`rivalID` では `champion` より前に置く。前にいる全員に勝つことが、王者の間に入る条件になる。名前は、戦闘の文章が1ページに収まるよう2文字にする
-3. `game/town.go` の `examine` から `talkTo` を呼ぶ。先へ進む条件にするなら、`blocked` に足す
+草原のナギのように[16×32画素の立ち絵](people-art.md)を使うときは、足元の地形と人物の原画を別々に登録する。現在はマップごとに `mapTiles.person` が1枚だけあり、同じマップで `standingPerson` に該当する全員が1種類の立ち絵を共有する。
+
+1. [`field/map.go`](../field/map.go) に人物の `Tile` と会話用の `Spot` を足し、`tileOf` で地図の文字を `Tile` に対応付ける。ナギは `1` が `GrasslandRivalFigure` に対応する。[`field/maps.go`](../field/maps.go) の `Grassland` では、`rows` の (27, 11) に `1` を置き、`spots` に `{27, 11, GrasslandRival}` を登録する
+2. [`game/field_art.go`](../game/field_art.go) の `newTerrains` に足元の地形を登録する。草の上に立つナギは `field.GrasslandRivalFigure: {patterns: grassPatterns()}` とし、道や水との境目も草として描くために同じ `Tile` を `grassy` に加える
+3. [`game/people_art.go`](../game/people_art.go) の `grasslandRivalFigureDrawing` を例に、`person` で横16文字×32行の原画を用意する。透過部分は `.` にする
+4. [`game/terrain.go`](../game/terrain.go) の `standingPerson` に人物の `Tile` を加え、`newMapTiles` の対象マップの分岐で原画を設定する。ナギは `case field.Grassland:` で `built.person = grasslandRivalFigureDrawing().image()` とする。起動時に原画の上16行を北隣のマス (27, 10) に、下16行を足元のマス (27, 11) に重ねる
+5. `game/rival.go` の `rivalID` と `rivals` に足す。`rivalID` では `champion` より前に置く。前にいる全員に勝つことが、王者の間に入る条件になる。名前は、戦闘の文章が1ページに収まるよう2文字にする
+6. `game/town.go` の `examine` から `talkTo` を呼ぶ。先へ進む条件にするなら、`blocked` に足す
 
 描画と表示の仕様は [`docs/mode4-work-buffer.md`](../../docs/mode4-work-buffer.md) にある。
 
