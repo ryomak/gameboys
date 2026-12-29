@@ -149,12 +149,39 @@ func TestEverySpeciesAndMoveCanBeSaved(t *testing.T) {
 	}
 }
 
-// testdata/v1.bin は、版 1 で full を変換したもの。これが読めなくなる変更では、版の番号を上げる。
-func TestSaveWrittenByVersion1StillLoads(t *testing.T) {
+func TestVersion1ChampionIsUnsupported(t *testing.T) {
 	b, err := os.ReadFile("testdata/v1.bin")
 	if err != nil {
 		t.Fatal(err)
 	}
+	if _, err := save.Decode(b); err != save.ErrVersion {
+		t.Fatalf("champion: got %v, want ErrVersion", err)
+	}
+	b[winsAt] |= 0x50
+	reseal(b)
+	if _, err := save.Decode(b); err != save.ErrVersion {
+		t.Fatalf("rematches: got %v, want ErrVersion", err)
+	}
+	b[partyAt] = 0
+	reseal(b)
+	if _, err := save.Decode(b); err != save.ErrBroken {
+		t.Fatalf("invalid party: got %v, want ErrBroken", err)
+	}
+}
+
+func version1FirstPart(t *testing.T) []byte {
+	t.Helper()
+	b, err := os.ReadFile("testdata/v1.bin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b[winsAt] = byte(save.BeatForestRival)
+	reseal(b)
+	return b
+}
+
+func TestSaveWrittenByVersion1StillLoads(t *testing.T) {
+	b := version1FirstPart(t)
 	got, err := save.Decode(b)
 	if err != nil {
 		t.Fatal(err)
@@ -168,11 +195,8 @@ func TestSaveWrittenByVersion1StillLoads(t *testing.T) {
 		&battle.Dokiwani, &battle.Nijitobi, &battle.Okakujira, &battle.Noroshika,
 	}
 	want := fullWithSpecies(t, v1Species)
-	assertSame(t, got, want)
-
 	want.Wins = save.BeatForestRival
-	b[winsAt] = byte(want.Wins)
-	reseal(b)
+	assertSame(t, got, want)
 	got, err = save.Decode(append(b, make([]byte, save.Size-len(b))...))
 	if err != nil {
 		t.Fatal(err)
@@ -379,10 +403,7 @@ func FuzzDecodeNeverPanics(f *testing.F) {
 }
 
 func TestVersion1RosterLayout(t *testing.T) {
-	b, err := os.ReadFile("testdata/v1.bin")
-	if err != nil {
-		t.Fatal(err)
-	}
+	b := version1FirstPart(t)
 	d, err := save.Decode(b)
 	if err != nil {
 		t.Fatal(err)

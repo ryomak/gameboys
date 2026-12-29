@@ -61,6 +61,9 @@ func Decode(b []byte) (Data, error) {
 	if !ok || !d.valid() {
 		return Data{}, ErrBroken
 	}
+	if v == 1 && d.Wins == BeatChampion {
+		return Data{}, ErrVersion
+	}
 	return d, nil
 }
 
