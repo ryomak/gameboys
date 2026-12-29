@@ -32,10 +32,10 @@ func newResponder(c config, logger *log.Logger) responder {
 	case modeRoundtrip:
 		return roundtripResponder(logger)
 	case modeFake:
-		return storyResponder(author{newFake(c.fakeDelay, c.fakeResults, logger), c.timeout, logger})
+		return newTeller(author{newFake(c.fakeDelay, c.fakeResults, logger), c.timeout, logger}, c.prefetch).respond
 	default:
-		logger.Printf("モデル=%s 待ち時間の上限=%v", c.model, c.timeout)
-		return storyResponder(author{newClaude(c.key, c.model, c.effort), c.timeout, logger})
+		logger.Printf("モデル=%s 待ち時間の上限=%v 先読み=%t", c.model, c.timeout, c.prefetch)
+		return newTeller(author{newClaude(c.key, c.model, c.effort), c.timeout, logger}, c.prefetch).respond
 	}
 }
 

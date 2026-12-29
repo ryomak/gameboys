@@ -29,6 +29,22 @@ type Request struct {
 	Ending engine.Ending // engine が決めた結末の種類。結末の依頼でだけ要り、場面の依頼では空
 }
 
+// NextRequest は、state の次の場面か、終わっていれば結末を求める依頼を返す。events は終えた場面の要約。
+// ゲームと storyd の先読みが同じ依頼を作れるよう、どちらもこれを使う。Number は呼び出し側が付ける。
+func NextRequest(play uint32, state engine.State, events []string) Request {
+	r := Request{
+		Play: play, Stage: state.Stage(), Scene: state.SceneNumber(),
+		Health: state.Health(), Trust: state.Trust(), Items: state.Items(), Events: events,
+	}
+	if kind, ok := state.Ending(); ok {
+		r.Scene, r.Ending = EndingScene, kind
+	}
+	if journey := state.Journey(); len(journey) > 0 {
+		r.Last = journey[len(journey)-1].Choice
+	}
+	return r
+}
+
 // Reply は依頼への応答。Play と Number は依頼と同じ値にする。
 type Reply struct {
 	Play   uint32

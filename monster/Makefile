@@ -45,6 +45,13 @@ quick:
 font:
 	cd ../tools/fontgen && GOWORK=off go run . -game $(CURDIR) -out $(CURDIR)/font/font.go
 
+# 画面と絵を PNG に書き出す。ディレクトリは PREVIEW で変えられる
+PREVIEW = $(CURDIR)/../bin/preview
+
+.PHONY: preview
+preview:
+	cd ../tools/artpreview && GOWORK=off go run . -out $(abspath $(PREVIEW))
+
 # クリーンアップ
 .PHONY: clean
 clean:
@@ -71,6 +78,7 @@ help:
 	@echo "  make run      - Build and run with mGBA emulator"
 	@echo "  make quick    - Quick build (no optimization)"
 	@echo "  make font     - Regenerate the font from the characters used in the game"
+	@echo "  make preview  - Write the screens and pictures as PNG files"
 	@echo "  make clean    - Remove built files"
 	@echo "  make size     - Show ROM size"
 	@echo "  make help     - Show this help message"

@@ -32,6 +32,11 @@ func New(stage Stage) State {
 	return State{stage: stage, health: StartHealth, trust: StartTrust}
 }
 
+// Resume は、途中まで進んだ物語の状態を返す。journey は、終えた場面の出来事を最初から順に並べたもの。
+func Resume(stage Stage, health, trust int32, items []string, journey []Event) State {
+	return State{stage: stage, health: health, trust: trust, items: slices.Clone(items), journey: slices.Clone(journey)}
+}
+
 func (s State) Stage() Stage  { return s.stage }
 func (s State) Health() int32 { return s.health }
 func (s State) Trust() int32  { return s.trust }
