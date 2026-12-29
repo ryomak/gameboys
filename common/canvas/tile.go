@@ -34,13 +34,7 @@ func (c *Canvas) DrawTile(t *Tile, x, y int) {
 		copyRows(&screen[top*Width/4+left], &t[(top-y)*tileWords], bottom-top)
 		return
 	}
-	for row := top; row < bottom; row++ {
-		src := t[(row-y)*tileWords+left-x>>2:]
-		dst := screen[row*Width/4+left : row*Width/4+right]
-		for i := range dst {
-			dst[i] = src[i]
-		}
-	}
+	copyPart(&screen[top*Width/4+left], &t[(top-y)*tileWords+left-x>>2], right-left, bottom-top)
 }
 
 // copyRows は、全幅が画面に収まるタイルを rows 行（1以上）写す。
@@ -57,5 +51,21 @@ func copyRows(dst, src *uint32, rows int) {
 		}
 		d = (*[tileWords]uint32)(unsafe.Add(unsafe.Pointer(d), Width))
 		s = (*[tileWords]uint32)(unsafe.Add(unsafe.Pointer(s), TileSize))
+	}
+}
+
+// copyPart は、画面の左右の端にかかるタイルの、words 語（1以上）の幅を rows 行（1以上）写す。
+// 横に歩くと毎回通るので、copyRows と同じ理由で、範囲は呼び出し側で1回だけ確かめる。
+func copyPart(dst, src *uint32, words, rows int) {
+	d, s := unsafe.Pointer(dst), unsafe.Pointer(src)
+	for {
+		for i := words*4 - 4; i >= 0; i -= 4 {
+			*(*uint32)(unsafe.Add(d, i)) = *(*uint32)(unsafe.Add(s, i))
+		}
+		rows--
+		if rows == 0 {
+			return
+		}
+		d, s = unsafe.Add(d, Width), unsafe.Add(s, TileSize)
 	}
 }

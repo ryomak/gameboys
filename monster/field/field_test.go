@@ -12,7 +12,7 @@ func at(id MapID, x, y int, facing Direction) Walker {
 }
 
 func TestMapsAreRectanglesClosedExceptAtExits(t *testing.T) {
-	for id := MapID(0); id < mapCount; id++ {
+	for id := MapID(0); id < MapCount; id++ {
 		m := id.Get()
 		width, height := m.Size()
 		if width < 15 || height < 10 {
@@ -223,7 +223,7 @@ func TestCaveEncountersAreRarerThanThoseInTallGrass(t *testing.T) {
 
 func TestAreasTogetherHaveExactlySixteenWildSpecies(t *testing.T) {
 	wild := map[*battle.Species]bool{}
-	for id := MapID(0); id < mapCount; id++ {
+	for id := MapID(0); id < MapCount; id++ {
 		for _, w := range id.Get().wilds {
 			wild[w.species] = true
 		}
@@ -318,7 +318,7 @@ func reachable() (cells map[Position]bool, spots map[Spot]bool) {
 
 func TestEveryWalkableCellCanBeReachedFromTheStart(t *testing.T) {
 	cells, _ := reachable()
-	for id := MapID(0); id < mapCount; id++ {
+	for id := MapID(0); id < MapCount; id++ {
 		m := id.Get()
 		width, height := m.Size()
 		for y := 0; y < height; y++ {
