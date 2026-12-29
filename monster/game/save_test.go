@@ -40,8 +40,8 @@ func TestSaveLoadsExactlyWhereTheWayIsOpen(t *testing.T) {
 			}
 		}
 	}
-	if maps <= int(field.Tower) {
-		t.Errorf("only %d maps were checked", maps)
+	if maps != int(field.MapCount) {
+		t.Errorf("checked %d maps, want %d", maps, field.MapCount)
 	}
 }
 

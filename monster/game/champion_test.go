@@ -59,6 +59,14 @@ func TestTheHallOpensOnlyAfterDefeatingAllThreeRivals(t *testing.T) {
 	}
 }
 
+func TestTalkingToDefeatedChampionKeepsWalking(t *testing.T) {
+	g := newChallenger(t)
+	g.defeated[champion], g.partTwo = true, true
+	g.walker = field.Walker{Position: rivalSpots[champion].at, Facing: field.Up}
+	play(t, g, pressA)
+	checkWalkingAt(t, g, rivalSpots[champion].at)
+}
+
 func TestDefeatingTheChampionShowsTheEndingAndReturnsToTheTitle(t *testing.T) {
 	g := newChallenger(t)
 	meetRival(t, g, champion)

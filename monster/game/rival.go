@@ -25,7 +25,7 @@ type rival struct {
 	team      []teammate
 	challenge []string // 戦う前
 	defeat    []string // 負けたとき
-	farewell  []string // 負けたあとに話しかけられたとき。王者には、エンディングのあとに会えないので、ない
+	farewell  []string // 負けたあとに話しかけられたとき
 }
 
 // teammate は、ライバルの手持ちの1匹。先に書いた順に出る。
@@ -110,10 +110,9 @@ func (r rival) party() []battle.Monster {
 // talkTo は、id に話しかける。まだ勝っていなければ、話のあとに戦う。
 func (g *Game) talkTo(id rivalID) {
 	if g.defeated[id] {
-		if id == champion {
-			return
+		if lines := rivals[id].farewell; len(lines) > 0 {
+			g.announce(lines...)
 		}
-		g.announce(rivals[id].farewell...)
 		return
 	}
 	g.challenger = id
