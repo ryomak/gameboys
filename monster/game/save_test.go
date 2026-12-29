@@ -185,6 +185,11 @@ func TestUnreadableSaveIsReportedAndANewGameStarts(t *testing.T) {
 		}
 		play(t, g, pressStart, release)
 		pick(t, g, saveItem)
+		play(t, g, pressA, release)
+		if m.data != before || m.writes != 0 {
+			t.Fatalf("%s: default choice overwrote unreadable save", name)
+		}
+		pick(t, g, saveItem)
 		play(t, g, pressB, release, pressB, release)
 		if m.data != before || m.writes != 0 {
 			t.Fatal("unreadable save changed without confirmation")
@@ -384,6 +389,32 @@ func TestContinueFallsBackToPreviousSave(t *testing.T) {
 			}
 		}
 		g = again
+	}
+}
+
+func TestContinueWithMissingFirstSlotStamp(t *testing.T) {
+	m := &memory{}
+	g := veteran(t, m)
+	for i := 0; i < 4; i++ {
+		g.money++
+		assertContains(t, saveGame(t, g), "セーブした")
+	}
+	for _, fill := range []byte{0, 0xFF} {
+		damaged := &memory{data: m.data}
+		for i := stampAt; i < slotSize; i++ {
+			damaged.data[i] = fill
+		}
+		again := New(damaged)
+		play(t, again, pressA, release)
+		if again.scene != walkScene || again.money != g.money {
+			t.Errorf("stamp filled with %02x: got %d coins, want %d", fill, again.money, g.money)
+			continue
+		}
+		again.money++
+		assertContains(t, saveGame(t, again), "セーブした")
+		if !bytes.Equal(damaged.data[slotSize:], m.data[slotSize:]) {
+			t.Errorf("stamp filled with %02x: overwrote the latest valid save", fill)
+		}
 	}
 }
 

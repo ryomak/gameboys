@@ -67,8 +67,9 @@ func (s saveSlot) decode(backup Backup, buf []byte) (save.Data, error) {
 
 func (g *Game) loadSave() (save.Data, error) {
 	a, b := g.readSlot(0), g.readSlot(slotSize)
-	// 2世代は必ず連続する。255 の次は 0。
-	if b.generation() == a.generation()+1 {
+	// 先頭の印が消えると従来形式と区別できないため、後半を先に検査する。
+	// 両方に印があれば世代は連続する。255 の次は 0。
+	if a.stamp == [3]byte{} || b.generation() == a.generation()+1 {
 		a, b = b, a
 	}
 	buf := make([]byte, save.Size)
