@@ -13,7 +13,8 @@ local SELF = 16
 local CAPACITY = 20
 local OUT_LEN = 24
 local IN_LEN = 28
-local DATA = 32
+local LINK = 32
+local DATA = 36
 
 local base = nil
 local conn = nil
@@ -120,5 +121,8 @@ callbacks:add("frame", function()
 	end
 	if base and conn then
 		sendFromGame()
+	end
+	if base and conn then
+		emu:write32(base + LINK, 1)
 	end
 end)

@@ -2,7 +2,7 @@
 
 補助プログラム storyd が、ゲームからの依頼を Claude API に渡し、検証した場面と結末を返します。
 依頼と応答の形式は [`messages.md`](messages.md)、起動の実装は `story/cmd/storyd` にあります。
-ゲームの画面からは、まだ依頼を送りません。
+ゲームとつなぐ手順は [`README.md`](README.md) にあります。
 
 ## 起動
 
@@ -23,7 +23,7 @@ make -C story storyd STORYD_FLAGS="-model claude-sonnet-5-6 -timeout 30s"
 | `-mode` | `claude` | `claude`、`fake`、`roundtrip`（往復確認の相手） |
 | `-model` | `claude-opus-5-6` | 呼ぶモデル名 |
 | `-effort` | `low` | 考える深さ。対応していないモデルでは `-effort=` で空にする |
-| `-timeout` | `1m` | 1つの依頼の待ち時間の上限。SDK の自動の再試行も含む |
+| `-timeout` | `1m` | 1つの依頼の待ち時間の上限。SDK の自動の再試行も含む。ゲームが待つ上限（約70秒）より短くする |
 | `-port` | `8765` | 待ち受けるポート番号。`bridge.lua` の `PORT` と合わせる |
 
 ## 偽物の AI

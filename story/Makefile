@@ -79,6 +79,19 @@ run-roundtrip: build-roundtrip
 		exit 1; \
 	fi
 
+# 補助プログラムとつなぐ Lua を付けて実行（--script は mGBA 0.11.0 以上が必要）
+.PHONY: run-ai
+run-ai: build
+	@echo "Running $(GAME_NAME) with the bridge to storyd..."
+	@if command -v mgba-qt >/dev/null 2>&1; then \
+		mgba-qt --script $(BRIDGE) $(OUTPUT); \
+	elif command -v mgba >/dev/null 2>&1; then \
+		mgba --script $(BRIDGE) $(OUTPUT); \
+	else \
+		echo "Error: mGBA not found. Please install mGBA."; \
+		exit 1; \
+	fi
+
 # クイックビルド（最適化なし、高速コンパイル）
 .PHONY: quick
 quick:
@@ -116,6 +129,7 @@ help:
 	@echo "  make storyd-fake - Start the helper program with a free fake AI"
 	@echo "  make storyd-roundtrip - Start the helper program for run-roundtrip"
 	@echo "  make run      - Build and run with mGBA emulator"
+	@echo "  make run-ai   - Build and run with the bridge to storyd (mGBA 0.11.0+ and Lua)"
 	@echo "  make run-roundtrip - Check the link to storyd (mGBA 0.11.0+ and Lua)"
 	@echo "  make quick    - Quick build (no optimization)"
 	@echo "  make clean    - Remove built files"
