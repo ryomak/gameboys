@@ -62,6 +62,77 @@ func TestHeroStandsBehindTheTreeToTheSouthAndInFrontOfTheTreeToTheNorth(t *testi
 	}
 }
 
+// 木の前後は、主人公と根元のマスの上端を比べて決まる。歩く途中の位置でも、画素ごとにそうなることを確かめる。
+func TestLeavesHideTheHeroBetweenCells(t *testing.T) {
+	const size = canvas.TileSize
+	g := newWalk(t)
+	hiddenOn := [field.DirectionCount]int{}
+	for _, id := range grassMaps {
+		m, tiles := id.Get(), &g.art.maps[id]
+		width, height := m.Size()
+		// inFront は、マップの画素 (x, y) に、上端が heroY の主人公より手前の葉があるかを返す。
+		inFront := func(x, y, heroY int) bool {
+			for row := 0; row < height; row++ {
+				for column := 0; column < width; column++ {
+					shape := tiles.treeAt(column, row)
+					dx, dy := x-(column*size-size/2), y-(row*size-size)
+					if shape != noTree && row*size > heroY && dx >= 0 && dx < 2*size && dy >= 0 && dy < 2*size &&
+						g.art.trees[shape].Pix[dy*2*size+dx] != colorNone {
+						return true
+					}
+				}
+			}
+			return false
+		}
+		check := func(x, y int, d field.Direction, left int) {
+			g.walker.Position, g.walker.Facing, g.walkLeft = field.Position{Map: id, X: x, Y: y}, d, left
+			dx, dy := d.Delta()
+			heroX, heroY := x*size-dx*left, y*size-dy*left
+			cameraX, cameraY := scroll(heroX, canvas.Width, width*size), scroll(heroY, canvas.Height, height*size)
+			screen := render(g)
+			for i, hero := range g.art.hero[d].Pix {
+				px, py := heroX+i%size, heroY+i/size
+				tile := tiles.at(px/size, py/size)
+				want := uint8(tile[(py%size)*size/4+px%size/4] >> (px % 4 * 8))
+				if hero != colorNone {
+					if inFront(px, py, heroY) {
+						hiddenOn[d]++
+					} else {
+						want = hero
+					}
+				}
+				if got := screen[(py-cameraY)*canvas.Width+px-cameraX]; got != want {
+					t.Errorf("map %d, %d pixels before (%d, %d) facing %d: color %d at pixel (%d, %d) of the hero, want %d",
+						id, left, x, y, d, got, i%size, i/size, want)
+					return
+				}
+			}
+		}
+		for y := 0; y < height; y++ {
+			for x := 0; x < width; x++ {
+				if !m.At(x, y).Walkable() {
+					continue
+				}
+				for d := field.Direction(0); d < field.DirectionCount; d++ {
+					dx, dy := d.Delta()
+					fromX, fromY := x-dx, y-dy
+					if fromX < 0 || fromX >= width || fromY < 0 || fromY >= height || !m.At(fromX, fromY).Walkable() {
+						continue
+					}
+					for left := walkSpeed; left < size; left += walkSpeed {
+						check(x, y, d, left)
+					}
+				}
+			}
+		}
+	}
+	for d, hidden := range hiddenOn {
+		if hidden == 0 {
+			t.Errorf("no leaves hid the hero while walking in direction %d", d)
+		}
+	}
+}
+
 func TestLeavesDoNotHideWhatTheCellIs(t *testing.T) {
 	const size = canvas.TileSize
 	g := newWalk(t)

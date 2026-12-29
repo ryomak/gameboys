@@ -38,7 +38,7 @@ func newTerrains() [field.TileCount]terrain {
 			sides: tallGrassSides(), corner: tallGrassCorner(),
 			meets: func(t field.Tile) bool { return t != field.TallGrass },
 		}},
-		field.Tree:                 {patterns: grassPatterns()[:1]},
+		field.Tree:                 {patterns: grassPatterns()[:1]}, // 木の重なりとの組み合わせで絵が増え、EWRAM と起動時間を使うので、1種類に絞る
 		field.Water:                {patterns: waterPatterns(), edge: &edge{sides: waterSides(), corner: waterCorner(), meets: grassy}},
 		field.Roof:                 {patterns: []drawing{roofDrawing()}},
 		field.Wall:                 {patterns: []drawing{wallDrawing()}},
