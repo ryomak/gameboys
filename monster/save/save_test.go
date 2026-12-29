@@ -20,10 +20,10 @@ const sramSize = 32 * 1024
 
 // full は、保存する項目がどれも上限まで埋まった状態を返す。
 func full(t *testing.T) save.Data {
-	return fullWithSpecies(t, battle.AllSpecies(), 378)
+	return fullWithSpecies(t, battle.AllSpecies())
 }
 
-func fullWithSpecies(t *testing.T, all []*battle.Species, pairs int) save.Data {
+func fullWithSpecies(t *testing.T, all []*battle.Species) save.Data {
 	t.Helper()
 	d := save.Data{
 		Bag:      battle.Bag{battle.CatchBell: battle.MaxItems, battle.HealBerry: 1, battle.CureHerb: 50},
@@ -56,6 +56,7 @@ func fullWithSpecies(t *testing.T, all []*battle.Species, pairs int) save.Data {
 			d.Record = d.Record.Try(all[i], all[j])
 		}
 	}
+	pairs := len(all) * (len(all) + 1) / 2
 	if n := len(d.Record.TriedPairs()); n != pairs {
 		t.Fatalf("%d pairs tried, want %d", n, pairs)
 	}
@@ -154,7 +155,15 @@ func TestSaveWrittenByVersion1StillLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertSame(t, got, fullWithSpecies(t, battle.AllSpecies()[:24], 300))
+	v1Species := []*battle.Species{
+		&battle.Hidaneko, &battle.Shizukurage, &battle.Tsutamaru,
+		&battle.Soyosuzume, &battle.Tsuchikoron, &battle.Watapoko,
+		&battle.Akarimushi, &battle.Kasagaeru, &battle.Soramonga, &battle.Nehorimogu, &battle.Nemuridake,
+		&battle.Hiuchigame, &battle.Tsuyuimori, &battle.Kodamamori, &battle.Kirayadori, &battle.Kokedaruma,
+		&battle.Mokuhitsuji, &battle.Sunafukuro, &battle.Yugedanuki, &battle.Hanajishi,
+		&battle.Dokiwani, &battle.Nijitobi, &battle.Okakujira, &battle.Noroshika,
+	}
+	assertSame(t, got, fullWithSpecies(t, v1Species))
 }
 
 func TestBlankMemoryIsNoSave(t *testing.T) {
