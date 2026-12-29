@@ -257,6 +257,7 @@ func TestInputsAloneLeadFromTheTitleToTheEnding(t *testing.T) {
 			}
 			p.tap(pressA)
 			p.tap(pressA)
+			p.hear()
 
 			p.train(field.Grassland, 8)
 			p.challenge(field.Grassland, field.GrasslandRival, nagi, field.Grassland)

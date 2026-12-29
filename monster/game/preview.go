@@ -154,7 +154,7 @@ func terrainPictures(name string, t *terrain) []Picture {
 // previewWalk は、最初の候補を相棒に選び、町に立った状態を返す。
 func previewWalk() *Game {
 	g := New()
-	for i := 0; i < 3; i++ {
+	for g.scene != walkScene {
 		g.Update(Input{Confirm: true})
 	}
 	return g
