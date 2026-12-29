@@ -53,6 +53,7 @@ func (g *Game) arrive() {
 	walker, wild, met := g.walker.Arrive(g.rng)
 	g.walker = walker
 	if met {
+		g.record = g.record.Find(wild.Species)
 		g.fight = newFight(battle.NewWildBattle(g.roster.Party, wild, g.bag, g.roster.HasRoom()))
 		g.scene = battleScene
 		g.asked = Input{}

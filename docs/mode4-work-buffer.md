@@ -32,13 +32,26 @@ TinyGo の GBA 用の設定（[gameboy-advance.ld](https://github.com/tinygo-org
 
 | 種類 | 場所 |
 |---|---|
-| スタック（3KB）、パッケージ変数（`.data`、`.bss`） | IWRAM（32KB から割り込み用の 96 バイトを引いた分） |
+| スタック（[後述](#スタックの制約)）、パッケージ変数（`.data`、`.bss`） | IWRAM（32KB から割り込み用の 96 バイトを引いた分） |
 | ヒープ | EWRAM（256KB） |
 
 作業用バッファは IWRAM に入らないので、`canvas.New` を `main` の中で1回だけ呼び、ヒープに置いて使い回す。パッケージ変数の初期値で呼ぶと、静的な変数になって IWRAM に置かれ、リンクが `will not fit in region 'iwram'` で失敗する。
 
-確かめるには、ゲームのディレクトリで次を実行し、`ram` の合計が 38,400 バイトより十分に小さいことを見る。
+確かめるには、ゲームのディレクトリで次を実行し、`ram` の合計が 38,400 バイトより十分に小さいことを見る。`-target` には、そのゲームの `Makefile` の `TARGET` と同じ値を渡す。`monster` は `target/monster.json` を使う。
 
 ```bash
 tinygo build -o /tmp/game.elf -target=gameboy-advance -opt=z -size=full .
 ```
+
+### スタックの制約
+
+標準の `gameboy-advance` は、スタック用に 3KB（割り込み用 1KB、通常用 2KB）を取るが、通常のスタックとして安全に使えるのは実質 1KB しかない。スタックは番地の小さいほうへ伸びるのに、始まり（`_stack_top`）が領域の終わりではなく、IWRAM の先頭から 1KB の所（`0x03000400`）に置かれるため。
+
+1KB を超えると IWRAM の手前にあふれ、EWRAM の末尾にある GC の管理表を壊す。エラーは出ず、しばらく遊んだあとに画面が止まることがある。
+
+| ゲーム | `-target` | 通常のスタック |
+|---|---|---|
+| `monster` | `target/monster.json` | 16KB |
+| 標準の設定を使うゲーム | `gameboy-advance` | 実質 1KB |
+
+標準の設定のゲームで原因の分からない停止が起きたら、まずスタックを疑う。直し方は `monster/target/monster.ld` にある。

@@ -22,6 +22,7 @@ var (
 		"ようこそ！\nここは、旅のしたくをする町だよ。",
 		"ハートの看板は休み所。\nモンスターが元気になるよ。\nお金はいらない。",
 		"コインの看板は道具屋。\n足あとの看板は預かり所だよ。",
+		"星の看板は合成所。\n2匹を合わせて、\n新しい1匹を生み出せるよ。",
 		"STARTでメニューを開くと、\n手持ちと道具を確かめられるよ。",
 	}
 	gateGuide = [...]string{
@@ -39,6 +40,8 @@ func (g *Game) examine() {
 		g.openShop()
 	case field.StorageHouse:
 		g.openStorage()
+	case field.FusionHouse:
+		g.openFusion()
 	case field.TownGuide:
 		g.announce(townGuide[:]...)
 	case field.GateGuide:

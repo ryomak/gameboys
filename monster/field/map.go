@@ -18,6 +18,7 @@ const (
 	RestSign
 	ShopSign
 	StorageSign
+	FusionSign
 	Villager
 	TileCount
 )
@@ -68,6 +69,7 @@ const (
 	RestHouse         // 手持ちを回復する
 	ItemShop          // 道具を買う
 	StorageHouse      // モンスターを預ける
+	FusionHouse       // モンスターを合成する
 	TownGuide         // 町の施設の案内
 	GateGuide         // 草原の案内
 )
@@ -124,6 +126,8 @@ func tileOf(symbol byte) Tile {
 		return ShopSign
 	case 'K':
 		return StorageSign
+	case 'F':
+		return FusionSign
 	case 'V':
 		return Villager
 	}

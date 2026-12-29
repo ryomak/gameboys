@@ -3,7 +3,8 @@
 GAME_NAME = monster
 OUTPUT = ../bin/$(GAME_NAME).gba
 TINYGO = tinygo
-TARGET = gameboy-advance
+# スタックの配置を直した gameboy-advance。理由は target/monster.ld にある
+TARGET = target/monster.json
 MAIN = .
 
 # デフォルトターゲット

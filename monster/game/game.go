@@ -8,6 +8,7 @@ import (
 	"github.com/ryomak/gameboys/common/text"
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
+	"github.com/ryomak/gameboys/monster/fusion"
 	"github.com/ryomak/gameboys/monster/roster"
 )
 
@@ -44,6 +45,7 @@ type Game struct {
 	roster   roster.Roster
 	bag      battle.Bag
 	money    int
+	record   fusion.Record // 見つけた種類と、試した合成
 
 	walker   field.Walker
 	heading  field.Direction // 最後に押した向き

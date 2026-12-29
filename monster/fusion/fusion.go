@@ -45,11 +45,16 @@ func total(s battle.Stats) int {
 	return s.MaxHP + s.Attack + s.Defense + s.Speed
 }
 
+// ChildLevel は、a と b から生まれる個体のレベルを返す。親の平均で、小数点以下は切り捨てる。
+func ChildLevel(a, b battle.Monster) int {
+	return (a.Level + b.Level) / 2
+}
+
 // Child は、a と b から生まれる個体を返す。moveA と moveB は、それぞれの親から受け継ぐ技。
-// レベルは親の平均（切り捨て）、HP は満タンになる。
+// レベルは ChildLevel、HP は満タンになる。
 // 技は、受け継いだ技のあとに、種類の最初の技を MaxMoves まで足す。同じ技は1つにまとめる。
 func Child(a, b battle.Monster, moveA, moveB battle.Move) battle.Monster {
-	child := battle.NewMonster(Result(a.Species, b.Species), (a.Level+b.Level)/2)
+	child := battle.NewMonster(Result(a.Species, b.Species), ChildLevel(a, b))
 	own := child.Moves
 	child.Moves = []battle.Move{moveA}
 	for _, m := range append([]battle.Move{moveB}, own...) {
