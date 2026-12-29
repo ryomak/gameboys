@@ -1,5 +1,10 @@
 package game
 
+import (
+	"github.com/ryomak/gameboys/common/canvas"
+	"github.com/ryomak/gameboys/monster/field"
+)
+
 func person(dots string) drawing {
 	return drawing{width: 16, height: 32, dots: dots, colors: &symbolColors{
 		'k': colorOutline, 'h': colorHair, 'H': colorTrunk, 't': colorCreamDark,
@@ -9,6 +14,37 @@ func person(dots string) drawing {
 		'b': colorBlueDark, 'B': colorBlueMid, 'L': colorBlueLight,
 		'd': colorStoneDark, 'D': colorStoneMid,
 	}}
+}
+
+func (art *fieldArt) initHero() {
+	const front = hat + face + jacket
+	const rear = hat + back + pack
+	art.endingHero = endingHeroDrawing().image()
+	art.hero[field.Down] = person(front + boots).image()
+	art.hero[field.Up] = person(rear + boots).image()
+	art.hero[field.Right] = person(profile + sideJacket + sideBoots).image()
+	art.hero[field.Left] = mirrored(art.hero[field.Right])
+	art.steps[field.Down] = [2]canvas.Image{
+		person(front + stride).image(),
+		person(front + otherStride).image(),
+	}
+	art.steps[field.Up] = [2]canvas.Image{
+		person(rear + stride).image(),
+		person(rear + otherStride).image(),
+	}
+	art.steps[field.Right] = [2]canvas.Image{
+		person(profile + armBack + sideForward).image(),
+		person(profile + armForward + sideBack).image(),
+	}
+	for i, img := range art.steps[field.Right] {
+		art.steps[field.Left][i] = mirrored(img)
+	}
+}
+
+func mirrored(img canvas.Image) canvas.Image {
+	img.Pix = append([]uint8(nil), img.Pix...)
+	mirror(img)
+	return img
 }
 
 const hat = "" +
@@ -168,6 +204,38 @@ const sideBack = "" +
 	"kRRk.....krrrk.." +
 	".kRrk....krrrrk." +
 	"..kkk....kkkkkk."
+
+// 仲間の絵とメッセージ枠の間は20画素しかないため、ここでは小さい立ち絵を使う。
+func endingHeroDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			't': colorTrunk,
+			's': colorSkin,
+			'h': colorHair,
+			'u': colorShirt,
+			'y': colorHat,
+			'k': colorOutline,
+		},
+		dots: "" +
+			"................" +
+			".....kkkkkk....." +
+			"....kyyyyyyk...." +
+			"...kyyyyyyyyk..." +
+			"...kyyyyyyyyk..." +
+			".kkkkkkkkkkkkkk." +
+			"...khsssssshk..." +
+			"...kskssssksk..." +
+			"...kskssssksk..." +
+			"....kssssssk...." +
+			"...kuuuuuuuuk..." +
+			"..kskuuuuuuksk.." +
+			"..kkkuuuuuukkk.." +
+			"....kuukkuuk...." +
+			"....kttkkttk...." +
+			".....kk..kk.....",
+	}
+}
 
 func villagerDrawing() drawing {
 	return person("" +
