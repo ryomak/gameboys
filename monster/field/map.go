@@ -20,16 +20,26 @@ const (
 	StorageSign
 	FusionSign
 	Villager
+	ForestFloor
+	Fern // 森の草むら。野生のモンスターに出会う
+	Mushroom
+	Conifer
+	Stump
 	TileCount
 )
 
 // Walkable は、入れるマスかを返す。
 func (t Tile) Walkable() bool {
 	switch t {
-	case Ground, Path, Flower, TallGrass:
+	case Ground, Path, Flower, TallGrass, ForestFloor, Fern, Mushroom:
 		return true
 	}
 	return false
+}
+
+// hidesWild は、野生のモンスターに出会うマスかを返す。
+func (t Tile) hidesWild() bool {
+	return t == TallGrass || t == Fern
 }
 
 // MapID はマップの番号。
@@ -38,6 +48,7 @@ type MapID uint8
 const (
 	Town MapID = iota
 	Grassland
+	Forest
 	mapCount
 )
 
@@ -71,7 +82,7 @@ const (
 	StorageHouse      // モンスターを預ける
 	FusionHouse       // モンスターを合成する
 	TownGuide         // 町の施設の案内
-	GateGuide         // 草原の案内
+	GateGuide         // 草原と森の案内
 )
 
 // spot は、(x, y) を調べると kind が起きることを表す。
@@ -130,6 +141,16 @@ func tileOf(symbol byte) Tile {
 		return FusionSign
 	case 'V':
 		return Villager
+	case ',':
+		return ForestFloor
+	case 'f':
+		return Fern
+	case 'm':
+		return Mushroom
+	case 'C':
+		return Conifer
+	case 'U':
+		return Stump
 	}
 	return TileCount
 }
