@@ -47,7 +47,9 @@ local function press(name, key)
   report(name, pressed)
 end
 
--- cells マスを続けて歩く。1マスは4回の描き直し。戦闘が始まったら true を返す
+-- cells マスを続けて歩く。戦闘が始まったら true を返す。
+-- 次のマスへ歩き始めないよう、着く2回前の描き直しでキーを離す。残りは離しても最後まで歩く。
+-- 4 は1マスの描き直しの回数（game/walk.go の TileSize / walkSpeed）。歩く速さを変えたら直す
 local function walk(name, key, cells)
   flips = {}
   local pressed = frame
