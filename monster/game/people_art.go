@@ -88,7 +88,6 @@ func villagerDrawing() drawing {
 	return drawing{
 		width: 16, height: 16,
 		colors: &symbolColors{
-			'g': colorGrass,
 			't': colorTrunk,
 			'f': colorPetal,
 			's': colorSkin,
@@ -97,21 +96,21 @@ func villagerDrawing() drawing {
 			'o': colorOrange,
 		},
 		dots: "" +
-			"ggggkkkkkkkkgggg" +
-			"gggkhhhhhhhhkggg" +
-			"ggkhhhhhhhhhhkgg" +
-			"ggkhhsssssshhkgg" +
-			"ggkhsssssssshkgg" +
-			"ggkhsksssskshkgg" +
-			"ggkhsksssskshkgg" +
-			"ggkhsssssssshkgg" +
-			"gggkkssffsskkggg" +
-			"ggggkkkkkkkkgggg" +
-			"gggkooooooookggg" +
-			"ggksooooooooskgg" +
-			"ggkkooooooookkgg" +
-			"gggkooooooookggg" +
-			"gggkkttkkttkkggg" +
-			"ggggkkkggkkkgggg",
+			"....kkkkkkkk...." +
+			"...khhhhhhhhk..." +
+			"..khhhhhhhhhhk.." +
+			"..khhsssssshhk.." +
+			"..khsssssssshk.." +
+			"..khsksssskshk.." +
+			"..khsksssskshk.." +
+			"..khsssssssshk.." +
+			"...kkssffsskk..." +
+			"....kkkkkkkk...." +
+			"...kooooooook..." +
+			"..ksoooooooosk.." +
+			"..kkooooooookk.." +
+			"...kooooooook..." +
+			"...kkttkkttkk..." +
+			"....kkk..kkk....",
 	}
 }

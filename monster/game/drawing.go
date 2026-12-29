@@ -39,11 +39,14 @@ func (d drawing) image() canvas.Image {
 }
 
 // mirrored は、左右を返した絵を返す。
+//
+// GBA には割り算の命令がない。画素ごとに剰余で横の位置を求めると、起動が数秒延びるので、行ごとに回す。
 func mirrored(img canvas.Image) canvas.Image {
 	pix := make([]uint8, len(img.Pix))
-	for i := range pix {
-		x := i % img.Width
-		pix[i] = img.Pix[i-x+img.Width-1-x]
+	for start := 0; start < len(pix); start += img.Width {
+		for x := 0; x < img.Width; x++ {
+			pix[start+x] = img.Pix[start+img.Width-1-x]
+		}
 	}
 	img.Pix = pix
 	return img

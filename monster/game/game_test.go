@@ -175,7 +175,7 @@ func TestScreenStopsAtTheEdgesOfTheMap(t *testing.T) {
 			want := canvas.New()
 			for y := 0; y < height; y++ {
 				for x := 0; x < width; x++ {
-					want.DrawTile(&g.art.tiles[m.At(x, y)], x*size-tt.cameraX, y*size-tt.cameraY)
+					want.DrawTile(g.art.maps[id].at(x, y), x*size-tt.cameraX, y*size-tt.cameraY)
 				}
 			}
 			want.DrawImage(&g.art.hero[g.walker.Facing], tt.x*size-tt.cameraX, tt.y*size-tt.cameraY)
