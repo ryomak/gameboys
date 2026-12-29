@@ -134,14 +134,31 @@ func TestEveryStarterCanMakeNewSpeciesInTheGrassland(t *testing.T) {
 	}
 }
 
-// 仕様書の「結果の分布」の表が、実際の結果と一致することを確かめる。
+// 仕様書の「結果の分布」の、表のすべての列と本文の組数が、実際の結果と一致することを確かめる。
+// 決まった組からは親のどちらとも違う種類が、残りの規則からは親のどちらかが生まれるので、結果だけで見分ける。
 func TestDocumentedDistributionMatchesTheResults(t *testing.T) {
 	all := battle.AllSpecies()
-	pairs, total := map[*battle.Species]int{}, 0
+	onlyFusion := map[*battle.Species]bool{}
+	for _, s := range battle.FusionSpecies {
+		onlyFusion[s] = true
+	}
+	pairs, fromTable := map[*battle.Species]int{}, map[*battle.Species]int{}
+	total, tableTotal, wildPairs, wildToNew := 0, 0, 0, 0
 	for i, a := range all {
 		for _, b := range all[i:] {
-			pairs[Result(a, b)]++
+			child := Result(a, b)
+			pairs[child]++
 			total++
+			if child != a && child != b {
+				fromTable[child]++
+				tableTotal++
+			}
+			if !onlyFusion[a] && !onlyFusion[b] {
+				wildPairs++
+				if onlyFusion[child] {
+					wildToNew++
+				}
+			}
 		}
 	}
 	if total != 300 {
@@ -160,9 +177,16 @@ func TestDocumentedDistributionMatchesTheResults(t *testing.T) {
 		if pairs[s] == 0 {
 			t.Errorf("%s is never born", s.Name)
 		}
-		if row := fmt.Sprintf("| %s | %d |", s.Name, pairs[s]); !strings.Contains(section, row) {
-			t.Errorf("the document lacks %q", row)
-		}
+		assertDocumented(t, section, fmt.Sprintf("| %s | %d | %d | %d |", s.Name, pairs[s], fromTable[s], pairs[s]-fromTable[s]))
+	}
+	assertDocumented(t, section, fmt.Sprintf("| 合計 | %d | %d | %d |", total, tableTotal, total-tableTotal))
+	assertDocumented(t, section, fmt.Sprintf("野生の種類どうしの%d組では、%d組から", wildPairs, wildToNew))
+}
+
+func assertDocumented(t *testing.T, section, want string) {
+	t.Helper()
+	if !strings.Contains(section, want) {
+		t.Errorf("the document lacks %q", want)
 	}
 }
 

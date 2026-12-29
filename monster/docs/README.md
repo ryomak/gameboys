@@ -522,7 +522,7 @@ HP が満タンなら捕まえやすさの 1/3 で、残り HP が少ないほ�
 | ノロシカ | 22 | 7 | 15 |
 | 合計 | 300 | 63 | 237 |
 
-いちばん多いオカクジラでも300組の 9% で、1つの結果に偏っていない。野生の種類どうしの136組では、43組から合成だけの種類が生まれる。種類や能力、組み合わせを変えたら、この表も直す。合計が実際と違うと、`go test ./fusion` が失敗する。
+いちばん多いオカクジラでも300組の 9% で、1つの結果に偏っていない。野生の種類どうしの136組では、43組から合成だけの種類が生まれる。種類や能力、組み合わせを変えたら、この表も直す。表の数か、野生どうしの組数が実際と違うと、`go test ./fusion` が失敗する。
 
 ### 生まれた1匹
 
@@ -591,7 +591,11 @@ TinyGo 0.39.0 の `gameboy-advance` で使えるスタックは、実質 1KB し
 
 ### モンスターの絵を足すとき
 
-1. `game/monster_drawings.go` に、森の種類は `game/forest_monster_drawings.go`、洞窟の種類は `game/cave_monster_drawings.go` に、合成だけの種類は `game/fusion_monster_drawings.go` に、左を向いた 48x48 の絵を文字で書く。文字と色の対応は `game/field_art.go` の `colorOf` にある
+1. 次のファイルに、左を向いた 48x48 の絵を文字で書く。文字と色の対応は `game/field_art.go` の `colorOf` にある
+   - 相棒候補と草原の種類: `game/monster_drawings.go`
+   - 森の種類: `game/forest_monster_drawings.go`
+   - 洞窟の種類: `game/cave_monster_drawings.go`
+   - 合成だけの種類: `game/fusion_monster_drawings.go`
 2. `game/monster_art.go` の `newLooks` に、種類と絵の組を足す。味方として出すときは、左右を自動で返す
 
 ### マップを足すとき
