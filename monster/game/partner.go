@@ -78,13 +78,17 @@ func (g *Game) partner() *battle.Species {
 	return battle.Starters[g.partners.Selected]
 }
 
+func partnerConfirmation(s *battle.Species) string {
+	return s.Name + "を相棒にしますか？"
+}
+
 func (g *Game) drawPartner(c *canvas.Canvas) {
 	c.Clear(colorSky)
 	font.Font.Draw(c, "いっしょに歩く相棒を選んでください", 10, 10, colorOutline)
 	g.partners.Draw(c, &font.Font, partnerBox)
 	message := g.partner().Description
 	if g.scene == confirmScene {
-		message = g.partner().Name + "を相棒にしますか？"
+		message = partnerConfirmation(g.partner())
 		g.yesNo.Draw(c, &font.Font, yesNoBox)
 	}
 	messageBox.Draw(c, &font.Font, messageBox.Pages(&font.Font, message)[0])
