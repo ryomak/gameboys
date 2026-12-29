@@ -36,8 +36,13 @@ func TestObserveRival(t *testing.T) {
 		}
 	}
 	t.Logf("%d successes in %d trials", success, trials)
-	if success < 3800 || success > 4200 || !reflect.DeepEqual(b, before) {
-		t.Fatalf("unexpected rate or changed input: %+v", b)
+	const expected = trials * 40 / 100
+	const tolerance = trials * 2 / 100
+	if diff := success - expected; diff < -tolerance || diff > tolerance {
+		t.Errorf("got %d successes, want %d ± %d", success, expected, tolerance)
+	}
+	if !reflect.DeepEqual(b, before) {
+		t.Fatalf("changed input: %+v", b)
 	}
 	next, events := turn(t, b, observe(0), 42)
 	again, replay := turn(t, b, observe(0), 42)
