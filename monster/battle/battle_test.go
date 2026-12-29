@@ -320,6 +320,9 @@ func TestTowerSpecies(t *testing.T) {
 			t.Errorf("%s repeats a tower element", s.Name)
 		}
 		seen[s.Element] = true
+		if len(s.Learnset) != 3 {
+			t.Errorf("%s has %d level-up moves, want 3", s.Name, len(s.Learnset))
+		}
 		if len(s.Moves) != 3 || len(s.MovesLearned(22, MaxLevel)) != 3 {
 			t.Errorf("%s should start with three moves and learn three more after capture at level 22", s.Name)
 		}
