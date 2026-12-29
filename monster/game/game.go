@@ -36,6 +36,7 @@ const (
 type Game struct {
 	scene scene
 	prev  Input // 前のフレームの入力
+	title canvas.Image
 	art   *fieldArt
 	looks []look
 
@@ -70,7 +71,7 @@ type Game struct {
 
 // New は、b のセーブを読み、タイトル画面を出した状態を返す。
 func New(b Backup) *Game {
-	g := &Game{art: newFieldArt(), looks: newLooks(), backup: b}
+	g := &Game{title: titleDrawing().image(), art: newFieldArt(), looks: newLooks(), backup: b}
 	g.openTitle()
 	return g
 }

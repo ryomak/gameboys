@@ -3,6 +3,8 @@
 package game
 
 import (
+	"strconv"
+
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
@@ -90,13 +92,15 @@ func PreviewWalk(d field.Direction) []Picture {
 
 // PreviewMonster は、s の名前と、相手の側と味方の側の絵を並べた札を返す。
 func PreviewMonster(s *battle.Species) Picture {
-	const width, height, margin = 2*monsterSize + 12, monsterSize + 24, 4
+	const margin = 4
+	g := New(noBackup{})
+	enemy, player := g.pictureOf(s, battle.Enemy), g.pictureOf(s, battle.Player)
+	width, height := 2*pictureSize+3*margin, pictureSize+24
 	c := canvas.New()
 	c.Clear(colorGrass)
 	font.Font.Draw(c, s.Name, margin, margin, colorOutline)
-	g := New(noBackup{})
-	c.DrawImage(g.pictureOf(s, battle.Enemy), margin, height-monsterSize-margin)
-	c.DrawImage(g.pictureOf(s, battle.Player), 2*margin+monsterSize, height-monsterSize-margin)
+	drawStanding(c, enemy, margin, height-pictureSize-margin)
+	drawStanding(c, player, 2*margin+pictureSize, height-pictureSize-margin)
 	pix := make([]uint8, 0, width*height)
 	for y := 0; y < height; y++ {
 		pix = append(pix, c.Pix[y*canvas.Width:y*canvas.Width+width]...)
@@ -107,29 +111,50 @@ func PreviewMonster(s *battle.Species) Picture {
 // PreviewArt は、ゲームが使うすべての絵を返す。モンスターは相手の側の絵を返す。
 func PreviewArt() []Picture {
 	g := New(noBackup{})
-	art := []Picture{{"title", monster}}
+	art := []Picture{{"title", g.title}}
 	for d, name := range [field.DirectionCount]string{
 		field.Down: "hero down", field.Up: "hero up", field.Left: "hero left", field.Right: "hero right",
 	} {
 		art = append(art, Picture{name, g.art.hero[d]})
 	}
+	terrains := newTerrains()
 	for t, name := range [field.TileCount]string{
 		field.Ground: "ground", field.Path: "path", field.Flower: "flower", field.TallGrass: "tall grass",
 		field.Tree: "tree", field.Water: "water", field.Roof: "roof", field.Wall: "wall", field.Door: "door",
 		field.RestSign: "rest sign", field.ShopSign: "shop sign", field.StorageSign: "storage sign",
 		field.FusionSign: "fusion sign", field.Villager: "villager",
+		field.ForestFloor: "forest floor", field.Fern: "fern", field.Mushroom: "mushroom", field.Conifer: "conifer", field.Stump: "stump",
+		field.CaveMouth: "cave mouth", field.CaveFloor: "cave floor", field.GlowMoss: "glow moss",
+		field.CaveWall: "cave wall", field.Stalagmite: "stalagmite", field.Crystal: "crystal",
+		field.GrasslandRivalFigure: "grassland rival", field.ForestRivalFigure: "forest rival", field.CaveRivalFigure: "cave rival",
+		field.HallFloor: "hall floor", field.Carpet: "carpet", field.HallWall: "hall wall", field.Pillar: "pillar",
+		field.ChampionFigure: "champion",
 	} {
 		if name == "" {
 			panic("preview: a tile has no name")
 		}
-		art = append(art, Picture{"tile " + name, canvas.Image{
-			Width: canvas.TileSize, Height: canvas.TileSize, Transparent: colorNone, Pix: pixels(tileDrawings[t]),
-		}})
+		art = append(art, terrainPictures("tile "+name, &terrains[t])...)
 	}
 	for _, s := range battle.AllSpecies() {
 		art = append(art, Picture{s.Name, *g.pictureOf(s, battle.Enemy)})
 	}
 	return art
+}
+
+// terrainPictures は、t の模様ごとの絵と、境目の絵を返す。
+func terrainPictures(name string, t *terrain) []Picture {
+	var pictures []Picture
+	for i, p := range t.decode().patterns {
+		numbered := name
+		if len(t.patterns) > 1 {
+			numbered += " " + strconv.Itoa(i+1)
+		}
+		pictures = append(pictures, Picture{numbered, canvas.Image{Width: canvas.TileSize, Height: canvas.TileSize, Pix: p}})
+	}
+	if t.edge != nil {
+		pictures = append(pictures, Picture{name + " sides", t.edge.sides.image()}, Picture{name + " corner", t.edge.corner.image()})
+	}
+	return pictures
 }
 
 // previewWalk は、最初の候補を相棒に選び、町に立った状態を返す。

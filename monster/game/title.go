@@ -95,7 +95,7 @@ func (g *Game) drawTitle(c *canvas.Canvas) {
 
 	c.Clear(colorSky)
 	font.Font.Draw(c, titleName, (canvas.Width-font.Font.Width(titleName))/2, nameY, colorOutline)
-	c.DrawImage(&monster, (canvas.Width-monster.Width)/2, monsterY)
+	c.DrawImage(&g.title, (canvas.Width-g.title.Width)/2, monsterY)
 	if g.scene == titleScene {
 		g.titles.Draw(c, &font.Font, window(78, menuY, 84, 8+text.LineHeight*len(g.titles.Items)))
 	}

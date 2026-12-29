@@ -426,7 +426,7 @@ func TestLongestSheetsFit(t *testing.T) {
 		low := big
 		low.Level = battle.MaxLevel - 1
 		for _, line := range append(statusLines(big), statusLines(low)...) {
-			if width := font.Font.Width(line); width > 160 {
+			if width := font.Font.Width(line); width > besideWidth {
 				t.Errorf("status %q is %d wide", line, width)
 			}
 		}
