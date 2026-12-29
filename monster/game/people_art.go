@@ -1,16 +1,21 @@
 package game
 
+// heroColors は、主人公の色。どの向きでも同じ色になるよう、3つの絵で共有する。
+func heroColors() *symbolColors {
+	return &symbolColors{
+		't': colorTrunk,
+		's': colorSkin,
+		'h': colorHair,
+		'u': colorShirt,
+		'y': colorHat,
+		'k': colorOutline,
+	}
+}
+
 func heroDownDrawing() drawing {
 	return drawing{
 		width: 16, height: 16,
-		colors: &symbolColors{
-			't': colorTrunk,
-			's': colorSkin,
-			'h': colorHair,
-			'u': colorShirt,
-			'y': colorHat,
-			'k': colorOutline,
-		},
+		colors: heroColors(),
 		dots: "" +
 			"................" +
 			".....kkkkkk....." +
@@ -34,14 +39,7 @@ func heroDownDrawing() drawing {
 func heroUpDrawing() drawing {
 	return drawing{
 		width: 16, height: 16,
-		colors: &symbolColors{
-			't': colorTrunk,
-			's': colorSkin,
-			'h': colorHair,
-			'u': colorShirt,
-			'y': colorHat,
-			'k': colorOutline,
-		},
+		colors: heroColors(),
 		dots: "" +
 			"................" +
 			".....kkkkkk....." +
@@ -65,14 +63,7 @@ func heroUpDrawing() drawing {
 func heroRightDrawing() drawing {
 	return drawing{
 		width: 16, height: 16,
-		colors: &symbolColors{
-			't': colorTrunk,
-			's': colorSkin,
-			'h': colorHair,
-			'u': colorShirt,
-			'y': colorHat,
-			'k': colorOutline,
-		},
+		colors: heroColors(),
 		dots: "" +
 			"................" +
 			".....kkkkkk....." +

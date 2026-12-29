@@ -476,7 +476,7 @@ TinyGo 0.39.0 の `gameboy-advance` で使えるスタックは、実質 1KB し
 2. `game/monster_art.go` の `newLooks` に、種類と絵の組を足す。味方として出すときは、左右を自動で返す
 3. 色が足りなければ、`game/art.go` の色番号と `Palette` に足す
 
-文字の数が大きさと合わないときと、色を決めていない文字を使ったときは、起動時に止まる。`go test ./game` で見つかる。絵は 48x48 より大きくもできるが、戦闘と能力の画面の置き場所（`game/battle.go` の `standings`、`game/start_menu.go` の `drawProfile`）は 48x48 に合わせてある。
+文字の数が大きさと合わないときと、色を決めていない文字を使ったときは、起動時に止まる。`go test ./game` で見つかる。絵は 48x48 より大きくもできるが、戦闘、能力、図鑑の画面の置き場所（戦闘は `game/battle.go` の `standings`、能力と図鑑は `game/start_menu.go` の `drawPortrait`）は 48x48 に合わせてある。
 
 ### マップを足すとき
 
