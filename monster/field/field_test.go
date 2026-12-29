@@ -73,6 +73,10 @@ func TestExitsLeadToTheOtherSideAndBack(t *testing.T) {
 		"town south lane":      {at(Town, 18, 7, Down), Right, Left, Position{Grassland, 1, 10}},
 		"grassland north lane": {at(Grassland, 1, 9, Down), Left, Right, Position{Town, 18, 6}},
 		"grassland south lane": {at(Grassland, 1, 10, Down), Left, Right, Position{Town, 18, 7}},
+		"to forest north lane": {at(Grassland, 28, 12, Down), Right, Left, Position{Forest, 1, 9}},
+		"to forest south lane": {at(Grassland, 28, 13, Down), Right, Left, Position{Forest, 1, 10}},
+		"forest north lane":    {at(Forest, 1, 9, Down), Left, Right, Position{Grassland, 28, 12}},
+		"forest south lane":    {at(Forest, 1, 10, Down), Left, Right, Position{Grassland, 28, 13}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := tt.from
@@ -109,41 +113,52 @@ func pace(w Walker, d, back Direction, steps int) (met []battle.Monster, gaps []
 	return met, gaps
 }
 
-func TestTallGrassGivesMonstersOfTheGrasslandTable(t *testing.T) {
-	levels := map[*battle.Species][2]int{
-		&battle.Soyosuzume: {2, 4}, &battle.Tsuchikoron: {2, 4}, &battle.Watapoko: {2, 3},
-	}
-	percent := map[*battle.Species]int{&battle.Soyosuzume: 40, &battle.Tsuchikoron: 30, &battle.Watapoko: 30}
-
-	met, gaps := pace(at(Grassland, 8, 3, Down), Right, Left, 60000)
-	type kind struct {
-		species *battle.Species
-		level   int
-	}
-	kinds, species := map[kind]bool{}, map[*battle.Species]int{}
-	for _, m := range met {
-		allowed, ok := levels[m.Species]
-		if !ok || m.Level < allowed[0] || m.Level > allowed[1] {
-			t.Fatalf("met %s Lv%d, which is not in the table", m.Species.Name, m.Level)
-		}
-		if m.HP == 0 || m.HP != m.Stats.MaxHP {
-			t.Fatalf("met %s with HP %d/%d", m.Species.Name, m.HP, m.Stats.MaxHP)
-		}
-		kinds[kind{m.Species, m.Level}] = true
-		species[m.Species]++
-	}
-	if len(kinds) != 8 {
-		t.Errorf("met %d combinations of species and level, want all 8", len(kinds))
-	}
-	for s, want := range percent {
-		if got := species[s] * 100 / len(met); got < want-4 || got > want+4 {
-			t.Errorf("%s is %d%% of encounters, want about %d%%", s.Name, got, want)
-		}
-	}
-	for _, gap := range gaps[1:] {
-		if gap <= 4 {
-			t.Fatalf("met again after %d steps, want 4 calm steps first", gap)
-		}
+func TestTallGrassGivesMonstersOfTheTableOfItsMap(t *testing.T) {
+	type row struct{ minLevel, maxLevel, percent int }
+	for name, tt := range map[string]struct {
+		from Walker
+		want map[*battle.Species]row
+	}{
+		"grassland": {at(Grassland, 8, 3, Down), map[*battle.Species]row{
+			&battle.Soyosuzume: {2, 4, 40}, &battle.Tsuchikoron: {2, 4, 30}, &battle.Watapoko: {2, 3, 30},
+		}},
+		"forest": {at(Forest, 9, 2, Down), map[*battle.Species]row{
+			&battle.Akarimushi: {5, 7, 17}, &battle.Kasagaeru: {5, 7, 17}, &battle.Soramonga: {5, 7, 16},
+			&battle.Nehorimogu: {6, 8, 16}, &battle.Nemuridake: {5, 7, 16},
+			&battle.Hidaneko: {5, 7, 6}, &battle.Shizukurage: {5, 7, 6}, &battle.Tsutamaru: {5, 7, 6},
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			met, gaps := pace(tt.from, Right, Left, 60000)
+			levels, count := map[*battle.Species]map[int]bool{}, map[*battle.Species]int{}
+			for _, m := range met {
+				want, ok := tt.want[m.Species]
+				if !ok || m.Level < want.minLevel || m.Level > want.maxLevel {
+					t.Fatalf("met %s Lv%d, which is not in the table", m.Species.Name, m.Level)
+				}
+				if m.HP == 0 || m.HP != m.Stats.MaxHP {
+					t.Fatalf("met %s with HP %d/%d", m.Species.Name, m.HP, m.Stats.MaxHP)
+				}
+				if levels[m.Species] == nil {
+					levels[m.Species] = map[int]bool{}
+				}
+				levels[m.Species][m.Level] = true
+				count[m.Species]++
+			}
+			for s, want := range tt.want {
+				if all := want.maxLevel - want.minLevel + 1; len(levels[s]) != all {
+					t.Errorf("met %s at %d levels, want all %d", s.Name, len(levels[s]), all)
+				}
+				if got := count[s] * 100 / len(met); got < want.percent-4 || got > want.percent+4 {
+					t.Errorf("%s is %d%% of encounters, want about %d%%", s.Name, got, want.percent)
+				}
+			}
+			for _, gap := range gaps[1:] {
+				if gap <= 4 {
+					t.Fatalf("met again after %d steps, want 4 calm steps first", gap)
+				}
+			}
+		})
 	}
 }
 
@@ -153,6 +168,9 @@ func TestNoEncounterOutsideTallGrass(t *testing.T) {
 		"grassland path":   at(Grassland, 3, 9, Down),
 		"grassland ground": at(Grassland, 8, 7, Down),
 		"grassland flower": at(Grassland, 7, 6, Down),
+		"forest path":      at(Forest, 3, 9, Down),
+		"forest floor":     at(Forest, 3, 8, Down),
+		"forest mushroom":  at(Forest, 5, 13, Down),
 	} {
 		if met, _ := pace(w, Right, Left, 5000); len(met) != 0 {
 			t.Errorf("%s: met %d monsters", name, len(met))
@@ -160,42 +178,89 @@ func TestNoEncounterOutsideTallGrass(t *testing.T) {
 	}
 }
 
-func TestGrasslandTableHasExactlyTheGrasslandSpecies(t *testing.T) {
-	inTable := map[*battle.Species]bool{}
-	for _, w := range Grassland.Get().wilds {
-		inTable[w.species] = true
-	}
-	for _, s := range battle.GrasslandSpecies {
-		if !inTable[s] {
-			t.Errorf("%s is in battle.GrasslandSpecies but not in the table", s.Name)
+func TestEveryWildSpeciesLivesInExactlyItsArea(t *testing.T) {
+	for name, tt := range map[string]struct {
+		area MapID
+		want []*battle.Species
+	}{
+		"grassland": {Grassland, battle.GrasslandSpecies[:]},
+		"forest":    {Forest, append(battle.ForestSpecies[:], battle.Starters[:]...)},
+	} {
+		percent, total := map[*battle.Species]int{}, 0
+		for _, w := range tt.area.Get().wilds {
+			percent[w.species] += w.percent
+			total += w.percent
 		}
-		delete(inTable, s)
-	}
-	for s := range inTable {
-		t.Errorf("%s is in the table but not in battle.GrasslandSpecies", s.Name)
+		if total != 100 {
+			t.Errorf("%s: the table adds up to %d%%, want 100%%", name, total)
+		}
+		for _, s := range tt.want {
+			if percent[s] <= 0 {
+				t.Errorf("%s: %s never appears", name, s.Name)
+			}
+			delete(percent, s)
+		}
+		for s := range percent {
+			t.Errorf("%s: %s should not appear", name, s.Name)
+		}
 	}
 }
 
-func TestEverySpotCanBeExaminedFromTheRoad(t *testing.T) {
-	reached := map[Spot]bool{}
-	seen := map[Position]bool{}
+func TestForestMonstersAreAlwaysStrongerThanGrasslandOnes(t *testing.T) {
+	highest := 0
+	for _, w := range Grassland.Get().wilds {
+		highest = max(highest, w.maxLevel)
+	}
+	for _, w := range Forest.Get().wilds {
+		if w.minLevel <= highest {
+			t.Errorf("%s appears from Lv%d in the forest, want above Lv%d", w.species.Name, w.minLevel, highest)
+		}
+	}
+}
+
+// reachable は、町の開始位置から歩いて行けるマスと、調べられる場所を返す。
+func reachable() (cells map[Position]bool, spots map[Spot]bool) {
+	cells, spots = map[Position]bool{}, map[Spot]bool{}
+	rng := math.NewSource(1)
 	queue := []Position{Start().Position}
 	for len(queue) > 0 {
 		p := queue[0]
 		queue = queue[1:]
-		if seen[p] {
+		if cells[p] {
 			continue
 		}
-		seen[p] = true
+		cells[p] = true
 		for d := Down; d < DirectionCount; d++ {
 			next, moved := Walker{Position: p}.Step(d)
 			if !moved {
-				reached[next.Ahead()] = true
+				spots[next.Ahead()] = true
 				continue
 			}
+			next, _, _ = next.Arrive(rng)
 			queue = append(queue, next.Position)
 		}
 	}
+	return cells, spots
+}
+
+func TestEveryWalkableCellCanBeReachedFromTheStart(t *testing.T) {
+	cells, _ := reachable()
+	for id := MapID(0); id < mapCount; id++ {
+		m := id.Get()
+		width, height := m.Size()
+		for y := 0; y < height; y++ {
+			for x := 0; x < width; x++ {
+				_, exit := m.exitAt(x, y)
+				if m.At(x, y).Walkable() && !exit && !cells[Position{id, x, y}] {
+					t.Errorf("map %d (%d, %d) cannot be reached", id, x, y)
+				}
+			}
+		}
+	}
+}
+
+func TestEverySpotCanBeExaminedFromTheRoad(t *testing.T) {
+	_, reached := reachable()
 	for _, want := range []Spot{RestHouse, ItemShop, StorageHouse, FusionHouse, TownGuide, GateGuide} {
 		if !reached[want] {
 			t.Errorf("spot %d cannot be examined", want)

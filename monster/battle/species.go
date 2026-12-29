@@ -3,8 +3,11 @@ package battle
 // Starters は、最初に選べる相棒の候補。
 var Starters = [...]*Species{&Hidaneko, &Shizukurage, &Tsutamaru}
 
-// GrasslandSpecies は、草原に出る野生のモンスター。
+// GrasslandSpecies は、草原で初めて出会う野生のモンスター。
 var GrasslandSpecies = [...]*Species{&Soyosuzume, &Tsuchikoron, &Watapoko}
+
+// ForestSpecies は、森で初めて出会う野生のモンスター。
+var ForestSpecies = [...]*Species{&Akarimushi, &Kasagaeru, &Soramonga, &Nehorimogu, &Nemuridake}
 
 // FusionSpecies は、合成でだけ手に入るモンスター。
 var FusionSpecies = [...]*Species{&Mokuhitsuji, &Sunafukuro}
@@ -13,6 +16,7 @@ var FusionSpecies = [...]*Species{&Mokuhitsuji, &Sunafukuro}
 func AllSpecies() []*Species {
 	all := append([]*Species{}, Starters[:]...)
 	all = append(all, GrasslandSpecies[:]...)
+	all = append(all, ForestSpecies[:]...)
 	return append(all, FusionSpecies[:]...)
 }
 
@@ -124,6 +128,97 @@ var (
 			{Level: 6, Move: Move{Name: "わたげつむじ", Element: Wind, Power: 11}},
 			{Level: 10, Move: Move{Name: "ふわふわガード", Element: Grass, Stat: DefenseStat, StageChange: 1}},
 			{Level: 15, Move: Move{Name: "たねのおおあめ", Element: Grass, Power: 16}},
+		},
+	}
+
+	Akarimushi = Species{
+		Name:        "アカリムシ",
+		Description: "おしりの明かりで森の夜道をてらす虫。明かりは、さわってもあつくない。",
+		Element:     Fire,
+		Base:        Stats{MaxHP: 48, Attack: 13, Defense: 8, Speed: 15},
+		CatchRate:   50,
+		ExpYield:    12,
+		Moves: []Move{
+			{Name: "ひのこちらし", Element: Fire, Power: 11},
+			{Name: "はおとのかぜ", Element: Wind, Power: 9},
+			{Name: "まぶしいあかり", Element: Fire, Inflicts: Numbed},
+		},
+		Learnset: []Lesson{
+			{Level: 9, Move: Move{Name: "かれはあらし", Element: Grass, Power: 13}},
+			{Level: 13, Move: Move{Name: "あかりをともす", Element: Fire, Stat: AttackStat, StageChange: 1}},
+			{Level: 17, Move: Move{Name: "よるのおおあかり", Element: Fire, Power: 17}},
+		},
+	}
+	Kasagaeru = Species{
+		Name:        "カサガエル",
+		Description: "大きな葉っぱをかさにするカエル。雨の日は、かさをとじて歌う。",
+		Element:     Water,
+		Base:        Stats{MaxHP: 62, Attack: 11, Defense: 11, Speed: 9},
+		CatchRate:   50,
+		ExpYield:    12,
+		Moves: []Move{
+			{Name: "あめだまはき", Element: Water, Power: 11},
+			{Name: "はっぱはたき", Element: Grass, Power: 9},
+			{Name: "にがいあぶく", Element: Water, Inflicts: Poisoned},
+		},
+		Learnset: []Lesson{
+			{Level: 9, Move: Move{Name: "どろはねとび", Element: Earth, Power: 13}},
+			{Level: 13, Move: Move{Name: "かさのかまえ", Element: Water, Stat: DefenseStat, StageChange: 1}},
+			{Level: 17, Move: Move{Name: "たきつぼダイブ", Element: Water, Power: 17}},
+		},
+	}
+	Soramonga = Species{
+		Name:        "ソラモンガ",
+		Description: "木から木へ風に乗ってわたるモモンガ。着地はすこし苦手。",
+		Element:     Wind,
+		Base:        Stats{MaxHP: 52, Attack: 12, Defense: 8, Speed: 14},
+		CatchRate:   50,
+		ExpYield:    12,
+		Moves: []Move{
+			{Name: "ひらりすべり", Element: Wind, Power: 11},
+			{Name: "このみおとし", Element: Earth, Power: 9},
+			{Name: "むかいかぜ", Element: Wind, Stat: SpeedStat, StageChange: -1},
+		},
+		Learnset: []Lesson{
+			{Level: 9, Move: Move{Name: "まさつしっぽ", Element: Fire, Power: 13}},
+			{Level: 13, Move: Move{Name: "えだわたり", Element: Grass, Stat: SpeedStat, StageChange: 1}},
+			{Level: 17, Move: Move{Name: "もりのつむじかぜ", Element: Wind, Power: 17}},
+		},
+	}
+	Nehorimogu = Species{
+		Name:        "ネホリモグ",
+		Description: "木の根のまわりをほるモグラ。ほった土で小さな山を作る。",
+		Element:     Earth,
+		Base:        Stats{MaxHP: 60, Attack: 14, Defense: 11, Speed: 6},
+		CatchRate:   45,
+		ExpYield:    12,
+		Moves: []Move{
+			{Name: "つめでひとかき", Element: Earth, Power: 11},
+			{Name: "わきみずかけ", Element: Water, Power: 9},
+			{Name: "あしもとくずし", Element: Earth, Stat: DefenseStat, StageChange: -1},
+		},
+		Learnset: []Lesson{
+			{Level: 9, Move: Move{Name: "ねっこなげ", Element: Grass, Power: 13}},
+			{Level: 13, Move: Move{Name: "つめをとぐ", Element: Earth, Stat: AttackStat, StageChange: 1}},
+			{Level: 17, Move: Move{Name: "じめんのおおあな", Element: Earth, Power: 17}},
+		},
+	}
+	Nemuridake = Species{
+		Name:        "ネムリダケ",
+		Description: "木かげで、いつもうとうとしているキノコ。ゆめを見ると、かさが光る。",
+		Element:     Grass,
+		Base:        Stats{MaxHP: 70, Attack: 10, Defense: 12, Speed: 5},
+		CatchRate:   55,
+		ExpYield:    12,
+		Moves: []Move{
+			{Name: "ほうしだま", Element: Grass, Power: 11},
+			{Name: "ぬくぬくほうし", Element: Fire, Power: 9},
+			{Name: "ねむたいこな", Element: Grass, Stat: AttackStat, StageChange: -1},
+		},
+		Learnset: []Lesson{
+			{Level: 9, Move: Move{Name: "あさつゆシャワー", Element: Water, Power: 13}},
+			{Level: 13, Move: Move{Name: "しびれほうし", Element: Grass, Inflicts: Numbed}},
+			{Level: 17, Move: Move{Name: "きのこのおおわ", Element: Grass, Power: 17}},
 		},
 	}
 

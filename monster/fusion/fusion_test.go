@@ -31,6 +31,12 @@ func TestResultFollowsTheTableThenTheRule(t *testing.T) {
 		a, b, want *battle.Species
 	}{
 		{"table", &battle.Soyosuzume, &battle.Tsuchikoron, &battle.Sunafukuro},
+		{"table with a forest species", &battle.Kasagaeru, &battle.Watapoko, &battle.Mokuhitsuji},
+		{"table across areas", &battle.Nehorimogu, &battle.Soyosuzume, &battle.Sunafukuro},
+		{"table across areas the other way", &battle.Tsuchikoron, &battle.Soramonga, &battle.Sunafukuro},
+		{"table within the forest", &battle.Soramonga, &battle.Nehorimogu, &battle.Sunafukuro},
+		{"stronger element in the forest", &battle.Akarimushi, &battle.Nemuridake, &battle.Akarimushi},
+		{"higher stats in the forest", &battle.Akarimushi, &battle.Nehorimogu, &battle.Nehorimogu},
 		{"same species", &battle.Watapoko, &battle.Watapoko, &battle.Watapoko},
 		{"stronger element", &battle.Shizukurage, &battle.Hidaneko, &battle.Shizukurage},
 		{"stronger element with lower stats", &battle.Soyosuzume, &battle.Shizukurage, &battle.Soyosuzume},
