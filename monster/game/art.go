@@ -14,20 +14,20 @@ const (
 	colorPath
 	colorPebble
 	colorWater
-	colorWave
+	_
 	colorTrunk
 	colorRoof
 	colorRoofLine
 	colorWall
-	colorPetal
+	_
 	colorSkin
 	colorHair
 	colorShirt
 	colorHat
-	colorOrange
 	_
-	colorFlame
-	colorDeepWater
+	_
+	_
+	_
 	_
 	_
 	colorShell
@@ -143,25 +143,20 @@ var Palette = [...][3]uint8{
 	colorPath:     {224, 200, 144},
 	colorPebble:   {192, 160, 104},
 	colorWater:    {72, 136, 224},
-	colorWave:     {152, 200, 248},
 	colorTrunk:    {128, 80, 48},
 	colorRoof:     {200, 88, 72},
 	colorRoofLine: {144, 56, 56},
 	colorWall:     {240, 224, 192},
-	colorPetal:    {248, 152, 184},
 	colorSkin:     {248, 208, 168},
 	colorHair:     {96, 56, 40},
 	colorShirt:    {56, 104, 184},
 	colorHat:      {240, 208, 88},
 
-	colorOrange:    {240, 136, 56},
-	colorFlame:     {224, 56, 40},
-	colorDeepWater: {48, 88, 168},
-	colorShell:     {168, 120, 80},
-	colorGauge:     {80, 88, 128},
-	colorHPHigh:    {104, 216, 104},
-	colorHPHalf:    {248, 200, 64},
-	colorHPLow:     {240, 80, 72},
+	colorShell:  {168, 120, 80},
+	colorGauge:  {80, 88, 128},
+	colorHPHigh: {104, 216, 104},
+	colorHPHalf: {248, 200, 64},
+	colorHPLow:  {240, 80, 72},
 
 	colorMoss:   {88, 168, 96},
 	colorPine:   {32, 96, 72},

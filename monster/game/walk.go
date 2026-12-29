@@ -110,11 +110,11 @@ func (g *Game) drawField(c *canvas.Canvas) {
 	}
 	hero := g.art.heroFrame(g.walker.Facing, g.walkLeft)
 	g.art.drawHero(c, tiles, hero, heroX, heroY, cameraX, cameraY)
-	// 主人公が奥を通るときだけ、地形に重ねておいた町の人を描き直す。
-	for _, v := range tiles.villagers {
+	// 主人公が奥を通るときだけ、地形に重ねておいた人物を描き直す。
+	for _, v := range tiles.people {
 		x, y := v.X*size, v.Y*size
 		if heroY < y && heroY+2*size > y && heroX+size > x && heroX < x+size {
-			c.DrawImage(&g.art.villager, x-cameraX, y-size-cameraY)
+			c.DrawImage(&tiles.person, x-cameraX, y-size-cameraY)
 		}
 	}
 }

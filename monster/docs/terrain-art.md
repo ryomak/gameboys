@@ -4,7 +4,7 @@
 
 | 町 | 草原 |
 |---|---|
-| ![町](images/terrain-art/town.png) | ![草原](images/terrain-art/grassland.png) |
+| ![町](images/after/town.png) | ![草原](images/after/grassland.png) |
 
 ## 模様
 
