@@ -250,7 +250,7 @@ func TestLongestFusionSheetsFit(t *testing.T) {
 	for _, s := range allSpecies {
 		for _, place := range []roster.Place{roster.InParty, roster.InStorage} {
 			for _, line := range birthLines(battle.NewMonster(s, battle.MaxLevel), place, true) {
-				if width := font.Font.Width(line); width > 160 {
+				if width := font.Font.Width(line); width > besideWidth {
 					t.Errorf("%q is %d wide", line, width)
 				}
 			}

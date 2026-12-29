@@ -35,6 +35,7 @@ const (
 type Game struct {
 	scene scene
 	prev  Input // 前のフレームの入力
+	title canvas.Image
 	art   *fieldArt
 	looks []look
 
@@ -65,7 +66,7 @@ type Game struct {
 
 // New は、タイトル画面を出した状態を返す。
 func New() *Game {
-	return &Game{art: newFieldArt(), looks: newLooks()}
+	return &Game{title: titleDrawing().image(), art: newFieldArt(), looks: newLooks()}
 }
 
 // Update は状態を1フレーム進め、描き直しが要るかを返す。
@@ -100,7 +101,7 @@ func (g *Game) Update(in Input) bool {
 func (g *Game) Draw(c *canvas.Canvas) {
 	switch g.scene {
 	case titleScene:
-		drawTitle(c)
+		g.drawTitle(c)
 	case partnerScene, confirmScene:
 		g.drawPartner(c)
 	case walkScene:

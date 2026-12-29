@@ -105,6 +105,7 @@ func TestANewGameAfterTheEndingKeepsNothing(t *testing.T) {
 		play(t, g, pressA, release)
 	}
 	play(t, g, pressA, pressA, pressA)
+	hear(t, g)
 
 	want := newWalk(t)
 	want.titleFrames, want.rng = g.titleFrames, g.rng // 乱数の種は、タイトルを出していた時間で変わる

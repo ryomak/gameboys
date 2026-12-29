@@ -96,6 +96,7 @@ func (g *Game) drawField(c *canvas.Canvas) {
 	const size = canvas.TileSize
 	m := g.walker.Map.Get()
 	width, height := m.Size()
+	tiles := &g.art.maps[g.walker.Map]
 
 	dx, dy := g.walker.Facing.Delta()
 	heroX, heroY := g.walker.X*size-dx*g.walkLeft, g.walker.Y*size-dy*g.walkLeft
@@ -104,7 +105,7 @@ func (g *Game) drawField(c *canvas.Canvas) {
 
 	for y := cameraY / size; y*size < cameraY+canvas.Height; y++ {
 		for x := cameraX / size; x*size < cameraX+canvas.Width; x++ {
-			c.DrawTile(&g.art.tiles[m.At(x, y)], x*size-cameraX, y*size-cameraY)
+			c.DrawTile(tiles.at(x, y), x*size-cameraX, y*size-cameraY)
 		}
 	}
 	c.DrawImage(&g.art.hero[g.walker.Facing], heroX-cameraX, heroY-cameraY)
