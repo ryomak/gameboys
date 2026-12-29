@@ -39,6 +39,7 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
 │   ├── math/            # 数学関数（固定小数点演算）
 │   ├── text/            # 日本語の文字と文章枠、折り返し、選択メニュー（ハードウェア非依存）
 │   └── util/            # ユーティリティ（衝突判定など）
+├── tools/artpreview/     # monster の画面と絵を PNG に書き出す道具
 ├── tools/fontgen/        # フォントを Go のソースに変換する道具と、フォントの原本
 ├── demo/                 # デモゲーム
 │   ├── main.go

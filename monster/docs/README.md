@@ -434,7 +434,7 @@ HP が満タンなら捕まえやすさの 1/3 で、残り HP が少ないほ�
 - `Draw` は、前の画面の内容に頼らず、毎回画面全体を描く
 - 色番号は `game/art.go` で決める。0 は透過色に使う
 - マップと主人公の絵は `game/field_art.go` に文字で書く。1文字が1画素
-- 歩いている間は、1回の更新で4画素進む。mGBA では1回に3フレーム、1マスに12フレーム（約0.2秒）かかる
+- 歩いている間は、1回の更新で4画素進む。mGBA では1回に3〜4フレーム、1マスに12〜15フレーム（約0.2秒）かかる。測った結果は [`art-baseline.md`](art-baseline.md) にある
 
 - 戦闘の画面は、進行を `game/fight.go`、文章を `game/narration.go`、描画と歩く画面へのつなぎを `game/battle.go`、戦闘のあとの成長を `game/growth.go` に分けている
 - マップの上に開くメニューと文章は、`game/sheet.go` に共通の動きがある。町の施設と人は `game/town.go`、合成所は `game/fusion.go`、START のメニューは `game/start_menu.go` にある
@@ -481,4 +481,5 @@ TinyGo 0.39.0 の `gameboy-advance` で使えるスタックは、実質 1KB し
 ```bash
 go test ./game ./field ./battle ./fusion ./roster ./font   # monster/ で実行する
 make run         # mGBA で動かす
+make preview     # 画面と絵を PNG にして bin/preview/ に書き出す
 ```

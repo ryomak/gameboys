@@ -1,0 +1,133 @@
+//go:build !tinygo
+
+package game
+
+import (
+	"github.com/ryomak/gameboys/common/canvas"
+	"github.com/ryomak/gameboys/monster/battle"
+	"github.com/ryomak/gameboys/monster/field"
+	"github.com/ryomak/gameboys/monster/font"
+	"github.com/ryomak/gameboys/monster/roster"
+)
+
+// このファイルは tools/artpreview のためのもので、ROM には入らない。
+// make font に集められないよう、日本語の文字列は書かない。
+
+// Picture は、名前を付けた絵か画面。
+type Picture struct {
+	Name string
+	canvas.Image
+}
+
+// PreviewScenes は、見た目を比べるための主な画面を返す。何度呼んでも同じ画面になる。
+func PreviewScenes() []Picture {
+	title, partner := New(), New()
+	partner.Update(Input{Confirm: true})
+	town, grassland := previewWalk(), previewWalk()
+	grassland.walker.Position = field.Position{Map: field.Grassland, X: 11, Y: 9}
+
+	three := battle.NewMonster(&battle.Hidaneko, partnerLevel)
+	lesson := battle.Hidaneko.Learnset[0]
+	four, _ := battle.NewMonster(&battle.Hidaneko, lesson.Level).Learn(lesson.Move)
+
+	status := previewWalk()
+	status.openStatus(0)
+
+	return []Picture{
+		shoot("title", title),
+		shoot("partner", partner),
+		shoot("town", town),
+		shoot("grassland", grassland),
+		shoot("battle-message", previewBattle(three, 0)),
+		shoot("battle-command", previewBattle(three, 1)),
+		shoot("battle-moves3", previewBattle(three, 2)),
+		shoot("battle-moves4", previewBattle(four, 2)),
+		shoot("status", status),
+	}
+}
+
+// PreviewWalk は、町で d に1マス歩く画面を返す。
+// 先頭は歩く前で、そのあとに Update を1回呼ぶごとの画面が、着くまで並ぶ。
+func PreviewWalk(d field.Direction) []Picture {
+	in := [field.DirectionCount]Input{
+		field.Down: {Down: true}, field.Up: {Up: true}, field.Left: {Left: true}, field.Right: {Right: true},
+	}[d]
+	g := previewWalk()
+	g.walker.Facing = d
+	frames := []Picture{shoot("", g)}
+	for {
+		g.Update(in)
+		frames = append(frames, shoot("", g))
+		if g.walkLeft == 0 {
+			return frames
+		}
+	}
+}
+
+// PreviewMonster は、s の名前と、相手の側と味方の側の絵を並べた札を返す。
+func PreviewMonster(s *battle.Species) Picture {
+	const width, height, margin = 2*monsterSize + 12, monsterSize + 24, 4
+	c := canvas.New()
+	c.Clear(colorGrass)
+	font.Font.Draw(c, s.Name, margin, margin, colorOutline)
+	g := New()
+	c.DrawImage(g.pictureOf(s, battle.Enemy), margin, height-monsterSize-margin)
+	c.DrawImage(g.pictureOf(s, battle.Player), 2*margin+monsterSize, height-monsterSize-margin)
+	pix := make([]uint8, 0, width*height)
+	for y := 0; y < height; y++ {
+		pix = append(pix, c.Pix[y*canvas.Width:y*canvas.Width+width]...)
+	}
+	return Picture{Name: s.Name, Image: canvas.Image{Width: width, Height: height, Pix: pix}}
+}
+
+// PreviewArt は、ゲームが使うすべての絵を返す。モンスターは相手の側の絵を返す。
+func PreviewArt() []Picture {
+	g := New()
+	art := []Picture{{"title", monster}}
+	for d, name := range [field.DirectionCount]string{
+		field.Down: "hero down", field.Up: "hero up", field.Left: "hero left", field.Right: "hero right",
+	} {
+		art = append(art, Picture{name, g.art.hero[d]})
+	}
+	for t, name := range [field.TileCount]string{
+		field.Ground: "ground", field.Path: "path", field.Flower: "flower", field.TallGrass: "tall grass",
+		field.Tree: "tree", field.Water: "water", field.Roof: "roof", field.Wall: "wall", field.Door: "door",
+		field.RestSign: "rest sign", field.ShopSign: "shop sign", field.StorageSign: "storage sign",
+		field.FusionSign: "fusion sign", field.Villager: "villager",
+	} {
+		art = append(art, Picture{"tile " + name, canvas.Image{
+			Width: canvas.TileSize, Height: canvas.TileSize, Transparent: colorNone, Pix: pixels(tileDrawings[t]),
+		}})
+	}
+	for _, s := range battle.AllSpecies() {
+		art = append(art, Picture{s.Name, *g.pictureOf(s, battle.Enemy)})
+	}
+	return art
+}
+
+// previewWalk は、最初の候補を相棒に選び、町に立った状態を返す。
+func previewWalk() *Game {
+	g := New()
+	for i := 0; i < 3; i++ {
+		g.Update(Input{Confirm: true})
+	}
+	return g
+}
+
+// previewBattle は、partner が野生のモンスターに出会い、A を confirms 回押した状態を返す。
+func previewBattle(partner battle.Monster, confirms int) *Game {
+	g := previewWalk()
+	g.roster = roster.Roster{Party: []battle.Monster{partner}}
+	g.fight = newFight(battle.NewWildBattle(g.roster.Party, battle.NewMonster(&battle.Soyosuzume, 3), g.bag, true))
+	g.scene = battleScene
+	for i := 0; i < confirms; i++ {
+		g.Update(Input{Confirm: true})
+	}
+	return g
+}
+
+func shoot(name string, g *Game) Picture {
+	c := canvas.New()
+	g.Draw(c)
+	return Picture{Name: name, Image: canvas.Image{Width: canvas.Width, Height: canvas.Height, Pix: c.Pix[:]}}
+}
