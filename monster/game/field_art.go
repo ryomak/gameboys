@@ -101,6 +101,14 @@ func colorOf(symbol byte) uint8 {
 		return colorTeal
 	case 'd':
 		return colorShell
+	case 'q':
+		return colorMoss
+	case 'Q':
+		return colorPine
+	case 'l':
+		return colorLilac
+	case 'L':
+		return colorViolet
 	}
 	return colorNone
 }
@@ -344,6 +352,91 @@ var tileDrawings = [field.TileCount]string{
 		"gggkooooooookggg" +
 		"gggkkttkkttkkggg" +
 		"ggggkkkggkkkgggg",
+	field.ForestFloor: "" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqQqqqqqqqqqqqq" +
+		"qqqqQqQqqqqqqqqq" +
+		"qqqqqQqqqqqqqqqq" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqqqqqqqqqttqqq" +
+		"qqqqqqqqqqqqtqqq" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqQqQqqqqqqqqqqq" +
+		"qqqQqqqqqqqqqqqq" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqqqqqqqqqqqqqq",
+	field.Fern: "" +
+		"qqqQqqqqqqqQqqqq" +
+		"qQqQqQqqqQqQqQqq" +
+		"qGQQQGqqqGQQQGqq" +
+		"QqGQGqQqQqGQGqQq" +
+		"GQQQQQGqGQQQQQGq" +
+		"qGGQGGqqqGGQGGqq" +
+		"QqGQGqQqQqGQGqQq" +
+		"GQQQQQGQGQQQQQGQ" +
+		"qGGQGGqQqGGQGGqQ" +
+		"qQqQqQqQqQqQqQqQ" +
+		"QGqQQGQQQGqQQGQQ" +
+		"qQGQQqGQGqQGQQGq" +
+		"GQQQQQQQQQQQQQQQ" +
+		"qGGQGGqQqGGQGGqQ" +
+		"qqqQqqQQQqqQqqQQ" +
+		"qqqqqqqQqqqqqqqQ",
+	field.Mushroom: "" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqkkkkqqqqqqqqq" +
+		"qqkLlLLkqqqqQqqq" +
+		"qkLLLLlLkqqqqQqq" +
+		"qkkkkkkkkqqqqqqq" +
+		"qqqkcckqqqqqqqqq" +
+		"qqqkcckqqqqqqqqq" +
+		"qqqqkkqqqqkkkqqq" +
+		"qqqqqqqqqkLlLkqq" +
+		"qqqqqqqqkLLLLLkq" +
+		"qqqqqqqqkkkkkkkq" +
+		"qqQqQqqqqqkckqqq" +
+		"qqqQqqqqqqkkkqqq" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqqqqqqqqqqqqqq",
+	field.Conifer: "" +
+		"qqqqqqqkkqqqqqqq" +
+		"qqqqqqkGQkqqqqqq" +
+		"qqqqqkGGQQkqqqqq" +
+		"qqqqkGGQQQQkqqqq" +
+		"qqqkkGQQQQkkkqqq" +
+		"qqqqkGGGQQQkqqqq" +
+		"qqqkGGGQQQQQkqqq" +
+		"qqkGGQGQQQQQQkqq" +
+		"qqkkGGGQQQQkkkqq" +
+		"qqqkGGQGQQQQkqqq" +
+		"qqkGGGGQQQQQQkqq" +
+		"qkGGQGGQGQQQQQkq" +
+		"kGGGGGQGQQQQQQQk" +
+		"kkkkkkkttkkkkkkk" +
+		"qqQQqqkttkqqQQqq" +
+		"qqqqqqkkkkqqqqqq",
+	field.Stump: "" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqqqqqqqqqqqqqq" +
+		"qqqqkkkkkkkkqqqq" +
+		"qqqkppppppppkqqq" +
+		"qqkppPPPPPPppkqq" +
+		"qqkpPppppppPpkqq" +
+		"qqkpPpPPPPpPpkqq" +
+		"qqkppPPPPPPppkqq" +
+		"qqktppppppppdkqq" +
+		"qqkttddddddddkqq" +
+		"qqkttdtddtdddkqq" +
+		"qkttddtddtdddtkq" +
+		"qkkkttkkkkttkkkq" +
+		"qqqQkkqQqqkkQqqq" +
+		"qqqqqqqqqqqqqqqq",
 }
 
 const (

@@ -10,7 +10,11 @@ var recipes = [...]struct{ a, b, child *battle.Species }{
 	{&battle.Hidaneko, &battle.Watapoko, &battle.Mokuhitsuji},
 	{&battle.Shizukurage, &battle.Watapoko, &battle.Mokuhitsuji},
 	{&battle.Tsutamaru, &battle.Watapoko, &battle.Mokuhitsuji},
+	{&battle.Kasagaeru, &battle.Watapoko, &battle.Mokuhitsuji},
 	{&battle.Soyosuzume, &battle.Tsuchikoron, &battle.Sunafukuro},
+	{&battle.Soyosuzume, &battle.Nehorimogu, &battle.Sunafukuro},
+	{&battle.Soramonga, &battle.Tsuchikoron, &battle.Sunafukuro},
+	{&battle.Soramonga, &battle.Nehorimogu, &battle.Sunafukuro},
 }
 
 // Result は、a と b の合成で生まれる種類を返す。順番を入れ替えても同じになる。

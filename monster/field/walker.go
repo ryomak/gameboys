@@ -77,7 +77,7 @@ func (w Walker) Arrive(rng *math.Source) (Walker, battle.Monster, bool) {
 		w.calm--
 		return w, battle.Monster{}, false
 	}
-	if m.At(w.X, w.Y) != TallGrass || rng.Intn(100) >= encounterPercent {
+	if !m.At(w.X, w.Y).hidesWild() || rng.Intn(100) >= encounterPercent {
 		return w, battle.Monster{}, false
 	}
 	w.calm = calmSteps
