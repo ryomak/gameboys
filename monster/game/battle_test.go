@@ -390,8 +390,8 @@ func TestEveryMonsterHasItsOwnPicture(t *testing.T) {
 	for _, s := range allSpecies {
 		for _, side := range []battle.Side{battle.Player, battle.Enemy} {
 			img := g.pictureOf(s, side)
-			if len(img.Pix) != img.Width*img.Height {
-				t.Fatalf("%s: %d pixels", s.Name, len(img.Pix))
+			if img.Width > pictureSize || img.Height > pictureSize {
+				t.Errorf("%s: the picture is %dx%d, want at most %dx%d", s.Name, img.Width, img.Height, pictureSize, pictureSize)
 			}
 			if other, ok := seen[string(img.Pix)]; ok {
 				t.Errorf("%s looks the same as %s", s.Name, other)
