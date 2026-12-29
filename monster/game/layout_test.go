@@ -198,3 +198,15 @@ func TestFourLargestPicturesFitInTheEnding(t *testing.T) {
 		}
 	}
 }
+
+func TestTitleAndPartnerMessagesFitOnePage(t *testing.T) {
+	messages := []string{brokenSaveText, versionSaveText, keptSaveText}
+	for _, s := range battle.Starters {
+		messages = append(messages, s.Description, partnerConfirmation(s))
+	}
+	for _, message := range messages {
+		if pages := messageBox.Pages(&font.Font, message); len(pages) != 1 {
+			t.Errorf("%q takes %d pages, only the first is displayed", message, len(pages))
+		}
+	}
+}

@@ -3,6 +3,14 @@
 GameBoy Advance (GBA) ゲーム開発のための共通ライブラリです。
 TinyGoでコンパイルし、複数のゲームプロジェクトで共有できます。
 
+## monster での使用例
+
+[モンスターのぼうけん](../monster/docs/README.md) は、野生のモンスターを捕まえ、合成した仲間と王者を目指すゲームです。
+
+- [歩行](../monster/game/walk.go)では、地形を `canvas.Tile` にして使い回します。画面が変わったときだけ `screen.Present` で表示します。
+- [図鑑](../monster/game/dex.go)の長い一覧には `text.Menu` のページ送りを、説明文には `text.Font.Wrap` を使います。会話は `text.Box.Pages` で枠に合わせて分けます。
+- [本体側](../monster/main.go)で `gba/sram` を使って冒険の記録を読み書きします。Go のテストでは同じ読み書きをメモリ上で行えます。
+
 ## パッケージ構成
 
 ### gba/display
