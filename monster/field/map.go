@@ -25,21 +25,43 @@ const (
 	Mushroom
 	Conifer
 	Stump
+	CaveMouth
+	CaveFloor // 洞窟の床。野生のモンスターに出会う
+	GlowMoss  // 光るコケの生えた床。野生のモンスターに出会う
+	CaveWall
+	Stalagmite
+	Crystal
+	GrasslandRivalFigure
+	ForestRivalFigure
+	CaveRivalFigure
+	HallFloor
+	Carpet
+	HallWall
+	Pillar
+	ChampionFigure
 	TileCount
 )
 
 // Walkable は、入れるマスかを返す。
 func (t Tile) Walkable() bool {
 	switch t {
-	case Ground, Path, Flower, TallGrass, ForestFloor, Fern, Mushroom:
+	case Ground, Path, Flower, TallGrass, ForestFloor, Fern, Mushroom, CaveMouth, CaveFloor, GlowMoss,
+		HallFloor, Carpet:
 		return true
 	}
 	return false
 }
 
-// hidesWild は、野生のモンスターに出会うマスかを返す。
-func (t Tile) hidesWild() bool {
-	return t == TallGrass || t == Fern
+// encounterPercent は、1歩入ったときに野生のモンスターに出会う確率を返す。
+// 洞窟は避けて歩ける床がないので、草むらより低くする。
+func (t Tile) encounterPercent() int {
+	switch t {
+	case TallGrass, Fern:
+		return 12
+	case CaveFloor, GlowMoss:
+		return 5
+	}
+	return 0
 }
 
 // MapID はマップの番号。
@@ -49,6 +71,8 @@ const (
 	Town MapID = iota
 	Grassland
 	Forest
+	Cave
+	Hall // 王者の間
 	mapCount
 )
 
@@ -63,7 +87,7 @@ type Map struct {
 	rows  []string // 1文字が1マス。文字の意味は tileOf にある
 	exits []exit
 	spots []spot // 調べると何かが起きるマス
-	wilds []wild // 草むらの出現表
+	wilds []wild // 出現表
 }
 
 // exit は出入り口。(x, y) に入ると to に移る。
@@ -76,13 +100,17 @@ type exit struct {
 type Spot uint8
 
 const (
-	NoSpot       Spot = iota
-	RestHouse         // 手持ちを回復する
-	ItemShop          // 道具を買う
-	StorageHouse      // モンスターを預ける
-	FusionHouse       // モンスターを合成する
-	TownGuide         // 町の施設の案内
-	GateGuide         // 草原と森の案内
+	NoSpot         Spot = iota
+	RestHouse           // 手持ちを回復する
+	ItemShop            // 道具を買う
+	StorageHouse        // モンスターを預ける
+	FusionHouse         // モンスターを合成する
+	TownGuide           // 町の施設の案内
+	GateGuide           // 草原、森、洞窟の案内
+	GrasslandRival      // ライバルと話して戦う
+	ForestRival
+	CaveRival
+	HallChampion // 王者と話して戦う
 )
 
 // spot は、(x, y) を調べると kind が起きることを表す。
@@ -151,6 +179,34 @@ func tileOf(symbol byte) Tile {
 		return Conifer
 	case 'U':
 		return Stump
+	case 'O':
+		return CaveMouth
+	case '_':
+		return CaveFloor
+	case 'i':
+		return GlowMoss
+	case 'X':
+		return CaveWall
+	case 'A':
+		return Stalagmite
+	case 'Z':
+		return Crystal
+	case '1':
+		return GrasslandRivalFigure
+	case '2':
+		return ForestRivalFigure
+	case '3':
+		return CaveRivalFigure
+	case '-':
+		return HallFloor
+	case '|':
+		return Carpet
+	case 'H':
+		return HallWall
+	case 'I':
+		return Pillar
+	case '4':
+		return ChampionFigure
 	}
 	return TileCount
 }

@@ -29,10 +29,7 @@ func (d Direction) Delta() (dx, dy int) {
 	return 0, 1
 }
 
-const (
-	encounterPercent = 12 // 草むらの1歩で出会う確率
-	calmSteps        = 4  // 出会ったあと、出会わずに歩ける歩数
-)
+const calmSteps = 4 // 出会ったあと、出会わずに歩ける歩数
 
 // Walker は、マップを歩く主人公。
 type Walker struct {
@@ -65,6 +62,12 @@ func (w Walker) Ahead() Spot {
 	return w.Map.Get().spotAt(w.X+dx, w.Y+dy)
 }
 
+// Exit は、出入り口に立っていれば、行き先のマップと true を返す。Arrive で移る前に、通ってよいかを決めるのに使う。
+func (w Walker) Exit() (MapID, bool) {
+	to, ok := w.Map.Get().exitAt(w.X, w.Y)
+	return to.Map, ok
+}
+
 // Arrive は、進んだ先のマスで起きることを決める。
 // 出入り口なら行き先に移る。野生のモンスターに出会ったら、その個体と true を返す。
 func (w Walker) Arrive(rng *math.Source) (Walker, battle.Monster, bool) {
@@ -77,7 +80,8 @@ func (w Walker) Arrive(rng *math.Source) (Walker, battle.Monster, bool) {
 		w.calm--
 		return w, battle.Monster{}, false
 	}
-	if !m.At(w.X, w.Y).hidesWild() || rng.Intn(100) >= encounterPercent {
+	percent := m.At(w.X, w.Y).encounterPercent()
+	if percent == 0 || rng.Intn(100) >= percent {
 		return w, battle.Monster{}, false
 	}
 	w.calm = calmSteps

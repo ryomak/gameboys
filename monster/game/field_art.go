@@ -109,6 +109,16 @@ func colorOf(symbol byte) uint8 {
 		return colorLilac
 	case 'L':
 		return colorViolet
+	case 'a':
+		return colorCaveFloor
+	case 'A':
+		return colorCaveShade
+	case 'n':
+		return colorRock
+	case 'N':
+		return colorDeepRock
+	case 'x':
+		return colorCrystal
 	}
 	return colorNone
 }
@@ -437,6 +447,244 @@ var tileDrawings = [field.TileCount]string{
 		"qkkkttkkkkttkkkq" +
 		"qqqQkkqQqqkkQqqq" +
 		"qqqqqqqqqqqqqqqq",
+	field.CaveMouth: "" +
+		"NNNNNNNNNNNNNNNN" +
+		"NNkkkkNNNkkkkkNN" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kkkkkkkkkkkkkkkk" +
+		"kNNkkkNNNNkkkNNk" +
+		"NNNNNNNNNNNNNNNN" +
+		"AANNNAAAANNNAAAN" +
+		"AAAAAAAAAAAAAAAA" +
+		"PPAAAPPPPAAAAPPP",
+	field.CaveFloor: "" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaAAaaaaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaaaaaaAaaaa" +
+		"aaaaaaaaaaAAaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaAaaaaaaaaaaaaa" +
+		"aaaAaaaaaaaaaaaa" +
+		"aaaaaaaaaaaaAAaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaAAaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaaaaaaaaaaa",
+	field.GlowMoss: "" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaqqqaaaaaaaa" +
+		"aaaqqgqqqaaaaaaa" +
+		"aaqqgyqqgqaaaaaa" +
+		"aaqgqqqqqqqaaaaa" +
+		"aaaqqqgyqqqaaaaa" +
+		"aaaaqqqgqqaaaaaa" +
+		"aaaaaqqqaaaaaaaa" +
+		"aaaaaaaaaaaqqaaa" +
+		"aaaaaaaaaqqgqqaa" +
+		"aaAaaaaaaqgyqqqa" +
+		"aaaAaaaaaqqqgqqa" +
+		"aaaaaaaaaaqqqqaa" +
+		"aaaaqqaaaaaaaaaa" +
+		"aaaqgqqaaaaaaaaa" +
+		"aaaaqqaaaaaaaaaa",
+	field.CaveWall: "" +
+		"nnnnnnnknnnnnnnn" +
+		"nnnnnnNknnnnnnnn" +
+		"nnnnnnNknnnnnnnN" +
+		"nnnnnNNknnnnnnNN" +
+		"NnnnNNkNknnnnNNk" +
+		"kNNNNkNNNkkNNkkN" +
+		"NkkkkNNNNNNkkNNN" +
+		"nnnkNnnnnnnNkNnn" +
+		"nnnNknnnnnnnNknn" +
+		"nnnNknnnnnnnNknn" +
+		"nnnNknnnnnnnNknn" +
+		"nnNNknnnnnnNNknn" +
+		"nNNkNknnnnNNkNkn" +
+		"kkkNNNkkkkkkNNNk" +
+		"NNNNNNNNNNNNNNNN" +
+		"NNNNNNNNNNNNNNNN",
+	field.Stalagmite: "" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaakkaaaaaaa" +
+		"aaaaaakankaaaaaa" +
+		"aaaaaakanNkaaaaa" +
+		"aaaaaakanNkaaaaa" +
+		"aaaaakannNkaaaaa" +
+		"aaaaakannNkaaaaa" +
+		"aaakakannNNkaaaa" +
+		"aakakannnNNkaaaa" +
+		"aakakannnNNkkaaa" +
+		"akannkannNNkNkaa" +
+		"akannkannNNNkNka" +
+		"kannnkannnNNkNNk" +
+		"kannNkannnNNkNNk" +
+		"AkkkkkkkkkkkkkkA" +
+		"AAAAAAAAAAAAAAAA",
+	field.Crystal: "" +
+		"aaaaaaaaaaaaaaaa" +
+		"aaaaaaakkaaaaaaa" +
+		"aaaaaakexkaaaaaa" +
+		"aaaaakexxwkaaaaa" +
+		"aakaakexxwkaaaaa" +
+		"akxkakexxwkakkaa" +
+		"kexwkkexxwkkxwka" +
+		"kexwkkexxwkexwka" +
+		"kexwkkexxwkexwka" +
+		"kexxwkexxwkexwka" +
+		"akexwkexxwkexwka" +
+		"akexwkexxwkxwkaa" +
+		"aakexkexxwkxwkaa" +
+		"aAkkxkexxwkwkAaa" +
+		"AAAkkkkkkkkkkAAA" +
+		"aAAAAAAAAAAAAAAa",
+	field.GrasslandRivalFigure: "" +
+		"ggggggkkkkkggggg" +
+		"ggggkkyyyyykkggg" +
+		"gggkyyyyyyyyykgg" +
+		"gggkyyyyyyyyyykg" +
+		"ggkyyysyysyyykgg" +
+		"ggkyyssssssyykgg" +
+		"ggkysskssksssykg" +
+		"gggksskssksskkgg" +
+		"gggkssssssssgkgg" +
+		"ggggkWWWWWWkgggg" +
+		"gggkWwWWWWwWkkkg" +
+		"ggkskcccccckWWWk" +
+		"ggkkkcccccckkWWk" +
+		"ggggkcccccckgkkg" +
+		"ggggkbbkkbbkgggg" +
+		"ggggkkkggkkkgggg",
+	field.ForestRivalFigure: "" +
+		"qqqqqqqkkqqqqqqq" +
+		"qqqqqkkgGkkqqqqq" +
+		"qqqqkGgGGGgkqqqq" +
+		"qqqkGGgGGGGGkqqq" +
+		"qqqkGkkkkkkGkqqq" +
+		"qqkGkhsssshkGkqq" +
+		"qqkGksssssskGkqq" +
+		"qqkGkskssksskGkq" +
+		"qqqkkskssksskkqq" +
+		"qqqqkssssssskqqq" +
+		"qqqkGkkkkkkGkqqq" +
+		"qqkGGGgyygGGGkqq" +
+		"qqkskGGggGGkskqq" +
+		"qqqkkGGGGGGkkqqq" +
+		"qqqqkttkkttkqqqq" +
+		"qqqqkkkqqkkkqqqq",
+	field.CaveRivalFigure: "" +
+		"aaaaakkkkkkaaaaa" +
+		"aaakkLLLLLLkkaaa" +
+		"aakLLLlLLLLLLkaa" +
+		"aakLkkkkkkkkLkaa" +
+		"aakLkxekkxekLkaa" +
+		"aakLkxxkkxxkLkaa" +
+		"aakLLkkkkkkLLkaa" +
+		"aakLssksskssLkaa" +
+		"aakLssssssssLkaa" +
+		"aaakLssssssLkaaa" +
+		"aaakNkkkkkkNkaaa" +
+		"aakNNNNxxNNNNkaa" +
+		"aakskNNxxNNkskaa" +
+		"aaakkNNNNNNkkaaa" +
+		"aaaakttkkttkaaaa" +
+		"aaaakkkaakkkaaaa",
+	field.HallFloor: "" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"PPPPPPPPPPPPPPPP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"PPPPPPPPPPPPPPPP",
+	field.Carpet: "" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrRrrrrrrrrrrrr" +
+		"rrRyRrrrrrrrrrrr" +
+		"rrrRrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrRrrrr" +
+		"rrrrrrrrrrRyRrrr" +
+		"rrrrrrrrrrrRrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr",
+	field.HallWall: "" +
+		"NNNNNNNNNNNNNNNN" +
+		"llllllllllllllll" +
+		"LLLLLLLLLLLLLLLL" +
+		"NNNNNNNNNNNNNNNN" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"NNNNNNNNNNNNNNNN" +
+		"nnnNnnnnnnnnNnnn" +
+		"nnnNnnnnnnnnNnnn" +
+		"nnnNnnnnnnnnNnnn" +
+		"NNNNNNNNNNNNNNNN" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"NNNNNNNNNNNNNNNN",
+	field.Pillar: "" +
+		"ccckkkkkkkkkkccP" +
+		"cckyyyyyyyyyykcP" +
+		"cckkkkkkkkkkkkcP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"PPPPkeecccPkPPPP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cckkkkkkkkkkkkcP" +
+		"cckyyyyyyyyyykcP" +
+		"ckyyyyyyyyyyyykP" +
+		"PkkkkkkkkkkkkkkP",
+	field.ChampionFigure: "" +
+		"rrrrkrrkkrrkrrrr" +
+		"rrrkykkyykkykrrr" +
+		"rrrkyyyxxyyykrrr" +
+		"rrRkkkkkkkkkkrrr" +
+		"rrkhhhhhhhhhhkrr" +
+		"rrkhhsssssshhkrr" +
+		"rrkhsskssksshkrr" +
+		"rrkhsskssksshkrr" +
+		"rrkhsssssssshkrr" +
+		"rrrkhsssssshkrrr" +
+		"rrkLkkkkkkkkLkrr" +
+		"rkLLeeeyyeeeLLkr" +
+		"rkLskeeeeeeksLkr" +
+		"rkLLkeeeeeekLLkr" +
+		"rkLLkttkkttkLLkr" +
+		"rkkkkkkkkkkkkkkr",
 }
 
 const (
