@@ -180,8 +180,8 @@ func TestUnreadableSaveIsReportedAndANewGameStarts(t *testing.T) {
 			t.Fatalf("%s: could not start a new game", name)
 		}
 		assertContains(t, saveGame(t, g), "セーブした")
-		if again := New(m); again.saved != nil {
-			t.Errorf("%s: saving again gave %v", name, again.saved)
+		if again := New(m); !again.hasSave() {
+			t.Errorf("%s: saving again gave %v", name, again.saveErr)
 		}
 	}
 }

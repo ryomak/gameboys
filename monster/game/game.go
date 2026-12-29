@@ -39,8 +39,8 @@ type Game struct {
 	art   *fieldArt
 	looks []look
 
-	backup Backup
-	saved  error // 最後に読んだセーブの状態。正しいセーブがあれば nil、なければ save.Decode のエラー
+	backup  Backup
+	saveErr error // セーブを最後に読んだときの save.Decode のエラー。hasSave で調べる
 
 	titles      text.Menu
 	titleFrames uint32 // タイトルを出していたフレーム数。乱数の種にする

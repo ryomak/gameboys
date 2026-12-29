@@ -17,6 +17,11 @@ type Backup interface {
 // errNotWritten は、書いた内容と、読み直した内容が違うことを表す。
 var errNotWritten = errors.New("game: save data was not written correctly")
 
+// hasSave は、続きから遊べる、正しいセーブがあるかを返す。
+func (g *Game) hasSave() bool {
+	return g.saveErr == nil
+}
+
 func (g *Game) readBackup() []byte {
 	b := make([]byte, save.Size)
 	g.backup.Read(b)
@@ -30,10 +35,10 @@ func (g *Game) writeSave() error {
 	g.backup.Write(want)
 	got := g.readBackup()
 	if !bytes.Equal(got, want) {
-		_, g.saved = save.Decode(got)
+		_, g.saveErr = save.Decode(got)
 		return errNotWritten
 	}
-	g.saved = nil
+	g.saveErr = nil
 	return nil
 }
 
@@ -60,7 +65,7 @@ func (g *Game) restore(d save.Data) {
 
 func (g *Game) openSave() {
 	question, first := "ここまでの冒険をセーブする？", yes
-	if g.saved == nil || g.saved == save.ErrVersion {
+	if g.hasSave() || g.saveErr == save.ErrVersion {
 		// 前のセーブは取り戻せないので、「いいえ」から選び始める。
 		question, first = "前のセーブに上書きする？\n前のセーブは消えて、元に戻せない。", no
 	}

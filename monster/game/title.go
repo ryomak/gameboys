@@ -22,9 +22,9 @@ const (
 
 // openTitle は、セーブを読んでタイトルを出す。「つづきから」は、正しいセーブがあるときだけ並べる。
 func (g *Game) openTitle() {
-	_, g.saved = save.Decode(g.readBackup())
+	_, g.saveErr = save.Decode(g.readBackup())
 	items := []string{titleStart}
-	if g.saved == nil {
+	if g.hasSave() {
 		items = []string{titleContinue, titleStart}
 	}
 	g.titles = text.Menu{Items: items}
@@ -42,7 +42,7 @@ func (g *Game) updateTitle(in text.MenuInput) bool {
 	switch {
 	case g.titles.Items[g.titles.Selected] == titleContinue:
 		g.resume()
-	case g.saved == nil:
+	case g.hasSave():
 		g.scene = keptSaveScene
 	default:
 		g.choosePartner()
@@ -80,7 +80,7 @@ func (g *Game) resume() {
 func (g *Game) drawTitle(c *canvas.Canvas) {
 	nameY, monsterY, menuY := 40, 72, 112
 	message := ""
-	switch g.saved {
+	switch g.saveErr {
 	case save.ErrBroken:
 		message = brokenSaveText
 	case save.ErrVersion:
