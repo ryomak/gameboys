@@ -23,12 +23,9 @@ const (
 	itemSlots    = 16
 	pairSlots    = speciesSlots * (speciesSlots + 1) / 2
 
-	monsterSlots  = roster.MaxParty + roster.MaxStorage
-	v1MonsterSize = 6 + 2*battle.MaxMoves
-	monsterSize   = v1MonsterSize + 5
-	fixedSize     = 7 + 4 + itemSlots + speciesSlots/8 + 2
-
-	v1Size = headerSize + fixedSize + monsterSlots*v1MonsterSize + pairSlots*2
+	monsterSlots = roster.MaxParty + roster.MaxStorage
+	monsterSize  = 6 + 2*battle.MaxMoves + 5
+	fixedSize    = 7 + 4 + itemSlots + speciesSlots/8 + 2
 
 	// Size は、保存するバイト列の大きさ。中身によらず同じになる。
 	Size = headerSize + fixedSize + 1 + monsterSlots*monsterSize + pairSlots*2

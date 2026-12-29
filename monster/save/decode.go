@@ -10,6 +10,10 @@ import (
 	"github.com/ryomak/gameboys/monster/roster"
 )
 
+type layout struct {
+	size, items, party, storage, moves, stride int
+}
+
 var (
 	// ErrNoSave は、まだ一度も保存していないことを表す。
 	ErrNoSave = errors.New("save: no save data")
@@ -37,13 +41,19 @@ func Decode(b []byte) (Data, error) {
 	if checksum(b) != order.Uint32(b[checksumAt:]) {
 		return Data{}, ErrBroken
 	}
-	if v != version && v != 1 {
+	var l layout
+	switch v {
+	case 1:
+		l = layout{size: 1577, items: 16, party: 4, storage: 30, moves: 4, stride: 14}
+	case version:
+		l = layout{size: Size, items: itemSlots, party: roster.MaxParty, storage: roster.MaxStorage, moves: battle.MaxMoves, stride: monsterSize}
+	default:
 		return Data{}, ErrVersion
 	}
-	if (v == version && size != Size) || (v == 1 && size != v1Size) {
+	if size != l.size {
 		return Data{}, ErrBroken
 	}
-	d, ok := decodeBody(b[headerSize:], v)
+	d, ok := decodeBody(b[headerSize:], v, l)
 	if !ok || !d.valid() {
 		return Data{}, ErrBroken
 	}
@@ -60,7 +70,7 @@ func blank(b []byte) bool {
 	return b[0] == 0xFF || b[0] == 0x00
 }
 
-func decodeBody(b []byte, v uint16) (Data, bool) {
+func decodeBody(b []byte, v uint16, l layout) (Data, bool) {
 	r := reader{b}
 	var d Data
 	d.Position = field.Position{Map: field.MapID(r.byte()), X: int(r.byte()), Y: int(r.byte())}
@@ -76,7 +86,7 @@ func decodeBody(b []byte, v uint16) (Data, bool) {
 	}
 	d.Money = int(money)
 
-	for i, n := range r.take(itemSlots) {
+	for i, n := range r.take(l.items) {
 		if i < len(d.Bag) {
 			d.Bag[i] = int(n)
 		} else if n != 0 {
@@ -85,29 +95,27 @@ func decodeBody(b []byte, v uint16) (Data, bool) {
 	}
 	found, pairs := r.uint32(), int(r.uint16())
 
-	stride := v1MonsterSize
 	if v == version {
 		d.MetMentors = r.byte()
-		stride = monsterSize
 	}
-	monsters := r.take(monsterSlots * stride)
+	monsters := r.take((l.party + l.storage) * l.stride)
 	var ok bool
-	if d.Roster, ok = decodeRoster(monsters, party, storage, stride); !ok {
+	if d.Roster, ok = decodeRoster(monsters, party, storage, l); !ok {
 		return Data{}, false
 	}
-	d.Record, ok = decodeRecord(found, r.take(pairSlots*2), pairs)
+	d.Record, ok = decodeRecord(found, r.rest, pairs)
 	return d, ok
 }
 
 // decodeRoster は、手持ちの party 匹と、続く預かり所の storage 匹を読む。
-func decodeRoster(b []byte, party, storage, stride int) (roster.Roster, bool) {
-	if party > roster.MaxParty || storage > roster.MaxStorage {
+func decodeRoster(b []byte, party, storage int, l layout) (roster.Roster, bool) {
+	if party > l.party || storage > l.storage {
 		return roster.Roster{}, false
 	}
 	monsters := make([]battle.Monster, party+storage)
 	r := reader{b}
 	for i := range monsters {
-		m, ok := decodeMonster(r.take(stride))
+		m, ok := decodeMonster(r.take(l.stride), l.moves)
 		if !ok {
 			return roster.Roster{}, false
 		}
@@ -116,7 +124,7 @@ func decodeRoster(b []byte, party, storage, stride int) (roster.Roster, bool) {
 	return roster.Roster{Party: monsters[:party:party], Storage: monsters[party:]}, true
 }
 
-func decodeMonster(b []byte) (battle.Monster, bool) {
+func decodeMonster(b []byte, moveSlots int) (battle.Monster, bool) {
 	r := reader{b}
 	s, known := speciesOf(r.byte())
 	level, hp, exp := int(r.byte()), int(r.uint16()), int(r.uint16())
@@ -124,7 +132,7 @@ func decodeMonster(b []byte) (battle.Monster, bool) {
 		return battle.Monster{}, false
 	}
 	m := battle.NewMonster(s, level)
-	moves := r.take(2 * battle.MaxMoves)
+	moves := r.take(2 * moveSlots)
 	if len(r.rest) > 0 {
 		mentor := battle.Mentor(r.byte())
 		delta := battle.Stats{MaxHP: r.signed(), Attack: r.signed(), Defense: r.signed(), Speed: r.signed()}
@@ -166,7 +174,7 @@ func decodeMoves(b []byte) ([]battle.Move, bool) {
 // 生まれた種類が見つけた種類になければ、断らずに足す。合成の規則を変えたあとも、前のセーブを読めるようにするため。
 // fusion.Record.Try で1組ずつ足すと、300組で2秒以上かかるので、確かめてからまとめて渡す。
 func decodeRecord(found uint32, b []byte, count int) (fusion.Record, bool) {
-	if found>>len(species) != 0 || count > pairSlots {
+	if found>>len(species) != 0 || count > len(b)/2 {
 		return fusion.Record{}, false
 	}
 	pairs := make([]fusion.Pair, count)

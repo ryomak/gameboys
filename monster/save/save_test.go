@@ -377,3 +377,24 @@ func FuzzDecodeNeverPanics(f *testing.F) {
 		assertSame(t, again, d)
 	})
 }
+
+func TestVersion1RosterLayout(t *testing.T) {
+	b, err := os.ReadFile("testdata/v1.bin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d, err := save.Decode(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(d.Roster.Party) != 4 || len(d.Roster.Storage) != 30 || len(d.Record.TriedPairs()) != 300 {
+		t.Fatal("wrong version 1 roster or pair count")
+	}
+	for _, party := range []byte{3, 5} {
+		b[partyAt], b[storageAt] = party, 34-party
+		reseal(b)
+		if _, err := save.Decode(b); err != save.ErrBroken {
+			t.Errorf("party %d, storage %d: got %v, want ErrBroken", party, 34-party, err)
+		}
+	}
+}
