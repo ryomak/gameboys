@@ -13,13 +13,14 @@ import (
 // prompt は、1つの依頼で model に渡す内容。
 type prompt struct {
 	scene  int
+	last   string // 直前の選択の文章
 	system string // 決まりごと。依頼の中身は入れない
 	user   string // 依頼の中身。JSON
 	schema map[string]any
 }
 
 func newPrompt(r message.Request) prompt {
-	p := prompt{scene: r.Scene, system: sceneRules(), user: requestJSON(r), schema: sceneSchema()}
+	p := prompt{scene: r.Scene, last: r.Last.Text, system: sceneRules(), user: requestJSON(r), schema: sceneSchema()}
 	if r.Scene == message.EndingScene {
 		p.system, p.schema = endingRules(), endingSchema()
 	}

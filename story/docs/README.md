@@ -175,6 +175,7 @@ ROM (main.go、cmd/roundtrip) ⇔ メモリ (mailbox) ⇔ Lua (bridge) ⇔ TCP 1
 | `builtin/` | ROM に入れる3つの物語。作りは [`builtin-stories.md`](builtin-stories.md) |
 | `background/` | 背景の番号、一覧、ROM 用の絵 |
 | `cmd/backgrounds/` | 背景を描き、ROM 用のデータに変換する道具 |
+| `cmd/storywait/` | 選択後の待ち時間と AI の呼び出し数を測る道具。測り方と結果は [`ai-generation.md`](ai-generation.md) |
 | `cmd/storyd/` | 補助プログラム。127.0.0.1 だけで待ち受け、Claude API で物語を作る。使い方は [`ai-generation.md`](ai-generation.md) |
 
 ### スタックの配置

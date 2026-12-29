@@ -26,22 +26,38 @@ func (g *Game) updateBattle(in text.MenuInput) bool {
 		g.fight.wrapUp(place, g.prize())
 	}
 	if g.fight.finished() {
-		g.settle()
 		g.scene = walkScene
+		g.settle()
 		return true
 	}
 	return changed
 }
 
-// settle は、終わった戦闘の結果を手持ち、道具、お金に映す。負けていたら、全員を回復して町に戻す。
+// settle は、終わった戦闘の結果を手持ち、道具、お金、記録に映す。負けていたら、全員を回復して町に戻す。
 func (g *Game) settle() {
 	b := g.fight.battle
 	g.roster, _ = g.roster.AfterBattle(b)
 	g.bag = b.Bag
 	g.money += g.prize()
-	if g.fight.lost() {
+	if g.fight.rival != noRival {
+		g.recordRivalTeam()
+	}
+	switch {
+	case g.fight.lost():
 		g.roster = g.roster.Rested()
 		g.walker = field.Start()
+	case g.fight.rival != noRival:
+		g.defeated[g.fight.rival] = true
+		g.announce(rivals[g.fight.rival].defeat...)
+	}
+}
+
+// recordRivalTeam は、ライバルが場に出した種類を見つけたことにする。野生は、出会った時点で arrive が記録している。
+func (g *Game) recordRivalTeam() {
+	for _, m := range g.fight.battle.Parties[battle.Enemy].Members {
+		if m.Fought {
+			g.record = g.record.Find(m.Species)
+		}
 	}
 }
 
@@ -52,8 +68,7 @@ func (g *Game) prize() int {
 
 func (g *Game) drawBattle(c *canvas.Canvas) {
 	f := g.fight
-	c.FillRect(0, 0, canvas.Width, horizon, colorSky)
-	c.FillRect(0, horizon, canvas.Width, canvas.Height-horizon, colorGrass)
+	drawMeadow(c)
 	if len(f.pages) > 0 || !f.choice.usesPartyBox() {
 		for side, p := range f.shown() {
 			drawPatch(c, battle.Side(side))
@@ -112,6 +127,12 @@ func partyPrompt(c choice) string {
 }
 
 const horizon = 40
+
+// drawMeadow は、空と草原の背景を画面いっぱいに描く。
+func drawMeadow(c *canvas.Canvas) {
+	c.FillRect(0, 0, canvas.Width, horizon, colorSky)
+	c.FillRect(0, horizon, canvas.Width, canvas.Height-horizon, colorGrass)
+}
 
 // standings は、モンスターの絵の場所（pictureSize 四方）と、名前と HP の枠の置き場所。
 // 数値の理由は docs/README.md の「戦闘の画面」にある。
