@@ -2,7 +2,11 @@
 // 手持ちと預かり所の増減は roster が行う。
 package fusion
 
-import "github.com/ryomak/gameboys/monster/battle"
+import (
+	"slices"
+
+	"github.com/ryomak/gameboys/monster/battle"
+)
 
 // recipes は、決まった組み合わせ。one のどれかと other のどれかから child が生まれる。親の順番は問わない。
 // 考え方は docs/README.md の「生まれる種類」にある。
@@ -71,7 +75,7 @@ var recipes = [...]struct {
 // recipes にない組では、親のどちらかと同じ種類になる。
 func Result(a, b *battle.Species) *battle.Species {
 	for _, r := range recipes {
-		if contains(r.one, a) && contains(r.other, b) || contains(r.one, b) && contains(r.other, a) {
+		if slices.Contains(r.one, a) && slices.Contains(r.other, b) || slices.Contains(r.one, b) && slices.Contains(r.other, a) {
 			return r.child
 		}
 	}
@@ -79,15 +83,6 @@ func Result(a, b *battle.Species) *battle.Species {
 		return a
 	}
 	return b
-}
-
-func contains(group []*battle.Species, s *battle.Species) bool {
-	for _, member := range group {
-		if member == s {
-			return true
-		}
-	}
-	return false
 }
 
 // prevails は、a が b より優先されるかを返す。属性が有利なほう、能力の合計が高いほう、名前の順で先のほう、の順に決める。
