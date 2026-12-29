@@ -16,11 +16,12 @@ type fieldArt struct {
 func newFieldArt() *fieldArt {
 	art := &fieldArt{trees: newTrees()}
 	art.maps = newMapTiles(&art.trees)
-	right := heroRightDrawing().image()
+	left, right := heroRightDrawing().image(), heroRightDrawing().image()
+	mirror(left)
 	art.hero = [field.DirectionCount]canvas.Image{
 		field.Down:  heroDownDrawing().image(),
 		field.Up:    heroUpDrawing().image(),
-		field.Left:  mirrored(right),
+		field.Left:  left,
 		field.Right: right,
 	}
 	art.behind = right

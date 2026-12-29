@@ -35,9 +35,10 @@ const (
 type Game struct {
 	scene scene
 	prev  Input // 前のフレームの入力
-	title canvas.Image
 	art   *fieldArt
 	looks []look
+
+	pictures [2]picture // side で引く
 
 	titleFrames uint32 // タイトルを出していたフレーム数。乱数の種にする
 	rng         *math.Source
@@ -66,7 +67,7 @@ type Game struct {
 
 // New は、タイトル画面を出した状態を返す。
 func New() *Game {
-	return &Game{title: titleDrawing().image(), art: newFieldArt(), looks: newLooks()}
+	return &Game{art: newFieldArt(), looks: newLooks()}
 }
 
 // Update は状態を1フレーム進め、描き直しが要るかを返す。
