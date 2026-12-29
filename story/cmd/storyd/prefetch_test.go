@@ -7,7 +7,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -188,9 +190,9 @@ func TestPrefetchedSceneMatchesChoice(t *testing.T) {
 			if got := p.receiveScene(t); got != want.text {
 				t.Errorf("got %q, want %q", got, want.text)
 			}
-			for choice := range take(t, calls, 3) {
-				if choice == "" {
-					t.Error("選んだ場面を作り直した")
+			for _, c := range take(t, calls, 3) {
+				if c.input.Scene != 3 {
+					t.Errorf("次の場面の先読みではない: %+v", c.input)
 				}
 			}
 			noMoreCalls(t, calls)
@@ -342,5 +344,28 @@ func TestUsageIncludesUnusedGenerations(t *testing.T) {
 	want := regexp.MustCompile(`利用 プレイ=1 呼び出し=4 先読み=3 入力トークン=3702 出力トークン=1701 トークン不明=1\n`)
 	if !want.MatchString(logs.String()) {
 		t.Errorf("使わなかった分を含む合計がログにない: %s", logs)
+	}
+}
+
+func TestUsageLinesFollowTotals(t *testing.T) {
+	logs := &syncBuffer{}
+	logger := newLogger(logs, "")
+	a := author{newFake(0, []string{fakeOK}, logger), time.Minute, logger}
+	u := &usage{play: 1}
+	const calls = 200
+	var writes sync.WaitGroup
+	for range calls {
+		writes.Go(func() { a.write(t.Context(), firstScene(1), true, u) })
+	}
+	writes.Wait()
+
+	lines := regexp.MustCompile(`利用 プレイ=1 呼び出し=(\d+)`).FindAllStringSubmatch(logs.String(), -1)
+	if len(lines) != calls {
+		t.Fatalf("利用の行が %d 行, want %d", len(lines), calls)
+	}
+	for i, line := range lines {
+		if line[1] != strconv.Itoa(i+1) {
+			t.Fatalf("%d 行目の合計が %s", i+1, line[1])
+		}
 	}
 }

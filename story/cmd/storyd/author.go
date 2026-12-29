@@ -72,7 +72,7 @@ func (a author) write(ctx context.Context, r message.Request, ahead bool, u *usa
 	}
 	a.logger.Printf("生成 プレイ=%d 番号=%d 場面=%d 選択=%q 先読み=%t 所要時間=%v 入力トークン=%d 出力トークン=%d 応答=%s 結果=%s",
 		r.Play, r.Number, r.Scene, r.Last.Text, ahead, elapsed, out.inputTokens, out.outputTokens, oneLine(out.text), result)
-	a.logger.Print(u.add(out, ahead, unknown))
+	u.add(a.logger, out, ahead, unknown)
 	return body
 }
 

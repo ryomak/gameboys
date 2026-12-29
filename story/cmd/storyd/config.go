@@ -40,7 +40,7 @@ func parseConfig(args []string, getenv func(string) string) (config, error) {
 	timeout := flags.Duration("timeout", time.Minute, "1つの依頼の待ち時間の上限。自動の再試行も含む")
 	prefetch := flags.Bool("prefetch", true, "場面を返した後、3つの選択肢の続きを先に作る。待ち時間が短くなり、呼び出しは約3倍になる")
 	fakeDelay := flags.Duration("fake-delay", 0, "fake モードで答えるまでの時間")
-	fakeResults := flags.String("fake-results", fakeOK, "fake モードの結果をカンマ区切りで並べる。依頼ごとに順に使い、最後のものを繰り返す。種類は "+strings.Join(fakeKinds, "、"))
+	fakeResults := flags.String("fake-results", fakeOK, "fake モードの結果をカンマ区切りで並べる。先読みを含む生成ごとに順に使い、最後のものを繰り返す。種類は "+strings.Join(fakeKinds, "、"))
 	if err := flags.Parse(args); err != nil {
 		return config{}, err
 	}

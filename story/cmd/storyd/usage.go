@@ -1,7 +1,7 @@
 package main
 
 import (
-	"fmt"
+	"log"
 	"sync"
 )
 
@@ -16,8 +16,9 @@ type usage struct {
 	unknown      int // 応答を受け取る前にやめたので、トークン数が分からない生成
 }
 
-// add は1回の生成を足し、ここまでの合計をログの1行で返す。
-func (u *usage) add(out output, ahead, unknown bool) string {
+// add は1回の生成を足し、ここまでの合計を logger に書く。
+// 最後の行がプレイの合計になるよう、書き終えるまでロックを放さない。
+func (u *usage) add(logger *log.Logger, out output, ahead, unknown bool) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	u.calls++
@@ -29,6 +30,6 @@ func (u *usage) add(out output, ahead, unknown bool) string {
 	}
 	u.inputTokens += out.inputTokens
 	u.outputTokens += out.outputTokens
-	return fmt.Sprintf("利用 プレイ=%d 呼び出し=%d 先読み=%d 入力トークン=%d 出力トークン=%d トークン不明=%d",
+	logger.Printf("利用 プレイ=%d 呼び出し=%d 先読み=%d 入力トークン=%d 出力トークン=%d トークン不明=%d",
 		u.play, u.calls, u.ahead, u.inputTokens, u.outputTokens, u.unknown)
 }

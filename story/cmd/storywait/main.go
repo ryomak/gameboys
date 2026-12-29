@@ -16,9 +16,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -66,11 +64,13 @@ func run(delay, read time.Duration, choices int, flags []string) error {
 	if len(waits) == engine.SceneCount {
 		fmt.Println(s.usage())
 	}
+	// 変更の前後を機械で比べるための行。形を変えない。
 	fmt.Printf("metric: %.1f ms\n", float64(waits[len(waits)/2].Microseconds())/1000)
 	return nil
 }
 
 // play は choices 回の選択まで遊び、選択を送ってから次の場面か結末が届くまでの時間を返す。
+// 先読みのない版の storyd とも比べられるよう、依頼は message.NextRequest を使わずに組み立てる。
 func play(addr string, read time.Duration, choices int) ([]time.Duration, error) {
 	conn, err := net.Dial("tcp", addr)
 	if err != nil {
@@ -207,16 +207,13 @@ func startStoryd(args []string) (*storyd, error) {
 	return s, nil
 }
 
-var generation = regexp.MustCompile(`生成 プレイ=.* 入力トークン=(\d+) 出力トークン=(\d+) `)
-
-// usage は、記録に出た生成を数え、トークン数を合計する。
+// usage は、storyd が書いたプレイの合計（最後の「利用」の行）を返す。書かない版の storyd では空。
 func (s *storyd) usage() string {
-	calls := generation.FindAllStringSubmatch(s.logs.String(), -1)
-	var input, output int
-	for _, c := range calls {
-		in, _ := strconv.Atoi(c[1])
-		out, _ := strconv.Atoi(c[2])
-		input, output = input+in, output+out
+	logs := s.logs.String()
+	at := strings.LastIndex(logs, "利用 プレイ=")
+	if at < 0 {
+		return ""
 	}
-	return fmt.Sprintf("AI の呼び出し=%d回 入力トークン=%d 出力トークン=%d", len(calls), input, output)
+	line, _, _ := strings.Cut(logs[at:], "\n")
+	return line
 }
