@@ -73,7 +73,7 @@ const (
 	Forest
 	Cave
 	Hall // 王者の間
-	mapCount
+	MapCount
 )
 
 // Position は、マップの中の1マス。左上が (0, 0)。
@@ -228,4 +228,15 @@ func (m *Map) spotAt(x, y int) Spot {
 		}
 	}
 	return NoSpot
+}
+
+// Standable は、主人公が立ち止まれるマスかを返す。
+// 出入り口は、入るとすぐに行き先へ移るので、立ち止まれない。
+func (p Position) Standable() bool {
+	if p.Map >= MapCount {
+		return false
+	}
+	m := p.Map.Get()
+	_, exit := m.exitAt(p.X, p.Y)
+	return m.At(p.X, p.Y).Walkable() && !exit
 }

@@ -387,13 +387,13 @@ func TestLongestTextsFit(t *testing.T) {
 }
 
 func TestEveryMonsterHasItsOwnPicture(t *testing.T) {
-	g := New()
+	g := New(&memory{})
 	seen := map[string]string{}
 	for _, s := range allSpecies {
 		for _, side := range []battle.Side{battle.Player, battle.Enemy} {
 			img := g.pictureOf(s, side)
-			if len(img.Pix) != monsterSize*monsterSize {
-				t.Fatalf("%s: %d pixels", s.Name, len(img.Pix))
+			if img.Width > pictureSize || img.Height > pictureSize {
+				t.Errorf("%s: the picture is %dx%d, want at most %dx%d", s.Name, img.Width, img.Height, pictureSize, pictureSize)
 			}
 			if other, ok := seen[string(img.Pix)]; ok {
 				t.Errorf("%s looks the same as %s", s.Name, other)

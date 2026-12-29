@@ -10,16 +10,16 @@ import (
 )
 
 var (
-	startBox  = window(164, 4, 72, 56)
+	startBox  = window(164, 4, 72, 72)
 	memberBox = window(100, 4, 136, 40)
 	statusBox = window(4, 4, 232, 152)
 )
 
 func (g *Game) openStartMenu() {
-	actions := [...]func(){g.openParty, g.openBag, g.openDex}
+	actions := [...]func(){g.openParty, g.openBag, g.openDex, g.openSave}
 	g.open(sheet{
 		box:    startBox,
-		items:  fixed("手持ち", "道具", "図鑑"),
+		items:  fixed("手持ち", "道具", "図鑑", "セーブ"),
 		prompt: func(int) string { return g.purse() },
 		pick:   func(selected int) { actions[selected]() },
 	})
@@ -120,14 +120,18 @@ func (g *Game) drawProfile(c *canvas.Canvas, m battle.Monster, lines []string) {
 	g.drawPortrait(c, m.Species, lines, moveLines(m.Moves))
 }
 
-const pictureX, pictureY = 12, 16
+const (
+	pictureX, pictureY = 12, 16
+	// besideX は、絵の横の文章の左端。最も長い能力の行（150画素）が、枠の右の余白の手前に収まる。
+	besideX = pictureX + pictureSize + 4
+)
 
 // drawPortrait は、s の絵を画面いっぱいの枠に描き、絵の横に beside、下に below を添える。
 func (g *Game) drawPortrait(c *canvas.Canvas, s *battle.Species, beside, below []string) {
 	statusBox.Draw(c, &font.Font, nil)
-	c.FillRect(pictureX, pictureY, monsterSize, monsterSize, colorGrass)
-	c.DrawImage(g.pictureOf(s, battle.Player), pictureX, pictureY)
-	drawLines(c, beside, pictureX+monsterSize+8, 10)
+	c.FillRect(pictureX, pictureY, pictureSize, pictureSize, colorGrass)
+	drawStanding(c, g.pictureOf(s, battle.Player), pictureX, pictureY)
+	drawLines(c, beside, besideX, 10)
 	drawLines(c, below, pictureX, 84)
 }
 

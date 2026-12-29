@@ -12,7 +12,7 @@ func at(id MapID, x, y int, facing Direction) Walker {
 }
 
 func TestMapsAreRectanglesClosedExceptAtExits(t *testing.T) {
-	for id := MapID(0); id < mapCount; id++ {
+	for id := MapID(0); id < MapCount; id++ {
 		m := id.Get()
 		width, height := m.Size()
 		if width < 15 || height < 10 {
@@ -223,7 +223,7 @@ func TestCaveEncountersAreRarerThanThoseInTallGrass(t *testing.T) {
 
 func TestAreasTogetherHaveExactlySixteenWildSpecies(t *testing.T) {
 	wild := map[*battle.Species]bool{}
-	for id := MapID(0); id < mapCount; id++ {
+	for id := MapID(0); id < MapCount; id++ {
 		for _, w := range id.Get().wilds {
 			wild[w.species] = true
 		}
@@ -318,7 +318,7 @@ func reachable() (cells map[Position]bool, spots map[Spot]bool) {
 
 func TestEveryWalkableCellCanBeReachedFromTheStart(t *testing.T) {
 	cells, _ := reachable()
-	for id := MapID(0); id < mapCount; id++ {
+	for id := MapID(0); id < MapCount; id++ {
 		m := id.Get()
 		width, height := m.Size()
 		for y := 0; y < height; y++ {
@@ -337,6 +337,27 @@ func TestEverySpotCanBeExaminedFromTheRoad(t *testing.T) {
 	for _, want := range []Spot{RestHouse, ItemShop, StorageHouse, FusionHouse, TownGuide, GateGuide, GrasslandRival, ForestRival, CaveRival, HallChampion} {
 		if !reached[want] {
 			t.Errorf("spot %d cannot be examined", want)
+		}
+	}
+}
+
+func TestStandableOnlyOnWalkableCellsInsideTheMaps(t *testing.T) {
+	for name, tt := range map[string]struct {
+		at   Position
+		want bool
+	}{
+		"start":        {Start().Position, true},
+		"cave floor":   {Position{Cave, 11, 18}, true},
+		"tree":         {Position{Town, 0, 0}, false},
+		"person":       {Position{Town, 7, 5}, false},
+		"exit":         {Position{Town, 19, 6}, false},
+		"right of map": {Position{Town, 20, 6}, false},
+		"below map":    {Position{Town, 9, 14}, false},
+		"negative":     {Position{Town, -1, 6}, false},
+		"unknown map":  {Position{MapCount, 1, 1}, false},
+	} {
+		if got := tt.at.Standable(); got != tt.want {
+			t.Errorf("%s: %+v.Standable() = %v, want %v", name, tt.at, got, tt.want)
 		}
 	}
 }

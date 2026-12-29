@@ -39,7 +39,7 @@ func play(t *testing.T, g *Game, inputs ...Input) {
 // newWalk は、相棒を選び終えて町に立った状態を返す。
 func newWalk(t *testing.T) *Game {
 	t.Helper()
-	g := New()
+	g := New(&memory{})
 	play(t, g, pressA, pressA, pressA)
 	return g
 }
@@ -54,7 +54,7 @@ func hold(t *testing.T, g *Game, in Input) {
 }
 
 func TestTitleWaitsForConfirm(t *testing.T) {
-	g := New()
+	g := New(&memory{})
 	title := render(g)
 	play(t, g, Input{Up: true, Left: true}, pressB)
 	if render(g) != title {
@@ -68,7 +68,7 @@ func TestTitleWaitsForConfirm(t *testing.T) {
 
 func TestOnlyTheChosenPartnerJoinsAndTheGameStartsInTown(t *testing.T) {
 	for i, want := range battle.Starters {
-		g := New()
+		g := New(&memory{})
 		play(t, g, pressA)
 		for n := 0; n < i; n++ {
 			play(t, g, pressDown, release)
@@ -88,7 +88,7 @@ func TestOnlyTheChosenPartnerJoinsAndTheGameStartsInTown(t *testing.T) {
 }
 
 func TestPartnerChoiceCanBeTakenBack(t *testing.T) {
-	g := New()
+	g := New(&memory{})
 	title := render(g)
 	play(t, g, pressA, pressDown)
 	choosing := render(g)
@@ -108,7 +108,7 @@ func TestPartnerChoiceCanBeTakenBack(t *testing.T) {
 }
 
 func TestHeldDirectionMovesTheMenuOnlyOnce(t *testing.T) {
-	g := New()
+	g := New(&memory{})
 	play(t, g, pressA, pressDown)
 	once := render(g)
 	for i := 0; i < 100; i++ {
@@ -175,7 +175,7 @@ func TestScreenStopsAtTheEdgesOfTheMap(t *testing.T) {
 			want := canvas.New()
 			for y := 0; y < height; y++ {
 				for x := 0; x < width; x++ {
-					want.DrawTile(&g.art.tiles[m.At(x, y)], x*size-tt.cameraX, y*size-tt.cameraY)
+					want.DrawTile(g.art.maps[id].at(x, y), x*size-tt.cameraX, y*size-tt.cameraY)
 				}
 			}
 			want.DrawImage(&g.art.hero[g.walker.Facing], tt.x*size-tt.cameraX, tt.y*size-tt.cameraY)
@@ -189,7 +189,7 @@ func TestScreenStopsAtTheEdgesOfTheMap(t *testing.T) {
 // meet は、frames フレーム待って始め、草むらを往復して、出会った個体を順に返す。
 func meet(t *testing.T, frames, count int) (met []battle.Monster) {
 	t.Helper()
-	g := New()
+	g := New(&memory{})
 	for i := 0; i < frames; i++ {
 		g.Update(release)
 	}

@@ -22,22 +22,28 @@ type Input struct {
 type scene uint8
 
 const (
-	titleScene   scene = iota
-	partnerScene       // 相棒を選んでいる
-	confirmScene       // 選んだ相棒でよいかを確かめている
-	walkScene          // マップを歩いている
-	battleScene        // 野生のモンスターか、ライバル、王者と戦っている
-	sheetScene         // マップの上に、メニューか文章を出している
-	endingScene        // 王者に勝ったあとの、エンディングを出している
+	titleScene    scene = iota
+	keptSaveScene       // 「はじめから」を選んでも、前のセーブがまだ残ることを知らせている
+	partnerScene        // 相棒を選んでいる
+	confirmScene        // 選んだ相棒でよいかを確かめている
+	walkScene           // マップを歩いている
+	battleScene         // 野生のモンスターか、ライバル、王者と戦っている
+	sheetScene          // マップの上に、メニューか文章を出している
+	endingScene         // 王者に勝ったあとの、エンディングを出している
 )
 
 // Game は画面の状態。
 type Game struct {
 	scene scene
 	prev  Input // 前のフレームの入力
+	title canvas.Image
 	art   *fieldArt
 	looks []look
 
+	backup  Backup
+	saveErr error // セーブを最後に読んだときの save.Decode のエラー。hasSave で調べる
+
+	titles      text.Menu
 	titleFrames uint32 // タイトルを出していたフレーム数。乱数の種にする
 	rng         *math.Source
 
@@ -63,9 +69,11 @@ type Game struct {
 	endingPage int // エンディングの、いま出しているページ
 }
 
-// New は、タイトル画面を出した状態を返す。
-func New() *Game {
-	return &Game{art: newFieldArt(), looks: newLooks()}
+// New は、b のセーブを読み、タイトル画面を出した状態を返す。
+func New(b Backup) *Game {
+	g := &Game{title: titleDrawing().image(), art: newFieldArt(), looks: newLooks(), backup: b}
+	g.openTitle()
+	return g
 }
 
 // Update は状態を1フレーム進め、描き直しが要るかを返す。
@@ -78,7 +86,9 @@ func (g *Game) Update(in Input) bool {
 	changed := false
 	switch g.scene {
 	case titleScene:
-		changed = g.updateTitle(in)
+		changed = g.updateTitle(menu)
+	case keptSaveScene:
+		changed = g.updateKeptSave(menu)
 	case partnerScene:
 		changed = g.updatePartner(menu)
 	case confirmScene:
@@ -99,8 +109,8 @@ func (g *Game) Update(in Input) bool {
 // Draw は画面全体を描く。
 func (g *Game) Draw(c *canvas.Canvas) {
 	switch g.scene {
-	case titleScene:
-		drawTitle(c)
+	case titleScene, keptSaveScene:
+		g.drawTitle(c)
 	case partnerScene, confirmScene:
 		g.drawPartner(c)
 	case walkScene:
