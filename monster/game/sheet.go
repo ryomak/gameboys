@@ -54,6 +54,12 @@ func (g *Game) updateSheets(in text.MenuInput) bool {
 	changed := g.operate(in)
 	if len(g.notices) == 0 && len(g.sheets) == 0 {
 		g.scene = walkScene
+		switch {
+		case g.challenger != noRival:
+			g.startRivalFight()
+		case g.defeated[champion]:
+			g.startEnding()
+		}
 	}
 	return changed
 }

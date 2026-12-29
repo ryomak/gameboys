@@ -549,6 +549,142 @@ var tileDrawings = [field.TileCount]string{
 		"aAkkxkexxwkwkAaa" +
 		"AAAkkkkkkkkkkAAA" +
 		"aAAAAAAAAAAAAAAa",
+	field.GrasslandRivalFigure: "" +
+		"ggggggkkkkkggggg" +
+		"ggggkkyyyyykkggg" +
+		"gggkyyyyyyyyykgg" +
+		"gggkyyyyyyyyyykg" +
+		"ggkyyysyysyyykgg" +
+		"ggkyyssssssyykgg" +
+		"ggkysskssksssykg" +
+		"gggksskssksskkgg" +
+		"gggkssssssssgkgg" +
+		"ggggkWWWWWWkgggg" +
+		"gggkWwWWWWwWkkkg" +
+		"ggkskcccccckWWWk" +
+		"ggkkkcccccckkWWk" +
+		"ggggkcccccckgkkg" +
+		"ggggkbbkkbbkgggg" +
+		"ggggkkkggkkkgggg",
+	field.ForestRivalFigure: "" +
+		"qqqqqqqkkqqqqqqq" +
+		"qqqqqkkgGkkqqqqq" +
+		"qqqqkGgGGGgkqqqq" +
+		"qqqkGGgGGGGGkqqq" +
+		"qqqkGkkkkkkGkqqq" +
+		"qqkGkhsssshkGkqq" +
+		"qqkGksssssskGkqq" +
+		"qqkGkskssksskGkq" +
+		"qqqkkskssksskkqq" +
+		"qqqqkssssssskqqq" +
+		"qqqkGkkkkkkGkqqq" +
+		"qqkGGGgyygGGGkqq" +
+		"qqkskGGggGGkskqq" +
+		"qqqkkGGGGGGkkqqq" +
+		"qqqqkttkkttkqqqq" +
+		"qqqqkkkqqkkkqqqq",
+	field.CaveRivalFigure: "" +
+		"aaaaakkkkkkaaaaa" +
+		"aaakkLLLLLLkkaaa" +
+		"aakLLLlLLLLLLkaa" +
+		"aakLkkkkkkkkLkaa" +
+		"aakLkxekkxekLkaa" +
+		"aakLkxxkkxxkLkaa" +
+		"aakLLkkkkkkLLkaa" +
+		"aakLssksskssLkaa" +
+		"aakLssssssssLkaa" +
+		"aaakLssssssLkaaa" +
+		"aaakNkkkkkkNkaaa" +
+		"aakNNNNxxNNNNkaa" +
+		"aakskNNxxNNkskaa" +
+		"aaakkNNNNNNkkaaa" +
+		"aaaakttkkttkaaaa" +
+		"aaaakkkaakkkaaaa",
+	field.HallFloor: "" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"PPPPPPPPPPPPPPPP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"cccccccPcccccccP" +
+		"PPPPPPPPPPPPPPPP",
+	field.Carpet: "" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrRrrrrrrrrrrrr" +
+		"rrRyRrrrrrrrrrrr" +
+		"rrrRrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrRrrrr" +
+		"rrrrrrrrrrRyRrrr" +
+		"rrrrrrrrrrrRrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr" +
+		"rrrrrrrrrrrrrrrr",
+	field.HallWall: "" +
+		"NNNNNNNNNNNNNNNN" +
+		"llllllllllllllll" +
+		"LLLLLLLLLLLLLLLL" +
+		"NNNNNNNNNNNNNNNN" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"NNNNNNNNNNNNNNNN" +
+		"nnnNnnnnnnnnNnnn" +
+		"nnnNnnnnnnnnNnnn" +
+		"nnnNnnnnnnnnNnnn" +
+		"NNNNNNNNNNNNNNNN" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"nnnnnnnNnnnnnnnn" +
+		"NNNNNNNNNNNNNNNN",
+	field.Pillar: "" +
+		"ccckkkkkkkkkkccP" +
+		"cckyyyyyyyyyykcP" +
+		"cckkkkkkkkkkkkcP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"PPPPkeecccPkPPPP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cccckeecccPkcccP" +
+		"cckkkkkkkkkkkkcP" +
+		"cckyyyyyyyyyykcP" +
+		"ckyyyyyyyyyyyykP" +
+		"PkkkkkkkkkkkkkkP",
+	field.ChampionFigure: "" +
+		"rrrrkrrkkrrkrrrr" +
+		"rrrkykkyykkykrrr" +
+		"rrrkyyyxxyyykrrr" +
+		"rrRkkkkkkkkkkrrr" +
+		"rrkhhhhhhhhhhkrr" +
+		"rrkhhsssssshhkrr" +
+		"rrkhsskssksshkrr" +
+		"rrkhsskssksshkrr" +
+		"rrkhsssssssshkrr" +
+		"rrrkhsssssshkrrr" +
+		"rrkLkkkkkkkkLkrr" +
+		"rkLLeeeyyeeeLLkr" +
+		"rkLskeeeeeeksLkr" +
+		"rkLLkeeeeeekLLkr" +
+		"rkLLkttkkttkLLkr" +
+		"rkkkkkkkkkkkkkkr",
 }
 
 const (

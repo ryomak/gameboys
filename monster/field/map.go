@@ -31,13 +31,22 @@ const (
 	CaveWall
 	Stalagmite
 	Crystal
+	GrasslandRivalFigure
+	ForestRivalFigure
+	CaveRivalFigure
+	HallFloor
+	Carpet
+	HallWall
+	Pillar
+	ChampionFigure
 	TileCount
 )
 
 // Walkable は、入れるマスかを返す。
 func (t Tile) Walkable() bool {
 	switch t {
-	case Ground, Path, Flower, TallGrass, ForestFloor, Fern, Mushroom, CaveMouth, CaveFloor, GlowMoss:
+	case Ground, Path, Flower, TallGrass, ForestFloor, Fern, Mushroom, CaveMouth, CaveFloor, GlowMoss,
+		HallFloor, Carpet:
 		return true
 	}
 	return false
@@ -63,6 +72,7 @@ const (
 	Grassland
 	Forest
 	Cave
+	Hall // 王者の間
 	mapCount
 )
 
@@ -90,13 +100,17 @@ type exit struct {
 type Spot uint8
 
 const (
-	NoSpot       Spot = iota
-	RestHouse         // 手持ちを回復する
-	ItemShop          // 道具を買う
-	StorageHouse      // モンスターを預ける
-	FusionHouse       // モンスターを合成する
-	TownGuide         // 町の施設の案内
-	GateGuide         // 草原、森、洞窟の案内
+	NoSpot         Spot = iota
+	RestHouse           // 手持ちを回復する
+	ItemShop            // 道具を買う
+	StorageHouse        // モンスターを預ける
+	FusionHouse         // モンスターを合成する
+	TownGuide           // 町の施設の案内
+	GateGuide           // 草原、森、洞窟の案内
+	GrasslandRival      // ライバルと話して戦う
+	ForestRival
+	CaveRival
+	HallChampion // 王者と話して戦う
 )
 
 // spot は、(x, y) を調べると kind が起きることを表す。
@@ -177,6 +191,22 @@ func tileOf(symbol byte) Tile {
 		return Stalagmite
 	case 'Z':
 		return Crystal
+	case '1':
+		return GrasslandRivalFigure
+	case '2':
+		return ForestRivalFigure
+	case '3':
+		return CaveRivalFigure
+	case '-':
+		return HallFloor
+	case '|':
+		return Carpet
+	case 'H':
+		return HallWall
+	case 'I':
+		return Pillar
+	case '4':
+		return ChampionFigure
 	}
 	return TileCount
 }

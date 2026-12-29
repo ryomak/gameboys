@@ -26,8 +26,9 @@ const (
 	partnerScene       // 相棒を選んでいる
 	confirmScene       // 選んだ相棒でよいかを確かめている
 	walkScene          // マップを歩いている
-	battleScene        // 野生のモンスターと戦っている
+	battleScene        // 野生のモンスターか、ライバル、王者と戦っている
 	sheetScene         // マップの上に、メニューか文章を出している
+	endingScene        // 王者に勝ったあとの、エンディングを出している
 )
 
 // Game は画面の状態。
@@ -52,10 +53,14 @@ type Game struct {
 	walkLeft int             // いまのマスに着くまでの残りの画素数
 	asked    Input           // 歩いている途中に押された Menu と Confirm。マスに着いてから応える
 
-	fight *fight // 最後に始めた戦闘
+	fight      *fight  // 最後に始めた戦闘
+	challenger rivalID // 文章を読み終えたら戦うライバルか王者。いなければ noRival
+	defeated   [rivalCount]bool
 
 	sheets  []sheet    // 開いているメニュー。最後のものを操作する
 	notices [][]string // sheets より先に読む文章。1つが1ページ
+
+	endingPage int // エンディングの、いま出しているページ
 }
 
 // New は、タイトル画面を出した状態を返す。
@@ -84,6 +89,8 @@ func (g *Game) Update(in Input) bool {
 		changed = g.updateBattle(menu)
 	case sheetScene:
 		changed = g.updateSheets(menu)
+	case endingScene:
+		changed = g.updateEnding(in)
 	}
 	g.prev = in
 	return changed
@@ -102,5 +109,7 @@ func (g *Game) Draw(c *canvas.Canvas) {
 		g.drawBattle(c)
 	case sheetScene:
 		g.drawSheets(c)
+	case endingScene:
+		g.drawEnding(c)
 	}
 }

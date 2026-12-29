@@ -30,6 +30,8 @@ var (
 		"勝つと、お金が手に入る。\n危なくなったら、逃げて町で休もう。",
 		"草原の東は、森につながっている。\n森のモンスターは手ごわいから、\n育ててから行くといいよ。",
 		"森の北東には、洞窟がある。\n中では、どこを歩いていても\nモンスターに出会うよ。",
+		"草原、森、洞窟の奥には、\nライバルが1人ずついる。\n勝つまで、次の場所へは進めないよ。",
+		"3人全員に勝ったら、町の北の門へ。\n王者の間で、\n最後の勝負が待っているよ。",
 	}
 )
 
@@ -48,6 +50,14 @@ func (g *Game) examine() {
 		g.announce(townGuide[:]...)
 	case field.GateGuide:
 		g.announce(gateGuide[:]...)
+	case field.GrasslandRival:
+		g.talkTo(nagi)
+	case field.ForestRival:
+		g.talkTo(shida)
+	case field.CaveRival:
+		g.talkTo(ruri)
+	case field.HallChampion:
+		g.talkTo(champion)
 	}
 }
 

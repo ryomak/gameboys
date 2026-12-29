@@ -62,6 +62,12 @@ func (w Walker) Ahead() Spot {
 	return w.Map.Get().spotAt(w.X+dx, w.Y+dy)
 }
 
+// Exit は、出入り口に立っていれば、行き先のマップと true を返す。Arrive で移る前に、通ってよいかを決めるのに使う。
+func (w Walker) Exit() (MapID, bool) {
+	to, ok := w.Map.Get().exitAt(w.X, w.Y)
+	return to.Map, ok
+}
+
 // Arrive は、進んだ先のマスで起きることを決める。
 // 出入り口なら行き先に移る。野生のモンスターに出会ったら、その個体と true を返す。
 func (w Walker) Arrive(rng *math.Source) (Walker, battle.Monster, bool) {
