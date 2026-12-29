@@ -5,10 +5,11 @@ import "github.com/ryomak/gameboys/monster/battle"
 // Record は、見つけた種類と、試した組み合わせの記録。どの操作も元の Record を変えない。
 type Record struct {
 	found []*battle.Species
-	tried []pair
+	tried []Pair
 }
 
-type pair struct{ a, b *battle.Species }
+// Pair は、合成を試した2種。A が先に選んだ親。
+type Pair struct{ A, B *battle.Species }
 
 // Find は、s を見つけた種類に加えた Record を返す。
 func (r Record) Find(s *battle.Species) Record {
@@ -35,16 +36,21 @@ func (r Record) Try(a, b *battle.Species) Record {
 	if r.Tried(a, b) {
 		return r
 	}
-	r.tried = append(append([]pair(nil), r.tried...), pair{a, b})
+	r.tried = append(append([]Pair(nil), r.tried...), Pair{a, b})
 	return r
 }
 
 // Tried は、a と b の合成を試したかを返す。順番は問わない。
 func (r Record) Tried(a, b *battle.Species) bool {
 	for _, p := range r.tried {
-		if p == (pair{a, b}) || p == (pair{b, a}) {
+		if p == (Pair{a, b}) || p == (Pair{b, a}) {
 			return true
 		}
 	}
 	return false
+}
+
+// TriedPairs は、試した組み合わせを、はじめて試した順に返す。
+func (r Record) TriedPairs() []Pair {
+	return append([]Pair(nil), r.tried...)
 }

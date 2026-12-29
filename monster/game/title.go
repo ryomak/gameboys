@@ -24,9 +24,9 @@ func (g *Game) updateTitle(in Input) bool {
 	return true
 }
 
-func drawTitle(c *canvas.Canvas) {
+func (g *Game) drawTitle(c *canvas.Canvas) {
 	c.Clear(colorSky)
 	font.Font.Draw(c, titleName, (canvas.Width-font.Font.Width(titleName))/2, 40, colorOutline)
-	c.DrawImage(&monster, (canvas.Width-monster.Width)/2, 72)
+	c.DrawImage(&g.title, (canvas.Width-g.title.Width)/2, 72)
 	titleBox.Draw(c, &font.Font, []string{titleStart})
 }
