@@ -203,8 +203,11 @@ func TestMentorGrowth(t *testing.T) {
 				if v.MaxHP < 1 || v.Attack < 1 || v.Defense < 1 || v.Speed < 1 {
 					t.Fatalf("%s mentor %d Lv%d: %+v", s.Name, tc.mentor, level, v)
 				}
+				if level == MaxLevel {
+					break
+				}
 				next := m.GainExp(ExpToNext(level))
-				if level < MaxLevel && growthSince(m, next) != tc.perLevel {
+				if growthSince(m, next) != tc.perLevel {
 					t.Fatalf("%s mentor %d Lv%d: growth %+v, want %+v", s.Name, tc.mentor, level, growthSince(m, next), tc.perLevel)
 				}
 				m = next
