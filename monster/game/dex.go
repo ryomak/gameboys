@@ -56,6 +56,10 @@ func (g *Game) speciesLine(s *battle.Species) string {
 	if !g.record.Found(s) {
 		return "？"
 	}
+	return nameAndElement(s)
+}
+
+func nameAndElement(s *battle.Species) string {
 	return s.Name + "（" + s.Element.Name() + "）"
 }
 

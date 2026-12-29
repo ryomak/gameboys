@@ -143,7 +143,7 @@ func statusLines(m battle.Monster) []string {
 		next = "レベルは、もう上がらない"
 	}
 	return []string{
-		m.Species.Name + "（" + m.Species.Element.Name() + "）Lv" + strconv.Itoa(m.Level),
+		nameAndElement(m.Species) + "Lv" + strconv.Itoa(m.Level),
 		"HP " + strconv.Itoa(m.HP) + "/" + strconv.Itoa(m.Stats.MaxHP),
 		"攻撃" + strconv.Itoa(m.Stats.Attack) + " 防御" + strconv.Itoa(m.Stats.Defense) + " 素早さ" + strconv.Itoa(m.Stats.Speed),
 		next,

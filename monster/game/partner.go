@@ -26,7 +26,7 @@ var (
 func newPartnerMenu() text.Menu {
 	items := make([]string, len(battle.Starters))
 	for i, s := range battle.Starters {
-		items[i] = s.Name + "（" + s.Element.Name() + "）"
+		items[i] = nameAndElement(s)
 	}
 	return text.Menu{Items: items}
 }
