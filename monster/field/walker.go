@@ -29,10 +29,7 @@ func (d Direction) Delta() (dx, dy int) {
 	return 0, 1
 }
 
-const (
-	encounterPercent = 12 // 草むらの1歩で出会う確率
-	calmSteps        = 4  // 出会ったあと、出会わずに歩ける歩数
-)
+const calmSteps = 4 // 出会ったあと、出会わずに歩ける歩数
 
 // Walker は、マップを歩く主人公。
 type Walker struct {
@@ -77,7 +74,8 @@ func (w Walker) Arrive(rng *math.Source) (Walker, battle.Monster, bool) {
 		w.calm--
 		return w, battle.Monster{}, false
 	}
-	if !m.At(w.X, w.Y).hidesWild() || rng.Intn(100) >= encounterPercent {
+	percent := m.At(w.X, w.Y).encounterPercent()
+	if percent == 0 || rng.Intn(100) >= percent {
 		return w, battle.Monster{}, false
 	}
 	w.calm = calmSteps

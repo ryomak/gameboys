@@ -77,6 +77,10 @@ func TestExitsLeadToTheOtherSideAndBack(t *testing.T) {
 		"to forest south lane": {at(Grassland, 28, 13, Down), Right, Left, Position{Forest, 1, 10}},
 		"forest north lane":    {at(Forest, 1, 9, Down), Left, Right, Position{Grassland, 28, 12}},
 		"forest south lane":    {at(Forest, 1, 10, Down), Left, Right, Position{Grassland, 28, 13}},
+		"to cave west lane":    {at(Forest, 23, 1, Down), Up, Down, Position{Cave, 11, 18}},
+		"to cave east lane":    {at(Forest, 24, 1, Down), Up, Down, Position{Cave, 12, 18}},
+		"cave west lane":       {at(Cave, 11, 18, Down), Down, Up, Position{Forest, 23, 1}},
+		"cave east lane":       {at(Cave, 12, 18, Down), Down, Up, Position{Forest, 24, 1}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := tt.from
@@ -113,7 +117,7 @@ func pace(w Walker, d, back Direction, steps int) (met []battle.Monster, gaps []
 	return met, gaps
 }
 
-func TestTallGrassGivesMonstersOfTheTableOfItsMap(t *testing.T) {
+func TestWildCellsGiveMonstersOfTheTableOfItsMap(t *testing.T) {
 	type row struct{ minLevel, maxLevel, percent int }
 	for name, tt := range map[string]struct {
 		from Walker
@@ -126,6 +130,10 @@ func TestTallGrassGivesMonstersOfTheTableOfItsMap(t *testing.T) {
 			&battle.Akarimushi: {5, 7, 17}, &battle.Kasagaeru: {5, 7, 17}, &battle.Soramonga: {5, 7, 16},
 			&battle.Nehorimogu: {6, 8, 16}, &battle.Nemuridake: {5, 7, 16},
 			&battle.Hidaneko: {5, 7, 6}, &battle.Shizukurage: {5, 7, 6}, &battle.Tsutamaru: {5, 7, 6},
+		}},
+		"cave": {at(Cave, 9, 13, Down), map[*battle.Species]row{
+			&battle.Kodamamori: {9, 11, 24}, &battle.Tsuyuimori: {9, 11, 20}, &battle.Kokedaruma: {9, 11, 20},
+			&battle.Hiuchigame: {10, 12, 18}, &battle.Kirayadori: {10, 12, 18},
 		}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -178,6 +186,55 @@ func TestNoEncounterOutsideTallGrass(t *testing.T) {
 	}
 }
 
+func TestEveryWalkableCaveCellHidesMonsters(t *testing.T) {
+	m := Cave.Get()
+	width, height := m.Size()
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			if _, exit := m.exitAt(x, y); exit || !m.At(x, y).Walkable() {
+				continue
+			}
+			rng, met := math.NewSource(1), false
+			for i := 0; i < 1000 && !met; i++ {
+				_, _, met = at(Cave, x, y, Down).Arrive(rng)
+			}
+			if !met {
+				t.Errorf("(%d, %d): met nobody in 1000 arrivals", x, y)
+			}
+		}
+	}
+}
+
+// 洞窟は避けて歩ける床がないので、草むらより間を空ける。
+func TestCaveEncountersAreRarerThanThoseInTallGrass(t *testing.T) {
+	const steps = 60000
+	average := func(w Walker) int {
+		met, _ := pace(w, Right, Left, steps)
+		return steps / len(met)
+	}
+	grass, cave := average(at(Grassland, 8, 3, Down)), average(at(Cave, 9, 13, Down))
+	if cave < grass*3/2 || cave > 30 {
+		t.Errorf("met every %d steps in the cave and every %d in tall grass", cave, grass)
+	}
+}
+
+func TestAreasTogetherHaveExactlySixteenWildSpecies(t *testing.T) {
+	wild := map[*battle.Species]bool{}
+	for id := MapID(0); id < mapCount; id++ {
+		for _, w := range id.Get().wilds {
+			wild[w.species] = true
+		}
+	}
+	if len(wild) != 16 {
+		t.Errorf("%d species appear in the wild, want 16", len(wild))
+	}
+	for _, s := range battle.FusionSpecies {
+		if wild[s] {
+			t.Errorf("%s is only for fusion but appears in the wild", s.Name)
+		}
+	}
+}
+
 func TestEveryWildSpeciesLivesInExactlyItsArea(t *testing.T) {
 	for name, tt := range map[string]struct {
 		area MapID
@@ -185,6 +242,7 @@ func TestEveryWildSpeciesLivesInExactlyItsArea(t *testing.T) {
 	}{
 		"grassland": {Grassland, battle.GrasslandSpecies[:]},
 		"forest":    {Forest, append(battle.ForestSpecies[:], battle.Starters[:]...)},
+		"cave":      {Cave, battle.CaveSpecies[:]},
 	} {
 		percent, total := map[*battle.Species]int{}, 0
 		for _, w := range tt.area.Get().wilds {
@@ -206,14 +264,26 @@ func TestEveryWildSpeciesLivesInExactlyItsArea(t *testing.T) {
 	}
 }
 
-func TestForestMonstersAreAlwaysStrongerThanGrasslandOnes(t *testing.T) {
-	highest := 0
-	for _, w := range Grassland.Get().wilds {
-		highest = max(highest, w.maxLevel)
+func TestEachAreaIsAlwaysStrongerThanTheOneBefore(t *testing.T) {
+	areas := []MapID{Grassland, Forest, Cave}
+	for i, area := range areas[1:] {
+		highest := 0
+		for _, w := range areas[i].Get().wilds {
+			highest = max(highest, w.maxLevel)
+		}
+		for _, w := range area.Get().wilds {
+			if w.minLevel <= highest {
+				t.Errorf("%s appears from Lv%d on map %d, want above Lv%d", w.species.Name, w.minLevel, area, highest)
+			}
+		}
 	}
-	for _, w := range Forest.Get().wilds {
-		if w.minLevel <= highest {
-			t.Errorf("%s appears from Lv%d in the forest, want above Lv%d", w.species.Name, w.minLevel, highest)
+}
+
+// 野生は最初の技だけを持つので、出会うレベルまでに覚える技があると、捕まえても覚えられない。
+func TestCaveMonstersCanStillLearnEveryLesson(t *testing.T) {
+	for _, w := range Cave.Get().wilds {
+		if missed := w.species.MovesLearned(0, w.maxLevel); len(missed) != 0 {
+			t.Errorf("%s at Lv%d has already missed %+v", w.species.Name, w.maxLevel, missed)
 		}
 	}
 }

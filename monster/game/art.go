@@ -40,6 +40,11 @@ const (
 	colorPine
 	colorLilac
 	colorViolet
+	colorCaveFloor
+	colorCaveShade
+	colorRock
+	colorDeepRock
+	colorCrystal
 )
 
 // Palette は色番号ごとの RGB（各 0〜255）。
@@ -84,6 +89,12 @@ var Palette = [...][3]uint8{
 	colorPine:   {32, 96, 72},
 	colorLilac:  {192, 160, 232},
 	colorViolet: {136, 96, 192},
+
+	colorCaveFloor: {144, 128, 136},
+	colorCaveShade: {112, 96, 112},
+	colorRock:      {104, 96, 128},
+	colorDeepRock:  {64, 56, 88},
+	colorCrystal:   {128, 232, 240},
 }
 
 var monster = newMonster()
