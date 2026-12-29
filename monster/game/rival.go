@@ -92,13 +92,13 @@ var rivals = [rivalCount]rival{
 	champion: {
 		name: "トワ",
 		team: []teammate{
-			{&battle.Noroshika, 16}, {&battle.Okakujira, 16}, {&battle.Nijitobi, 17}, {&battle.Hidaneko, 18},
+			{&battle.Noroshika, 16}, {&battle.Nijitobi, 17}, {&battle.Okakujira, 16}, {&battle.Hidaneko, 18},
 		},
 		challenge: []string{
 			"ようこそ、王者の間へ。\nわたしはトワ。\nここで、きみたちを待っていた。",
 			"……その鈴、まだ持っていたのか。\nヨミなら、よく知っている。\nでも、今どこにいるかは話せない。",
 			"わたしの旅も、\n1匹のヒダネコと、あの町から\n始まったんだ。",
-			"風、大地、水、そして火。\n1つの力だけでは、こえられないよ。\nさあ、最後の勝負だ！",
+			"風、水、大地、そして火。\n1つの力だけでは、こえられないよ。\nさあ、最後の勝負だ！",
 		},
 		defeat: []string{
 			"トワ「……見事だ。\n　こんなに楽しい勝負は、\n　ひさしぶりだったよ」",
@@ -120,7 +120,7 @@ var rivals = [rivalCount]rival{
 	},
 	shidaRematch: {
 		name: "シダ",
-		team: []teammate{{&battle.Kasagaeru, 21}, {&battle.Akarimushi, 22}, {&battle.Mokuhitsuji, 23}},
+		team: []teammate{{&battle.Akarimushi, 22}, {&battle.Kasagaeru, 21}, {&battle.Mokuhitsuji, 23}},
 		challenge: []string{
 			"シダ「……足音でわかったよ。\n　今は合成所の研究者だ。\n　森には、声を録りに来ている」",
 			"シダ「その子の声も変わったね。\n　どれほど強くなったか、\n　もう一度、手合わせを頼む」",

@@ -207,8 +207,12 @@ func TestMentorGrowth(t *testing.T) {
 					break
 				}
 				next := m.GainExp(ExpToNext(level))
-				if growthSince(m, next) != tc.perLevel {
-					t.Fatalf("%s mentor %d Lv%d: growth %+v, want %+v", s.Name, tc.mentor, level, growthSince(m, next), tc.perLevel)
+				want := tc.perLevel
+				if level >= 3 {
+					want = Stats{6, 2, 2, 2}
+				}
+				if growthSince(m, next) != want {
+					t.Fatalf("%s mentor %d Lv%d: growth %+v, want %+v", s.Name, tc.mentor, level, growthSince(m, next), want)
 				}
 				m = next
 			}
@@ -235,5 +239,21 @@ func TestChangingMentorOnlyAffectsFutureLevels(t *testing.T) {
 	eight := changed.GainExp(ExpToNext(7))
 	if got := growthSince(start, eight); got != (Stats{16, 8, 4, 7}) {
 		t.Errorf("growth through Lv8 = %+v", got)
+	}
+}
+
+func TestMentorLimitsAfterSwitchAndRestore(t *testing.T) {
+	m := NewMonster(&Hidaneko, 5).WithMentor(Iwa).GainExp(ExpToNext(5) + ExpToNext(6))
+	m = m.WithMentor(Gou).GainExp(ExpToNext(7)).WithMentor(Iwa).GainExp(ExpToNext(8))
+	if got := m.GrowthDelta(); got != (Stats{4, -2, 2, -2}) {
+		t.Fatalf("after switching back: %+v", got)
+	}
+	old, ok := NewMonster(&Hidaneko, 9).RestoreGrowth(Iwa, Stats{8, -4, 4, -4})
+	if !ok {
+		t.Fatal("could not restore growth from before the limit")
+	}
+	next := old.GainExp(ExpToNext(9))
+	if growthSince(old, next) != (Stats{6, 2, 2, 2}) {
+		t.Errorf("old growth changed: %+v", next.GrowthDelta())
 	}
 }

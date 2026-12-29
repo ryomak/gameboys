@@ -33,6 +33,21 @@ func (m Monster) WithMentor(mentor Mentor) Monster {
 	return m
 }
 
+const mentorLimit = 2
+
+func (m Monster) nextGrowthDelta() Stats {
+	d := m.growthDelta
+	step := mentors[m.Mentor].delta
+	// 旧セーブで上限を超えた差は残し、標準に近づく向きには動かせる。
+	if d.Attack*step.Attack >= mentorLimit {
+		step.Attack, step.Defense = 0, 0
+	}
+	if d.Speed*step.Speed >= mentorLimit {
+		step.Speed, step.MaxHP = 0, 0
+	}
+	return d.add(step)
+}
+
 func (m Monster) GrowthDelta() Stats {
 	return m.growthDelta
 }
@@ -42,7 +57,7 @@ func (m Monster) RestoreGrowth(mentor Mentor, delta Stats) (Monster, bool) {
 	if mentor >= MentorCount || delta.Defense != -delta.Attack || delta.MaxHP != -2*delta.Speed {
 		return Monster{}, false
 	}
-	// 攻撃の差はゴウの回数からイワの回数を引いた値。素早さの差もハヤとイワで同様。
+	// 上限のなかった旧セーブも受け付ける。当時の攻撃の差はゴウの回数からイワの回数を引いた値。素早さの差もハヤとイワで同様。
 	// 3人の回数がすべて非負になる最小のイワの回数で調べる。
 	iwa := max(0, -delta.Attack, -delta.Speed)
 	gou, haya := delta.Attack+iwa, delta.Speed+iwa

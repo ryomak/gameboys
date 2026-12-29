@@ -60,7 +60,7 @@ func (m Monster) GainExp(exp int) Monster {
 	for m.Level < MaxLevel && m.Exp >= ExpToNext(m.Level) {
 		m.Exp -= ExpToNext(m.Level)
 		m.Level++
-		m.growthDelta = m.growthDelta.add(mentors[m.Mentor].delta)
+		m.growthDelta = m.nextGrowthDelta()
 	}
 	if m.Level == MaxLevel {
 		m.Exp = 0
