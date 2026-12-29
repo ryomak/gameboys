@@ -21,7 +21,11 @@ func TestRivalBalance(t *testing.T) {
 				party := balanceParty(t, match.level, mentor, observed)
 				wins := 0
 				for seed := 1; seed <= trials; seed++ {
-					if winsRivalBattle(t, party, enemy, math.NewSource(uint32(seed))) {
+					winner, done := rivalBattleWinner(party, enemy, math.NewSource(uint32(seed)))
+					if !done {
+						t.Fatalf("battle did not finish: %s Lv%d 師匠=%s みやぶる=%t seed=%d", rival.name, match.level, mentor.Name(), observed, seed)
+					}
+					if winner == battle.Player {
 						wins++
 					}
 				}
@@ -66,13 +70,13 @@ func balanceParty(t *testing.T, level int, mentor battle.Mentor, observed bool) 
 	return party
 }
 
-func winsRivalBattle(t *testing.T, party, enemy []battle.Monster, rng *math.Source) bool {
+func rivalBattleWinner(party, enemy []battle.Monster, rng *math.Source) (battle.Side, bool) {
 	b := battle.NewRivalBattle(party, enemy, battle.Bag{})
 	for turn := 0; turn < 500; turn++ {
 		player := battle.Action{Kind: battle.UseMove, Index: bestMove(b)}
 		b, _ = b.Turn([2]battle.Action{player, b.RivalAction(rng)}, rng)
 		if winner, done := b.Winner(); done {
-			return winner == battle.Player
+			return winner, done
 		}
 		if b.NeedsReplacement(battle.Enemy) {
 			b, _ = b.SendNext()
@@ -81,6 +85,5 @@ func winsRivalBattle(t *testing.T, party, enemy []battle.Monster, rng *math.Sour
 			b, _ = b.Replace(battle.Player, b.Parties[battle.Player].Active+1)
 		}
 	}
-	t.Fatal("battle did not finish")
-	return false
+	return b.Winner()
 }

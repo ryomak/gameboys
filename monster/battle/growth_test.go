@@ -256,4 +256,8 @@ func TestMentorLimitsAfterSwitchAndRestore(t *testing.T) {
 	if growthSince(old, next) != (Stats{6, 2, 2, 2}) {
 		t.Errorf("old growth changed: %+v", next.GrowthDelta())
 	}
+	next = old.WithMentor(Gou).GainExp(ExpToNext(9))
+	if got := next.GrowthDelta(); got != (Stats{8, -3, 3, -4}) {
+		t.Errorf("after switching from Iwa to Gou above the limit: %+v", got)
+	}
 }

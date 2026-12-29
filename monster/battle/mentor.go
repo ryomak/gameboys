@@ -35,14 +35,19 @@ func (m Monster) WithMentor(mentor Mentor) Monster {
 
 const mentorLimit = 2
 
+// 旧セーブで上限を超えた差は残し、標準に近づく向きには動かせる。
+func exceedsMentorLimit(current, step int) bool {
+	next := current + step
+	return (step > 0 && next > mentorLimit) || (step < 0 && next < -mentorLimit)
+}
+
 func (m Monster) nextGrowthDelta() Stats {
 	d := m.growthDelta
 	step := mentors[m.Mentor].delta
-	// 旧セーブで上限を超えた差は残し、標準に近づく向きには動かせる。
-	if d.Attack*step.Attack >= mentorLimit {
+	if exceedsMentorLimit(d.Attack, step.Attack) {
 		step.Attack, step.Defense = 0, 0
 	}
-	if d.Speed*step.Speed >= mentorLimit {
+	if exceedsMentorLimit(d.Speed, step.Speed) {
 		step.Speed, step.MaxHP = 0, 0
 	}
 	return d.add(step)
