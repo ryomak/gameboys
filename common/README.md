@@ -142,6 +142,13 @@ import "github.com/ryomak/gameboys/common/gba/memory"
 memory.DMA3Fill16(unsafe.Pointer(&buffer), 0, len(buffer))
 ```
 
+### gba/timer
+ハードウェアのタイマーで時間を数える
+
+**主な機能:**
+- `StartFrames()` - フレーム数を0から数え始める。タイマー2と3を使う
+- `Frames()` - たったフレーム数。描画に何フレームかかっても数え落とさない。65536 で0に戻る
+
 ### font
 全文字入りの12ドット日本語フォント（東雲フォント）。出典、ライセンス、作り直し方は [`font/README.md`](font/README.md) を参照
 

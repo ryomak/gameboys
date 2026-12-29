@@ -2,6 +2,7 @@ package message
 
 import (
 	"encoding/binary"
+	"slices"
 
 	"github.com/ryomak/gameboys/story/background"
 	"github.com/ryomak/gameboys/story/engine"
@@ -85,6 +86,22 @@ func (r *reader) choice() engine.Choice {
 		Text:   r.text(),
 		Effect: engine.Effect{Health: r.int8(), Trust: r.int8(), Gain: r.text(), Lose: r.text()},
 	}
+}
+
+// endingNumber は、結末の種類を 1 から数えた番号にする。種類がなければ 0。
+func endingNumber(kind engine.Ending) byte {
+	return byte(slices.Index(engine.Endings(), kind) + 1)
+}
+
+func endingOf(number byte) (engine.Ending, bool) {
+	endings := engine.Endings()
+	if number == 0 {
+		return "", true
+	}
+	if int(number) > len(endings) {
+		return "", false
+	}
+	return endings[number-1], true
 }
 
 func (r *reader) scene() Scene {

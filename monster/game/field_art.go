@@ -43,5 +43,10 @@ func tileDrawings() [field.TileCount]drawing {
 		field.StorageSign: storageSignDrawing(),
 		field.FusionSign:  fusionSignDrawing(),
 		field.Villager:    villagerDrawing(),
+		field.ForestFloor: forestFloorDrawing(),
+		field.Fern:        fernDrawing(),
+		field.Mushroom:    mushroomDrawing(),
+		field.Conifer:     coniferDrawing(),
+		field.Stump:       stumpDrawing(),
 	}
 }

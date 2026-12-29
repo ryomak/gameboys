@@ -165,3 +165,152 @@ func waterDrawing() drawing {
 			"wwwwwwwwwwwWwwWw",
 	}
 }
+
+func forestFloorDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			't': colorTrunk,
+			'q': colorMoss,
+			'Q': colorPine,
+		},
+		dots: "" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqQqqqqqqqqqqqq" +
+			"qqqqQqQqqqqqqqqq" +
+			"qqqqqQqqqqqqqqqq" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqqqqqqqqqttqqq" +
+			"qqqqqqqqqqqqtqqq" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqQqQqqqqqqqqqqq" +
+			"qqqQqqqqqqqqqqqq" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqqqqqqqqqqqqqq",
+	}
+}
+
+func fernDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			'G': colorTuft,
+			'q': colorMoss,
+			'Q': colorPine,
+		},
+		dots: "" +
+			"qqqQqqqqqqqQqqqq" +
+			"qQqQqQqqqQqQqQqq" +
+			"qGQQQGqqqGQQQGqq" +
+			"QqGQGqQqQqGQGqQq" +
+			"GQQQQQGqGQQQQQGq" +
+			"qGGQGGqqqGGQGGqq" +
+			"QqGQGqQqQqGQGqQq" +
+			"GQQQQQGQGQQQQQGQ" +
+			"qGGQGGqQqGGQGGqQ" +
+			"qQqQqQqQqQqQqQqQ" +
+			"QGqQQGQQQGqQQGQQ" +
+			"qQGQQqGQGqQGQQGq" +
+			"GQQQQQQQQQQQQQQQ" +
+			"qGGQGGqQqGGQGGqQ" +
+			"qqqQqqQQQqqQqqQQ" +
+			"qqqqqqqQqqqqqqqQ",
+	}
+}
+
+func mushroomDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			'c': colorWall,
+			'k': colorOutline,
+			'q': colorMoss,
+			'Q': colorPine,
+			'l': colorLilac,
+			'L': colorViolet,
+		},
+		dots: "" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqkkkkqqqqqqqqq" +
+			"qqkLlLLkqqqqQqqq" +
+			"qkLLLLlLkqqqqQqq" +
+			"qkkkkkkkkqqqqqqq" +
+			"qqqkcckqqqqqqqqq" +
+			"qqqkcckqqqqqqqqq" +
+			"qqqqkkqqqqkkkqqq" +
+			"qqqqqqqqqkLlLkqq" +
+			"qqqqqqqqkLLLLLkq" +
+			"qqqqqqqqkkkkkkkq" +
+			"qqQqQqqqqqkckqqq" +
+			"qqqQqqqqqqkkkqqq" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqqqqqqqqqqqqqq",
+	}
+}
+
+func coniferDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			'G': colorTuft,
+			't': colorTrunk,
+			'k': colorOutline,
+			'q': colorMoss,
+			'Q': colorPine,
+		},
+		dots: "" +
+			"qqqqqqqkkqqqqqqq" +
+			"qqqqqqkGQkqqqqqq" +
+			"qqqqqkGGQQkqqqqq" +
+			"qqqqkGGQQQQkqqqq" +
+			"qqqkkGQQQQkkkqqq" +
+			"qqqqkGGGQQQkqqqq" +
+			"qqqkGGGQQQQQkqqq" +
+			"qqkGGQGQQQQQQkqq" +
+			"qqkkGGGQQQQkkkqq" +
+			"qqqkGGQGQQQQkqqq" +
+			"qqkGGGGQQQQQQkqq" +
+			"qkGGQGGQGQQQQQkq" +
+			"kGGGGGQGQQQQQQQk" +
+			"kkkkkkkttkkkkkkk" +
+			"qqQQqqkttkqqQQqq" +
+			"qqqqqqkkkkqqqqqq",
+	}
+}
+
+func stumpDrawing() drawing {
+	return drawing{
+		width: 16, height: 16,
+		colors: &symbolColors{
+			'p': colorPath,
+			'P': colorPebble,
+			't': colorTrunk,
+			'k': colorOutline,
+			'd': colorShell,
+			'q': colorMoss,
+			'Q': colorPine,
+		},
+		dots: "" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqqqqqqqqqqqqqq" +
+			"qqqqkkkkkkkkqqqq" +
+			"qqqkppppppppkqqq" +
+			"qqkppPPPPPPppkqq" +
+			"qqkpPppppppPpkqq" +
+			"qqkpPpPPPPpPpkqq" +
+			"qqkppPPPPPPppkqq" +
+			"qqktppppppppdkqq" +
+			"qqkttddddddddkqq" +
+			"qqkttdtddtdddkqq" +
+			"qkttddtddtdddtkq" +
+			"qkkkttkkkkttkkkq" +
+			"qqqQkkqQqqkkQqqq" +
+			"qqqqqqqqqqqqqqqq",
+	}
+}

@@ -34,6 +34,10 @@ const (
 	colorHPHigh
 	colorHPHalf
 	colorHPLow
+	colorMoss
+	colorPine
+	colorLilac
+	colorViolet
 )
 
 // Palette は色番号ごとの RGB（各 0〜255）。
@@ -73,4 +77,9 @@ var Palette = [...][3]uint8{
 	colorHPHigh:    {104, 216, 104},
 	colorHPHalf:    {248, 200, 64},
 	colorHPLow:     {240, 80, 72},
+
+	colorMoss:   {88, 168, 96},
+	colorPine:   {32, 96, 72},
+	colorLilac:  {192, 160, 232},
+	colorViolet: {136, 96, 192},
 }

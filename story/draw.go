@@ -34,6 +34,12 @@ const (
 	shadeWidth   = graphics.Mode4Width - shadeX*2
 	shadePadding = 3
 
+	// 待つ画面の、並んだ印。
+	markY     = 88
+	markSize  = 8
+	markPitch = 24
+	marksX    = (graphics.Mode4Width - (play.WaitSteps-1)*markPitch - markSize) / 2
+
 	titleY      = 56
 	titleRuleY  = 80
 	titleStartY = 104
@@ -128,9 +134,25 @@ func drawPage(v play.View) {
 		graphics.DrawTextMode4(menuTextX, y+menuTextY, item, color)
 	}
 
+	if v.Screen == play.ScreenWaiting {
+		drawWaitMarks(v.WaitStep)
+	}
+
 	graphics.FillRectMode4(textX, ruleY, play.TextWidth, 1, graphics.PalGray)
 	graphics.DrawTextMode4(textX, footerY, v.Hint, graphics.PalCyan)
 	drawRight(footerY, v.PageNumber, graphics.PalCyan)
+}
+
+// drawWaitMarks は、並んだ印のうち step 番目だけを大きく光らせる。
+func drawWaitMarks(step int) {
+	for i := 0; i < play.WaitSteps; i++ {
+		x := marksX + i*markPitch
+		if i == step {
+			graphics.FillRectMode4(x-2, markY-2, markSize+4, markSize+4, graphics.PalGold)
+			continue
+		}
+		graphics.FillRectMode4(x, markY, markSize, markSize, graphics.PalGray)
+	}
 }
 
 func drawCentered(y int, s string, color uint8) {

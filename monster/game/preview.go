@@ -115,6 +115,7 @@ func PreviewArt() []Picture {
 		field.Tree: "tree", field.Water: "water", field.Roof: "roof", field.Wall: "wall", field.Door: "door",
 		field.RestSign: "rest sign", field.ShopSign: "shop sign", field.StorageSign: "storage sign",
 		field.FusionSign: "fusion sign", field.Villager: "villager",
+		field.ForestFloor: "forest floor", field.Fern: "fern", field.Mushroom: "mushroom", field.Conifer: "conifer", field.Stump: "stump",
 	} {
 		if name == "" {
 			panic("preview: a tile has no name")
