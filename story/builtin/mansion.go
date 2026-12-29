@@ -3,6 +3,7 @@ package builtin
 import (
 	"strings"
 
+	"github.com/ryomak/gameboys/story/background"
 	"github.com/ryomak/gameboys/story/engine"
 )
 
@@ -54,6 +55,7 @@ func mansionPage(number int, p past) page {
 
 func mansionHall() page {
 	return page{
+		background: background.MansionHall,
 		text: paragraphs(
 			"霧の深い夜、あなたは丘の上の古い洋館に着いた。手には、差出人の名前がない招待状がある。『今夜のうちに来てほしい。時計を、もう一度動かしてほしい。』",
 			"玄関をくぐると、背中でとびらがひとりでに閉まった。押しても引いても、びくともしない。",
@@ -74,6 +76,7 @@ func mansionHall() page {
 
 func mansionDining(p past) page {
 	return page{
+		background: background.MansionRoom,
 		text: paragraphs(
 			"サヨに案内されて、あなたは食堂へ入った。長いテーブルに三人分の食器が並び、スープから湯気が上がっている。だれかが今しがたまで、ここにいたようだ。",
 			"「五十年前の夜から、ずっとこのままなの。」とサヨは言った。「冷めないし、なくならない。お父さまとお母さまと、わたしの分。」",
@@ -94,6 +97,7 @@ func mansionDining(p past) page {
 
 func mansionStudy(p past) page {
 	return page{
+		background: background.MansionRoom,
 		text: paragraphs(
 			"書斎のかべは、床から天井まで時計で埋まっていた。どの針も、十二時を指して止まっている。",
 			"机の上には設計図と、開いたままの日記があった。インクは、まだ乾いていない。『サヨの病は、もう治らない。ならば、この夜を終わらせなければいい。』",
@@ -114,6 +118,7 @@ func mansionStudy(p past) page {
 
 func mansionCorridor(p past) page {
 	return page{
+		background: background.MansionHall,
 		text: paragraphs(
 			"廊下へ出ると、かべの肖像画がいっせいにこちらを見た。先祖たちの列のいちばん端に、サヨの父の絵がある。時計職人の服を着ているが、顔だけが黒くぬりつぶされていた。",
 			when(p.chose(breakDoor), "とびらにぶつけた肩が、まだにぶく痛む。"),
@@ -133,6 +138,7 @@ func mansionCorridor(p past) page {
 
 func mansionMusicRoom() page {
 	return page{
+		background: background.MansionRoom,
 		text: paragraphs(
 			"音楽室では、だれもいないピアノの鍵盤がひとりでに動いていた。曲は途中まで来ると、かならず最初に戻る。",
 			"「お母さまの曲よ。最後まで聞いたことがないの。」サヨが鍵盤をのぞきこむ。「この夜が、終わらないから。」",
@@ -152,6 +158,7 @@ func mansionMusicRoom() page {
 
 func mansionCellar(p past) page {
 	return page{
+		background: background.MansionStairs,
 		text: paragraphs(
 			"地下は、動かない時計の墓場だった。こわれた歯車が山になり、その奥で、人の形をした黒い影がうずくまっている。",
 			"影は、見えない針を回すしぐさをくり返していた。十二時の手前まで来ると手が止まり、また最初から始める。",
@@ -172,6 +179,7 @@ func mansionCellar(p past) page {
 
 func mansionBedroom(p past) page {
 	return page{
+		background: background.MansionRoom,
 		text: paragraphs(
 			"次のとびらの先は、子ども部屋だった。小さなベッドに、サヨとそっくりの少女が眠っている。息はしていない。けれど、ほおには赤みがあった。",
 			"「それが、本当のわたし。」サヨは自分の寝顔を見おろした。「熱が下がらなくて、今夜をこえられないと言われたの。その夜から、ずっとこのまま。」",
@@ -192,6 +200,7 @@ func mansionBedroom(p past) page {
 
 func mansionStairs(p past) page {
 	return page{
+		background: background.MansionStairs,
 		text: paragraphs(
 			"子ども部屋のベッドの裏に、時計塔へのぼる階段がかくれていた。半分ほどのぼったとき、下から、歯車のきしむ音が追ってきた。",
 			pick(p.chose(goUnderneath), "地下にいた、あの影だ。", "人の形をした、黒い影だ。")+"かべをはいながら、ぐんぐん近づいてくる。影の通ったあとでは、舞いあがったほこりまで、宙に止まっていた。",
@@ -218,6 +227,7 @@ func mansionStairs(p past) page {
 
 func mansionTowerDoor(p past) page {
 	return page{
+		background: background.MansionStairs,
 		text: paragraphs(
 			"階段の先に、鉄のとびらが立ちふさがった。時計塔の機械室だ。とびらの中央に、銀でふちどられた鍵穴がある。",
 			"「ここから先は、わたしも入ったことがない。」サヨはとびらに耳をあてた。「でも、聞こえる。お父さまが、まだ中で働いている音。」",
@@ -242,6 +252,7 @@ func mansionTowerDoor(p past) page {
 
 func mansionSilentDoor(p past) page {
 	return page{
+		background: background.MansionStairs,
 		text: paragraphs(
 			"気がつくと、サヨの姿がなかった。階段には、あなたの足音だけがひびく。",
 			"のぼりきった先に、時計塔の機械室へ続く鉄のとびらがあった。その前で、サヨがひざをかかえてすわっている。",
@@ -267,6 +278,7 @@ func mansionSilentDoor(p past) page {
 
 func mansionMachine(p past) page {
 	return page{
+		background: background.MansionClockwork,
 		text: paragraphs(
 			"機械室では、家ほどもある歯車のかたまりが止まっていた。中央に、白いひげの老人がすわっている。両手で、いちばん大きな歯車をおさえていた。五十年、ずっと。",
 			"「この手をはなせば、夜が終わる。」老人は顔を上げずに言った。「夜が終われば、サヨの熱もまた上がる。わしに、どうしろというのだ。」",
@@ -290,6 +302,7 @@ func mansionMachine(p past) page {
 
 func mansionDawn(p past) page {
 	return page{
+		background: background.MansionClockwork,
 		text: paragraphs(
 			"東の窓で、霧がうっすらと白んできた。止まった夜のすぐ外で、朝が待っている。",
 			"老人は、歯車から片手をはなした。「決めるのは、わしではないな。」",

@@ -3,6 +3,8 @@ package graphics
 import (
 	"runtime/volatile"
 	"unsafe"
+
+	"github.com/ryomak/gameboys/common/gba/memory"
 )
 
 // Mode 4: 8bitカラー、240x160、ダブルバッファリング対応
@@ -65,16 +67,12 @@ func GetMode4Pixel(x, y int) uint8 {
 }
 
 // ClearMode4Screen Mode 4の画面全体をクリア（バックバッファ）
+//
+// CPU で塗ると数フレームかかるので、DMA で塗り、終わってから戻る。
 func ClearMode4Screen(colorIndex uint8) {
-	addr := GetMode4BackBuffer()
-
-	// 16bit単位で高速クリア
-	color16 := uint16(colorIndex) | (uint16(colorIndex) << 8)
-
-	for i := uintptr(0); i < Mode4Width*Mode4Height/2; i++ {
-		ptr := (*volatile.Register16)(unsafe.Pointer(addr + i*2))
-		ptr.Set(color16)
-	}
+	fourPixels := uint32(colorIndex) * 0x01010101
+	memory.DMA3Fill32(unsafe.Pointer(GetMode4BackBuffer()), fourPixels, Mode4Width*Mode4Height/4)
+	memory.WaitDMA3()
 }
 
 // SetMode4Palette パレットに色を設定
@@ -232,6 +230,30 @@ func FillRectMode4(x, y, width, height int, colorIndex uint8) {
 		for col := 0; col < width; col++ {
 			ptr := (*volatile.Register8)(unsafe.Pointer(addr + offset + uintptr(col)))
 			ptr.Set(colorIndex)
+		}
+	}
+}
+
+// OrRectMode4 Mode 4で矩形の中の色番号に bits を重ねる（バックバッファ）
+//
+// 明るい色と暗い色を、1ビットだけ違う番号に置いておくと、描いた絵の一部だけを暗くできる。
+// 32bit 単位で書くので、x と width は4の倍数にする。矩形は画面の中に収める。
+// 広い範囲を塗るので、ループの手間を減らすために16ピクセルずつまとめて書く。
+func OrRectMode4(x, y, width, height int, bits uint8) {
+	fourPixels := uint32(bits) * 0x01010101
+	for row := y; row < y+height; row++ {
+		addr := GetMode4BackBuffer() + uintptr(row*Mode4Width+x)
+		end := addr + uintptr(width)
+		for ; addr+16 <= end; addr += 16 {
+			block := (*[4]uint32)(unsafe.Pointer(addr))
+			volatile.StoreUint32(&block[0], volatile.LoadUint32(&block[0])|fourPixels)
+			volatile.StoreUint32(&block[1], volatile.LoadUint32(&block[1])|fourPixels)
+			volatile.StoreUint32(&block[2], volatile.LoadUint32(&block[2])|fourPixels)
+			volatile.StoreUint32(&block[3], volatile.LoadUint32(&block[3])|fourPixels)
+		}
+		for ; addr < end; addr += 4 {
+			pixels := (*uint32)(unsafe.Pointer(addr))
+			volatile.StoreUint32(pixels, volatile.LoadUint32(pixels)|fourPixels)
 		}
 	}
 }

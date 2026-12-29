@@ -1,0 +1,4 @@
+{
+	"inherits": ["gameboy-advance"],
+	"linkerscript": "target/story.ld"
+}

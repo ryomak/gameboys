@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/ryomak/gameboys/story/background"
 	"github.com/ryomak/gameboys/story/engine"
 )
 
@@ -42,8 +43,9 @@ type tale struct {
 
 // page は1つの場面。options は慎重、大胆、意外の順に並べる。
 type page struct {
-	text    string
-	options [3]option
+	background background.ID
+	text       string
+	options    [3]option
 }
 
 type option struct {
@@ -119,7 +121,7 @@ func (Source) Scene(s engine.State) (engine.Scene, error) {
 	for _, o := range current.options {
 		choices = append(choices, engine.Choice{Text: o.text, Effect: o.effect})
 	}
-	return engine.Scene{Text: paragraphs(lead, current.text), Choices: choices}, nil
+	return engine.Scene{Text: paragraphs(lead, current.text), Choices: choices, Background: current.background}, nil
 }
 
 // Ending は、終わった物語の結末を返す。種類は engine の判定に従う。

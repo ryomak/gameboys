@@ -1,12 +1,61 @@
 # story
 
-AI とつながる物語ゲームの土台です。
-いまは、見本の文章を画面に表示しながら、ゲーム、mGBA、補助プログラム storyd の間で日本語の文章を往復させ、つながることを確かめます。
+舞台を選び、10場面の選択を重ねて結末にたどり着く物語ゲームです。
+いまは ROM に入れた3つの物語で遊びます。AI の物語は、場面の出どころとして後から差し込みます。
 
 ## 起動手順
 
-必要なものは TinyGo、mGBA 0.11.0 以上、Go です。
-TinyGo は Go の版に合うものを使います。Go 1.23 では TinyGo 0.41.1 で確かめました。0.42 以降は Go 1.25 以上が必要です。
+必要なものは TinyGo、mGBA、Go です。補助プログラムは要りません。
+TinyGo は Go の版に合うものを使います。Go 1.23 では TinyGo 0.39.0 で確かめました。0.42 以降は Go 1.25 以上が必要です。
+
+```bash
+make run-story
+```
+
+## 操作
+
+| キー | 働き |
+|---|---|
+| START | タイトルから始める |
+| 十字キーの上下 | 舞台と選択肢を選ぶ。両端で止まる |
+| A | 決定、次のページへ |
+| B | 前のページへ。選択肢の画面では、直前の文章に戻る |
+
+どのキーも、押した瞬間に1回だけ働きます。押し続けても、文章や選択は飛びません。
+
+## 画面の流れ
+
+```
+タイトル ─START→ 舞台の選択 ─A→ 本文 ─最後のページで A→ 選択肢 ─A→ 次の場面の本文
+                                    ↑                     │
+                                    └────────── B ────────┘
+10場面目の選択 ─A→ 結末と、選んだ道のり ─最後のページで A→ タイトル
+```
+
+| タイトル | 舞台の選択 | 本文 |
+|---|---|---|
+| ![タイトル](images/title.png) | ![舞台の選択](images/stages.png) | ![本文](images/text.png) |
+
+| 選択肢 | 読み返し | 結末 |
+|---|---|---|
+| ![選択肢](images/choices.png) | ![読み返し](images/review.png) | ![結末](images/ending.png) |
+
+| 道のり | 道のりの続き |
+|---|---|
+| ![道のり](images/journey-1.png) | ![道のりの続き](images/journey-2.png) |
+
+- 読み返しは本文の最後のページから始まる。A で進むと選択肢に戻り、選択位置も物語の状態も変わらない
+- 結末の名前は、結末のどのページでも見出しに出る
+- 場面の本文と選択肢には、場面に合う背景が付く。一覧と作り方は [`backgrounds.md`](backgrounds.md)
+- タイトルに戻ると、状態はすべて消える
+
+画面の状態と移り変わりは `play/` にあり、描画に依存しません。`main.go` がキーを渡し、`draw.go` が `play.View` を描きます。
+描くのは状態が変わったときだけです。裏の面に描き終えてから、VBlank で切り替えます。
+
+## 往復確認
+
+ゲーム、mGBA、storyd の間で日本語の文章を往復させ、つながることを確かめる専用の ROM です。ゲームには入っていません。
+mGBA は 0.11.0 以上が必要です。
 
 1. storyd を起動する
 
@@ -17,16 +66,16 @@ TinyGo は Go の版に合うものを使います。Go 1.23 では TinyGo 0.41.
 2. 別の端末で、ROM をビルドし、Lua を付けて mGBA を起動する
 
    ```bash
-   make run-story
+   make -C story run-roundtrip
    ```
 
-   `mgba-qt` も `mgba` もコマンドにない環境では、`make build-story` の後に、mGBA の実行ファイルへ
-   `--script <bridge.lua の絶対パス> bin/story.gba` を渡します。
+   `mgba-qt` も `mgba` もコマンドにない環境では、`make -C story build-roundtrip` の後に、mGBA の実行ファイルへ
+   `--script <bridge.lua の絶対パス> bin/story-roundtrip.gba` を渡します。
 
 どちらが先でも構いません。Lua は約1秒おきにつなぎ直します。
 storyd のポートを `-port` で変えるときは、`story/bridge/bridge.lua` の `PORT` も同じ値にします。
 
-## 見本の文章
+### 見本の文章
 
 枠の中に見本の文章が出ます。A ボタンで次のページへ進み、最後のページの次は最初に戻ります。
 
@@ -34,7 +83,7 @@ storyd のポートを `-port` で変えるときは、`story/bridge/bridge.lua`
 |---|---|
 | ![1ページ目](images/waiting.png) | ![2ページ目](images/waiting-2.png) |
 
-## 枠の外側の色
+### 枠の外側の色
 
 往復確認の状態を表します。
 
@@ -48,18 +97,31 @@ ROM は成功するまで約3秒おきに送り直します。赤になっても
 ## 構成
 
 ```
-ROM (main.go) ⇔ メモリ (mailbox) ⇔ Lua (bridge) ⇔ TCP 127.0.0.1:8765 ⇔ storyd (cmd/storyd)
+往復確認の ROM (cmd/roundtrip) ⇔ メモリ (mailbox) ⇔ Lua (bridge) ⇔ TCP 127.0.0.1:8765 ⇔ storyd (cmd/storyd)
 ```
 
 | 場所 | 役割 |
 |---|---|
+| `main.go`、`draw.go` | キー入力と描画 |
+| `play/` | タイトルから結末までの画面の移り変わり |
+| `target/` | スタックの配置を直した TinyGo のビルド設定 |
+| `cmd/roundtrip/` | 往復確認の ROM |
 | `protocol/` | 受け渡すデータの形式。分割されたデータの組み立てと破損の検出もここで行う |
+| `message/` | 場面の依頼と応答の内容、上限、検証。形式は [`messages.md`](messages.md) |
 | `mailbox/` | ROM 側のメモリ領域の読み書き |
 | `bridge/bridge.lua` | メモリとソケットの間でバイト列をそのまま渡す |
 | `roundtrip/` | 往復確認で返す文章の決まり |
-| `engine/` | 物語の状態、選択、結末の判定。まだ ROM からは使っていない。規則は [`story-rules.md`](story-rules.md) |
-| `builtin/` | ROM に入れる3つの物語。まだ ROM からは使っていない。作りは [`builtin-stories.md`](builtin-stories.md) |
+| `engine/` | 物語の状態、選択、結末の判定。規則は [`story-rules.md`](story-rules.md) |
+| `builtin/` | ROM に入れる3つの物語。作りは [`builtin-stories.md`](builtin-stories.md) |
+| `background/` | 背景の番号、一覧、ROM 用の絵 |
+| `cmd/backgrounds/` | 背景を描き、ROM 用のデータに変換する道具 |
 | `cmd/storyd/` | 補助プログラム。127.0.0.1 だけで待ち受ける |
+
+### スタックの配置
+
+TinyGo 0.39.0 の `gameboy-advance` は、IWRAM の先頭から 1KB の所にスタックの始まりを置きます。1KB を超えると IWRAM の手前にあふれ、EWRAM の末尾にある GC の管理表を壊します。
+このゲームは最大で約 2.4KB を使い（6周した実測）、元の設定では3周目の途中で止まりました。`target/story.json` では 16KB を確保しています。
+`tinygo build` を直接使うときは、`story/` で `-target=target/story.json` を付けます。
 
 ### データの形式
 
@@ -72,6 +134,8 @@ ROM (main.go) ⇔ メモリ (mailbox) ⇔ Lua (bridge) ⇔ TCP 127.0.0.1:8765 �
 | 8 | 4 | 本文のバイト数 |
 | 12 | 4 | 番号、バイト数、本文の CRC-32 |
 | 16 | 可変 | 本文 |
+
+場面の依頼と応答では、本文に [`messages.md`](messages.md) の内容を入れます。
 
 ### メモリ領域
 
