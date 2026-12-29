@@ -101,9 +101,9 @@ func wildIn(areas ...[]*battle.Species) []*battle.Species {
 }
 
 func TestEverySpeciesIsReachableFromTheWildOnes(t *testing.T) {
-	wild := wildIn(battle.GrasslandSpecies[:], battle.ForestSpecies[:], battle.CaveSpecies[:])
-	if len(wild) != 16 {
-		t.Fatalf("starting with %d species, want the 16 wild ones", len(wild))
+	wild := wildIn(battle.GrasslandSpecies[:], battle.ForestSpecies[:], battle.CaveSpecies[:], battle.TowerSpecies[:])
+	if len(wild) != 19 {
+		t.Fatalf("starting with %d species, want the 19 wild ones", len(wild))
 	}
 	owned := reachable(wild...)
 	for _, s := range battle.AllSpecies() {
@@ -161,8 +161,8 @@ func TestDocumentedDistributionMatchesTheResults(t *testing.T) {
 			}
 		}
 	}
-	if total != 300 {
-		t.Errorf("%d pairs, want 300", total)
+	if total != 378 {
+		t.Errorf("%d pairs, want 378", total)
 	}
 	doc, err := os.ReadFile("../docs/README.md")
 	if err != nil {

@@ -20,6 +20,10 @@ const sramSize = 32 * 1024
 
 // full は、保存する項目がどれも上限まで埋まった状態を返す。
 func full(t *testing.T) save.Data {
+	return fullWithSpecies(t, battle.AllSpecies())
+}
+
+func fullWithSpecies(t *testing.T, all []*battle.Species) save.Data {
 	t.Helper()
 	d := save.Data{
 		Bag:      battle.Bag{battle.CatchBell: battle.MaxItems, battle.HealBerry: 1, battle.CureHerb: 50},
@@ -28,7 +32,6 @@ func full(t *testing.T) save.Data {
 		Position: field.Position{Map: field.Cave, X: 17, Y: 13},
 		Facing:   field.Left,
 	}
-	all := battle.AllSpecies()
 	for i := 0; i < roster.MaxParty+roster.MaxStorage; i++ {
 		s, other := all[i%len(all)], all[(i+7)%len(all)]
 		m := battle.NewTrainedMonster(s, 1+i*7%battle.MaxLevel)
@@ -53,8 +56,9 @@ func full(t *testing.T) save.Data {
 			d.Record = d.Record.Try(all[i], all[j])
 		}
 	}
-	if n := len(d.Record.TriedPairs()); n != 300 {
-		t.Fatalf("%d pairs tried, want 300", n)
+	pairs := len(all) * (len(all) + 1) / 2
+	if n := len(d.Record.TriedPairs()); n != pairs {
+		t.Fatalf("%d pairs tried, want %d", n, pairs)
 	}
 	return d
 }
@@ -151,7 +155,15 @@ func TestSaveWrittenByVersion1StillLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertSame(t, got, full(t))
+	v1Species := []*battle.Species{
+		&battle.Hidaneko, &battle.Shizukurage, &battle.Tsutamaru,
+		&battle.Soyosuzume, &battle.Tsuchikoron, &battle.Watapoko,
+		&battle.Akarimushi, &battle.Kasagaeru, &battle.Soramonga, &battle.Nehorimogu, &battle.Nemuridake,
+		&battle.Hiuchigame, &battle.Tsuyuimori, &battle.Kodamamori, &battle.Kirayadori, &battle.Kokedaruma,
+		&battle.Mokuhitsuji, &battle.Sunafukuro, &battle.Yugedanuki, &battle.Hanajishi,
+		&battle.Dokiwani, &battle.Nijitobi, &battle.Okakujira, &battle.Noroshika,
+	}
+	assertSame(t, got, fullWithSpecies(t, v1Species))
 }
 
 func TestBlankMemoryIsNoSave(t *testing.T) {
@@ -245,18 +257,18 @@ func TestImpossibleValuesAreBrokenEvenWithAValidChecksum(t *testing.T) {
 		"money beyond 31 bits":         {moneyAt + 3: 0xFF},
 		"100 items":                    {itemsAt: 100},
 		"unknown item":                 {itemsAt + 3: 1},
-		"unknown species found":        {foundAt + 3: 1},
+		"unknown species found":        {foundAt + 3: 8},
 		"too many pairs":               {pairsAt: 0xFF, pairsAt + 1: 0xFF},
-		"unknown species in a pair":    {pairsAt: 1, pairAt: 24},
+		"unknown species in a pair":    {pairsAt: 1, pairAt: 27},
 		"same pair twice":              {pairsAt: 2, pairAt: 1, pairAt + 3: 1},
-		"unknown species":              {monsterAt: 24},
+		"unknown species":              {monsterAt: 27},
 		"level 0":                      {level: 0},
 		"level 51":                     {level: 51},
 		"HP above the maximum":         {hp: 99},
 		"everyone fainted":             {hp: 0},
 		"experience of the next level": {exp: 60},
 		"experience at the top level":  {level: 50, exp: 1},
-		"unknown move owner":           {moves: 24},
+		"unknown move owner":           {moves: 27},
 		"unknown move":                 {moves + 1: 3},
 		"unknown lesson":               {moves + 1: 11},
 		"no moves":                     {moves: 0xFF, moves + 1: 0, moves + 2: 0xFF, moves + 3: 0, moves + 4: 0xFF, moves + 5: 0},

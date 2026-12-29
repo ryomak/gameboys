@@ -46,6 +46,9 @@ func newLooks() []look {
 		{&battle.Nijitobi, nijitobiDrawing()},
 		{&battle.Okakujira, okakujiraDrawing()},
 		{&battle.Noroshika, noroshikaDrawing()},
+		{&battle.Hoshigitsune, hoshigitsuneDrawing()},
+		{&battle.Tsukiusagi, tsukiusagiDrawing()},
+		{&battle.Hoshimuri, hoshimuriDrawing()},
 	}
 }
 

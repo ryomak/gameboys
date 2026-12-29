@@ -2,6 +2,7 @@ package game
 
 import (
 	"bytes"
+	"slices"
 	"testing"
 
 	"github.com/ryomak/gameboys/common/canvas"
@@ -14,25 +15,29 @@ func TestEveryMonsterFollowsTheArtStandard(t *testing.T) {
 	g := New(noBackup{})
 	for _, s := range allSpecies {
 		img := g.pictureOf(s, battle.Enemy)
-		if img.Width != pictureSize || img.Height != pictureSize {
+		size := pictureSize
+		if slices.Contains(battle.TowerSpecies[:], s) {
+			size = 48
+		}
+		if img.Width != size || img.Height != size {
 			t.Errorf("%s: the picture is %dx%d", s.Name, img.Width, img.Height)
 			continue
 		}
 		colors := map[[3]uint8]bool{}
-		left, right, top, bottom := pictureSize, -1, pictureSize, -1
+		left, right, top, bottom := size, -1, size, -1
 		for i, c := range img.Pix {
 			if c == colorNone {
 				continue
 			}
 			rgb := Palette[c]
 			colors[[3]uint8{rgb[0] >> 3, rgb[1] >> 3, rgb[2] >> 3}] = true
-			x, y := i%pictureSize, i/pictureSize
+			x, y := i%size, i/size
 			left, right, top, bottom = min(left, x), max(right, x), min(top, y), max(bottom, y)
 		}
 		if len(colors) < minColors {
 			t.Errorf("%s: %d colors, want at least %d", s.Name, len(colors), minColors)
 		}
-		if left < 1 || right > pictureSize-2 || top < 1 || bottom != pictureSize-2 {
+		if left < 1 || right > size-2 || top < 1 || bottom != size-2 {
 			t.Errorf("%s: x %d-%d, y %d-%d does not keep the margins", s.Name, left, right, top, bottom)
 		}
 	}
