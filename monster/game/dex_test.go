@@ -7,7 +7,6 @@ import (
 
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
-	"github.com/ryomak/gameboys/monster/font"
 	"github.com/ryomak/gameboys/monster/fusion"
 )
 
@@ -88,9 +87,7 @@ func TestDexListsEachTriedPairOnce(t *testing.T) {
 		pick(t, g, p)
 	}
 	closeSheets(t, g)
-	play(t, g, pressStart, release)
-	pick(t, g, startDex)
-	pick(t, g, dexFusions)
+	openDexPage(t, g, dexFusions)
 	assertContains(t, hear(t, g), "まだ合成を試していない")
 	closeSheets(t, g)
 
@@ -142,18 +139,13 @@ func TestFullDexFitsAndEveryLineIsReachable(t *testing.T) {
 		if len(s.menu.Items) != count {
 			t.Fatalf("page %d has %d lines, want %d", page, len(s.menu.Items), count)
 		}
+		assertSheetFits(t, "dex", s)
 		seen := map[[canvas.Width * canvas.Height]uint8]bool{}
-		for i, item := range s.menu.Items {
+		for i := range s.menu.Items {
 			if at := g.sheets[len(g.sheets)-1].menu.Selected; at != i {
 				t.Fatalf("page %d: at line %d, want %d", page, at, i)
 			}
 			seen[render(g)] = true
-			if width := font.Font.Width(item); width > s.box.Width-22 {
-				t.Errorf("%q is %d wide", item, width)
-			}
-			if pages := messageBox.Pages(&font.Font, s.prompt(i)); len(pages) != 1 {
-				t.Errorf("the prompt has %d pages: %q", len(pages), pages)
-			}
 			play(t, g, pressDown, release)
 		}
 		if len(seen) != count {

@@ -184,15 +184,7 @@ func TestLongestFusionSheetsFit(t *testing.T) {
 	play(t, g, Input{Left: true}, release)
 	assertContains(t, asked(g), "預かり中の27/30")
 	for _, p := range []int{33, 32, 2, 2} {
-		s := g.sheets[len(g.sheets)-1]
-		for i, item := range s.menu.Items {
-			if width := font.Font.Width(item); width > s.box.Width-22 {
-				t.Errorf("%q is %d wide", item, width)
-			}
-			if pages := messageBox.Pages(&font.Font, s.prompt(i)); len(pages) != 1 {
-				t.Errorf("the prompt has %d pages: %q", len(pages), pages)
-			}
-		}
+		assertSheetFits(t, "fusion", g.sheets[len(g.sheets)-1])
 		pick(t, g, p)
 	}
 	if pages := messageBox.Pages(&font.Font, asked(g)); len(pages) != 1 {

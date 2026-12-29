@@ -382,6 +382,20 @@ func TestTownspeopleExplain(t *testing.T) {
 	assertContains(t, hear(t, visit(t, 17, 6, r)), "草原")
 }
 
+// assertSheetFits は、s のどの項目も枠の幅に、どの問いかけも1ページに収まることを確かめる。
+func assertSheetFits(t *testing.T, name string, s sheet) {
+	t.Helper()
+	const margins = 2*6 + 10 // 左右の余白と、選んでいる印の幅。common/text の Menu.Draw と同じ値
+	for i, item := range s.menu.Items {
+		if width := font.Font.Width(item); width > s.box.Width-margins {
+			t.Errorf("%s: %q is %d wide", name, item, width)
+		}
+		if pages := messageBox.Pages(&font.Font, s.prompt(i)); len(pages) != 1 {
+			t.Errorf("%s: the prompt has %d pages: %q", name, len(pages), pages)
+		}
+	}
+}
+
 // 開くメニューのすべてを、名前と数値が最大の長さでたどり、枠に収まることを確かめる。
 func TestLongestSheetsFit(t *testing.T) {
 	big := battle.NewMonster(&battle.Shizukurage, battle.MaxLevel)
@@ -401,14 +415,7 @@ func TestLongestSheetsFit(t *testing.T) {
 		g.sheets = nil
 		open()
 		s := g.sheets[len(g.sheets)-1]
-		for i, item := range s.menu.Items {
-			if width := font.Font.Width(item); width > s.box.Width-22 {
-				t.Errorf("%s: %q is %d wide", name, item, width)
-			}
-			if pages := messageBox.Pages(&font.Font, s.prompt(i)); len(pages) != 1 {
-				t.Errorf("%s: the prompt has %d pages: %q", name, len(pages), pages)
-			}
-		}
+		assertSheetFits(t, name, s)
 		if rows := min(len(s.menu.Items), listRows); rows*text.LineHeight > s.box.Height-6 {
 			t.Errorf("%s: %d rows do not fit", name, rows)
 		}
