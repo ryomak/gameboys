@@ -5,12 +5,13 @@ package battle
 // Move は技。Power が 0 なら、ダメージを与えない補助の技。
 // 補助の効果は必ず起きる。ただし、技のダメージで相手がひんしになったときは起きない。
 type Move struct {
-	Name        string
-	Element     Element // 補助の効果には影響しない
-	Power       int
-	Stat        Stat    // StageChange で変わる能力
-	StageChange int     // 正なら使う側の能力が上がり、負なら相手の能力が下がる
-	Inflicts    Ailment // 相手にかける異常
+	Name         string
+	Element      Element // 補助の効果には影響しない
+	Power        int
+	Stat         Stat    // StageChange で変わる能力
+	StageChange  int     // 正なら使う側の能力が上がり、負なら相手の能力が下がる
+	Inflicts     Ailment // 相手にかける異常
+	Unobservable bool    // みやぶれない技
 }
 
 // Stats は能力。
@@ -41,6 +42,9 @@ type Monster struct {
 	Stats   Stats
 	HP      int
 	Moves   []Move
+
+	Mentor      Mentor
+	growthDelta Stats // これまでのレベルアップで積み上げた標準の伸びとの差
 }
 
 // NewMonster は、HP が満タンで、種類の最初の技だけを覚えた個体を返す。level は 1 以上。

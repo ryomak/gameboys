@@ -40,6 +40,7 @@ var rivals = [rivalCount]rival{
 		team: []teammate{{&battle.Soyosuzume, 5}, {&battle.Tsuchikoron, 6}},
 		challenge: []string{
 			"いい風だね。\nわたしはナギ。\n風の向くまま、旅をしているんだ。",
+			"ヨミ？　風の便りに聞いたよ。\n森のシダに、何かを\nあずけていったんだって。",
 			"この先の森は、草原より手ごわいよ。\n進めるかどうか、\nわたしたちが確かめてあげる！",
 		},
 		defeat: []string{
@@ -54,6 +55,7 @@ var rivals = [rivalCount]rival{
 		team: []teammate{{&battle.Kasagaeru, 8}, {&battle.Akarimushi, 8}, {&battle.Mokuhitsuji, 9}},
 		challenge: []string{
 			"……しずかに。森がねむっている。\nわたしはシダ。\nこの森で、合成を調べている。",
+			"ヨミからあずかった合成の記録だ。\n最後のページに、ひとこと。\n「洞窟の奥で、星が鳴る」",
 			"洞窟の暗やみは、\n心の弱い者をまよわせる。\nきみの力を見せてほしい。",
 		},
 		defeat: []string{
@@ -70,6 +72,7 @@ var rivals = [rivalCount]rival{
 		},
 		challenge: []string{
 			"おっ、ここまで来たの？\nあたしはルリ。\n水晶をさがして、もぐってるんだ。",
+			"あっ、その鈴の星のもよう！\nヨミと洞窟の奥で見つけた\n星の形の水晶にそっくりだよ！",
 			"みがけば光るのは、\n石もモンスターも同じ。\nどっちが光ってるか、勝負しよう！",
 		},
 		defeat: []string{
@@ -85,6 +88,7 @@ var rivals = [rivalCount]rival{
 		},
 		challenge: []string{
 			"ようこそ、王者の間へ。\nわたしはトワ。\nここで、きみたちを待っていた。",
+			"……その鈴、まだ持っていたのか。\nヨミなら、よく知っている。\nでも、今どこにいるかは話せない。",
 			"わたしの旅も、\n1匹のヒダネコと、あの町から\n始まったんだ。",
 			"風、大地、水、そして火。\n1つの力だけでは、こえられないよ。\nさあ、最後の勝負だ！",
 		},

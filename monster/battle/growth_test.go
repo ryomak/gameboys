@@ -176,3 +176,64 @@ func TestCatchingGivesTheSameExpAndLosingGivesNone(t *testing.T) {
 		t.Errorf("losing gives %d exp", got)
 	}
 }
+
+func TestMentorGrowth(t *testing.T) {
+	for _, tc := range []struct {
+		mentor              Mentor
+		perLevel, twoLevels Stats
+	}{
+		{NoMentor, Stats{6, 2, 2, 2}, Stats{12, 4, 4, 4}},
+		{Gou, Stats{6, 3, 1, 2}, Stats{12, 6, 2, 4}},
+		{Iwa, Stats{8, 1, 3, 1}, Stats{16, 2, 6, 2}},
+		{Haya, Stats{4, 2, 2, 3}, Stats{8, 4, 4, 6}},
+	} {
+		m := NewMonster(&Hidaneko, 5).WithMentor(tc.mentor)
+		m.HP = 10
+		got := m.GainExp(ExpToNext(5) + ExpToNext(6))
+		if split := m.GainExp(ExpToNext(5)).GainExp(ExpToNext(6)); !reflect.DeepEqual(split, got) {
+			t.Errorf("mentor %d: split gain = %+v, together = %+v", tc.mentor, split, got)
+		}
+		if got.Level != 7 || growthSince(m, got) != tc.twoLevels || got.HP != 10+tc.twoLevels.MaxHP {
+			t.Errorf("mentor %d: Lv%d growth %+v, HP %d", tc.mentor, got.Level, growthSince(m, got), got.HP)
+		}
+		for _, s := range AllSpecies() {
+			m := NewMonster(s, 1).WithMentor(tc.mentor)
+			for level := 1; level <= MaxLevel; level++ {
+				v := m.Stats
+				if v.MaxHP < 1 || v.Attack < 1 || v.Defense < 1 || v.Speed < 1 {
+					t.Fatalf("%s mentor %d Lv%d: %+v", s.Name, tc.mentor, level, v)
+				}
+				if level == MaxLevel {
+					break
+				}
+				next := m.GainExp(ExpToNext(level))
+				if growthSince(m, next) != tc.perLevel {
+					t.Fatalf("%s mentor %d Lv%d: growth %+v, want %+v", s.Name, tc.mentor, level, growthSince(m, next), tc.perLevel)
+				}
+				m = next
+			}
+		}
+	}
+}
+
+func growthSince(before, after Monster) Stats {
+	a, b := before.Stats, after.Stats
+	return Stats{b.MaxHP - a.MaxHP, b.Attack - a.Attack, b.Defense - a.Defense, b.Speed - a.Speed}
+}
+
+func TestChangingMentorOnlyAffectsFutureLevels(t *testing.T) {
+	start := NewMonster(&Hidaneko, 5)
+	pupil := start.WithMentor(Gou)
+	if start.Mentor != NoMentor || pupil.Mentor != Gou || pupil.Stats != start.Stats || pupil.HP != start.HP {
+		t.Fatal("joining Gou changed the original or the pupil's stats")
+	}
+	seven := pupil.GainExp(ExpToNext(5) + ExpToNext(6))
+	changed := seven.WithMentor(Haya)
+	if seven.Mentor != Gou || changed.Mentor != Haya || changed.Stats != seven.Stats || changed.HP != seven.HP {
+		t.Fatal("switching to Haya changed the original or the pupil's stats")
+	}
+	eight := changed.GainExp(ExpToNext(7))
+	if got := growthSince(start, eight); got != (Stats{16, 8, 4, 7}) {
+		t.Errorf("growth through Lv8 = %+v", got)
+	}
+}

@@ -21,6 +21,15 @@ func ExpToNext(level int) int {
 	return 2*level*level + 10
 }
 
+func (s Stats) add(other Stats) Stats {
+	return Stats{
+		MaxHP:   s.MaxHP + other.MaxHP,
+		Attack:  s.Attack + other.Attack,
+		Defense: s.Defense + other.Defense,
+		Speed:   s.Speed + other.Speed,
+	}
+}
+
 func (s *Species) statsAt(level int) Stats {
 	return Stats{
 		MaxHP:   s.Base.MaxHP + hpPerLevel*level,
@@ -51,11 +60,12 @@ func (m Monster) GainExp(exp int) Monster {
 	for m.Level < MaxLevel && m.Exp >= ExpToNext(m.Level) {
 		m.Exp -= ExpToNext(m.Level)
 		m.Level++
+		m.growthDelta = m.growthDelta.add(mentors[m.Mentor].delta)
 	}
 	if m.Level == MaxLevel {
 		m.Exp = 0
 	}
-	stats := m.Species.statsAt(m.Level)
+	stats := m.Species.statsAt(m.Level).add(m.growthDelta)
 	m.HP += stats.MaxHP - m.Stats.MaxHP
 	m.Stats = stats
 	return m

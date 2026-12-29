@@ -80,6 +80,7 @@ func veteran(t *testing.T, m *memory) *Game {
 	t.Helper()
 	g := New(m)
 	play(t, g, pressA, pressA, pressA, release)
+	hear(t, g)
 	members := party(6)
 	members[0].HP, members[1].HP, members[4].Exp = 3, 0, 7
 	g.roster = roster.Roster{Party: members[:4:4], Storage: members[4:]}
@@ -151,6 +152,7 @@ func TestWithoutASaveOnlyANewGameCanBeChosen(t *testing.T) {
 		t.Error("something else can be chosen")
 	}
 	play(t, g, pressA, pressA, pressA)
+	hear(t, g)
 	if g.walker != field.Start() || g.scene != walkScene {
 		t.Error("could not start a new game")
 	}
@@ -176,6 +178,7 @@ func TestUnreadableSaveIsReportedAndANewGameStarts(t *testing.T) {
 			t.Errorf("%s: the title does not say so", name)
 		}
 		play(t, g, pressDown, release, pressA, pressA, pressA, release)
+		hear(t, g)
 		if g.walker != field.Start() || g.scene != walkScene {
 			t.Fatalf("%s: could not start a new game", name)
 		}
@@ -216,6 +219,7 @@ func TestNewGameKeepsTheOldSaveUntilTheOverwriteIsConfirmed(t *testing.T) {
 		t.Fatal("B did not return to the title")
 	}
 	play(t, g, pressA, pressA, pressA, pressA, release)
+	hear(t, g)
 	if g.walker != field.Start() || len(g.roster.Party) != 1 {
 		t.Fatal("did not start a new game")
 	}
