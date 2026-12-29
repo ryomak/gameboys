@@ -39,6 +39,9 @@ const (
 	HallWall
 	Pillar
 	ChampionFigure
+	TowerFloor
+	TowerWall
+	TowerWindow
 	TileCount
 )
 
@@ -46,19 +49,19 @@ const (
 func (t Tile) Walkable() bool {
 	switch t {
 	case Ground, Path, Flower, TallGrass, ForestFloor, Fern, Mushroom, CaveMouth, CaveFloor, GlowMoss,
-		HallFloor, Carpet:
+		HallFloor, Carpet, TowerFloor:
 		return true
 	}
 	return false
 }
 
 // encounterPercent は、1歩入ったときに野生のモンスターに出会う確率を返す。
-// 洞窟は避けて歩ける床がないので、草むらより低くする。
+// 洞窟と星の塔は避けて歩ける床がないので、草むらより低くする。
 func (t Tile) encounterPercent() int {
 	switch t {
 	case TallGrass, Fern:
 		return 12
-	case CaveFloor, GlowMoss:
+	case CaveFloor, GlowMoss, TowerFloor:
 		return 5
 	}
 	return 0
@@ -72,7 +75,8 @@ const (
 	Grassland
 	Forest
 	Cave
-	Hall // 王者の間
+	Hall  // 王者の間
+	Tower // 星の塔
 	MapCount
 )
 
@@ -205,6 +209,12 @@ func tileOf(symbol byte) Tile {
 		return HallWall
 	case 'I':
 		return Pillar
+	case '=':
+		return TowerFloor
+	case 'B':
+		return TowerWall
+	case 'W':
+		return TowerWindow
 	case '4':
 		return ChampionFigure
 	}

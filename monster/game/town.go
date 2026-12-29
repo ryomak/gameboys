@@ -49,7 +49,11 @@ func (g *Game) examine() {
 	case field.TownGuide:
 		g.announce(townGuide[:]...)
 	case field.GateGuide:
-		g.announce(gateGuide[:]...)
+		if g.partTwo {
+			g.announce("町の西の道を進むと、星の塔だよ。\n強いモンスターがいるから、\n仲間を育てるのにぴったりだ。")
+		} else {
+			g.announce(gateGuide[:]...)
+		}
 	case field.GrasslandRival:
 		g.talkTo(nagi)
 	case field.ForestRival:

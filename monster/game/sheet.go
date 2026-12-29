@@ -59,7 +59,7 @@ func (g *Game) updateSheets(in text.MenuInput) bool {
 		switch {
 		case g.challenger != noRival:
 			g.startRivalFight()
-		case g.defeated[champion]:
+		case g.defeated[champion] && !g.partTwo:
 			g.startEnding()
 		}
 	}

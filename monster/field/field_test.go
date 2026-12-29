@@ -81,6 +81,8 @@ func TestExitsLeadToTheOtherSideAndBack(t *testing.T) {
 		"to cave east lane":    {at(Forest, 24, 1, Down), Up, Down, Position{Cave, 12, 18}},
 		"cave west lane":       {at(Cave, 11, 18, Down), Down, Up, Position{Forest, 23, 1}},
 		"cave east lane":       {at(Cave, 12, 18, Down), Down, Up, Position{Forest, 24, 1}},
+		"tower north lane":     {at(Town, 1, 6, Down), Left, Right, Position{Tower, 13, 6}},
+		"tower south lane":     {at(Town, 1, 7, Down), Left, Right, Position{Tower, 13, 7}},
 		"hall gate":            {at(Town, 12, 1, Down), Up, Down, Position{Hall, 7, 10}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -131,6 +133,10 @@ func TestWildCellsGiveMonstersOfTheTableOfItsMap(t *testing.T) {
 			&battle.Akarimushi: {5, 7, 17}, &battle.Kasagaeru: {5, 7, 17}, &battle.Soramonga: {5, 7, 16},
 			&battle.Nehorimogu: {6, 8, 16}, &battle.Nemuridake: {5, 7, 16},
 			&battle.Hidaneko: {5, 7, 6}, &battle.Shizukurage: {5, 7, 6}, &battle.Tsutamaru: {5, 7, 6},
+		}},
+		"tower": {at(Tower, 2, 4, Down), map[*battle.Species]row{
+			&battle.Hoshigitsune: {19, 22, 25}, &battle.Tsukiusagi: {19, 22, 25}, &battle.Hoshimuri: {19, 22, 25},
+			&battle.Tsuyuimori: {19, 22, 15}, &battle.Kokedaruma: {19, 22, 10},
 		}},
 		"cave": {at(Cave, 9, 13, Down), map[*battle.Species]row{
 			&battle.Kodamamori: {9, 11, 24}, &battle.Tsuyuimori: {9, 11, 20}, &battle.Kokedaruma: {9, 11, 20},
@@ -221,15 +227,15 @@ func TestCaveEncountersAreRarerThanThoseInTallGrass(t *testing.T) {
 	}
 }
 
-func TestAreasTogetherHaveExactlySixteenWildSpecies(t *testing.T) {
+func TestAreasTogetherHaveExactlyNineteenWildSpecies(t *testing.T) {
 	wild := map[*battle.Species]bool{}
 	for id := MapID(0); id < MapCount; id++ {
 		for _, w := range id.Get().wilds {
 			wild[w.species] = true
 		}
 	}
-	if len(wild) != 16 {
-		t.Errorf("%d species appear in the wild, want 16", len(wild))
+	if len(wild) != 19 {
+		t.Errorf("%d species appear in the wild, want 19", len(wild))
 	}
 	for _, s := range battle.FusionSpecies {
 		if wild[s] {
@@ -238,7 +244,7 @@ func TestAreasTogetherHaveExactlySixteenWildSpecies(t *testing.T) {
 	}
 }
 
-func TestEveryWildSpeciesLivesInExactlyItsArea(t *testing.T) {
+func TestEachAreaHasItsExpectedWildSpecies(t *testing.T) {
 	for name, tt := range map[string]struct {
 		area MapID
 		want []*battle.Species
@@ -246,6 +252,7 @@ func TestEveryWildSpeciesLivesInExactlyItsArea(t *testing.T) {
 		"grassland": {Grassland, battle.GrasslandSpecies[:]},
 		"forest":    {Forest, append(battle.ForestSpecies[:], battle.Starters[:]...)},
 		"cave":      {Cave, battle.CaveSpecies[:]},
+		"tower":     {Tower, append(battle.TowerSpecies[:], &battle.Tsuyuimori, &battle.Kokedaruma)},
 	} {
 		percent, total := map[*battle.Species]int{}, 0
 		for _, w := range tt.area.Get().wilds {
@@ -268,7 +275,7 @@ func TestEveryWildSpeciesLivesInExactlyItsArea(t *testing.T) {
 }
 
 func TestEachAreaIsAlwaysStrongerThanTheOneBefore(t *testing.T) {
-	areas := []MapID{Grassland, Forest, Cave}
+	areas := []MapID{Grassland, Forest, Cave, Tower}
 	for i, area := range areas[1:] {
 		highest := 0
 		for _, w := range areas[i].Get().wilds {
@@ -358,6 +365,18 @@ func TestStandableOnlyOnWalkableCellsInsideTheMaps(t *testing.T) {
 	} {
 		if got := tt.at.Standable(); got != tt.want {
 			t.Errorf("%s: %+v.Standable() = %v, want %v", name, tt.at, got, tt.want)
+		}
+	}
+}
+
+func TestTowerFloorHasCaveEncounterRate(t *testing.T) {
+	cells, _ := reachable()
+	if !cells[Position{Tower, 3, 2}] {
+		t.Fatal("cannot reach the back room")
+	}
+	for p := range cells {
+		if p.Map == Tower && Tower.Get().At(p.X, p.Y).encounterPercent() != CaveFloor.encounterPercent() {
+			t.Errorf("unexpected encounter rate at %+v", p)
 		}
 	}
 }

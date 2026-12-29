@@ -67,6 +67,7 @@ type Game struct {
 	sheets  []sheet    // 開いているメニュー。最後のものを操作する
 	notices [][]string // sheets より先に読む文章。1つが1ページ
 
+	partTwo    bool
 	endingPage int // エンディングの、いま出しているページ
 }
 

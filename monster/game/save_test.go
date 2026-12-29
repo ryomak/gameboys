@@ -28,20 +28,19 @@ func TestSaveLoadsExactlyWhereTheWayIsOpen(t *testing.T) {
 		maps++
 		for wins := noRival; wins < rivalCount; wins++ {
 			g := New(&memory{})
-			for rival := nagi; rival <= wins; rival++ {
-				g.defeated[rival] = true
-			}
-			_, err := save.Decode(save.Encode(save.Data{
+			data := save.Data{
 				Roster:   roster.Roster{Party: []battle.Monster{strongest()}},
 				Wins:     save.Wins(wins),
 				Position: at,
-			}))
+			}
+			g.restore(data)
+			_, err := save.Decode(save.Encode(data))
 			if open := !g.blocked(id); open != (err == nil) {
 				t.Errorf("map %d after %d wins: open = %v, loading: %v", id, wins, open, err)
 			}
 		}
 	}
-	if maps <= int(field.Hall) {
+	if maps <= int(field.Tower) {
 		t.Errorf("only %d maps were checked", maps)
 	}
 }

@@ -59,6 +59,7 @@ func (g *Game) restore(d save.Data) {
 	for id := nagi; id <= rivalID(d.Wins); id++ {
 		g.defeated[id] = true
 	}
+	g.partTwo = d.Wins == save.BeatChampion
 	g.walker = field.Walker{Position: d.Position, Facing: d.Facing}
 	g.scene = walkScene
 }
