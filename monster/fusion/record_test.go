@@ -23,6 +23,9 @@ func TestRecordRemembersTriedPairsInEitherOrder(t *testing.T) {
 			t.Errorf("Found(%s) = %v, want %v", s.Name, !want, want)
 		}
 	}
+	if got := r.Try(b, a).Try(a, a).TriedPairs(); !reflect.DeepEqual(got, []Pair{{a, b}, {a, a}}) {
+		t.Errorf("tried pairs = %+v", got)
+	}
 	if again := r.Try(b, a); !reflect.DeepEqual(again, r) {
 		t.Errorf("trying again gives %+v, want %+v", again, r)
 	}

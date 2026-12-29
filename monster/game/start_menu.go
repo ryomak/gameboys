@@ -10,16 +10,16 @@ import (
 )
 
 var (
-	startBox  = window(164, 4, 72, 40)
+	startBox  = window(164, 4, 72, 56)
 	memberBox = window(100, 4, 136, 40)
 	statusBox = window(4, 4, 232, 152)
 )
 
 func (g *Game) openStartMenu() {
-	actions := [...]func(){g.openParty, g.openBag}
+	actions := [...]func(){g.openParty, g.openBag, g.openDex}
 	g.open(sheet{
 		box:    startBox,
-		items:  fixed("手持ち", "道具"),
+		items:  fixed("手持ち", "道具", "図鑑"),
 		prompt: func(int) string { return g.purse() },
 		pick:   func(selected int) { actions[selected]() },
 	})
@@ -117,12 +117,18 @@ func (g *Game) drawStatus(c *canvas.Canvas, m battle.Monster) {
 
 // drawProfile は、m の絵と技を画面いっぱいに描き、絵の横に lines を添える。
 func (g *Game) drawProfile(c *canvas.Canvas, m battle.Monster, lines []string) {
+	g.drawPortrait(c, m.Species, lines, moveLines(m.Moves))
+}
+
+const pictureX, pictureY = 12, 16
+
+// drawPortrait は、s の絵を画面いっぱいの枠に描き、絵の横に beside、下に below を添える。
+func (g *Game) drawPortrait(c *canvas.Canvas, s *battle.Species, beside, below []string) {
 	statusBox.Draw(c, &font.Font, nil)
-	const pictureX, pictureY = 12, 16
 	c.FillRect(pictureX, pictureY, monsterSize, monsterSize, colorGrass)
-	c.DrawImage(g.pictureOf(m.Species, battle.Player), pictureX, pictureY)
-	drawLines(c, lines, pictureX+monsterSize+8, 10)
-	drawLines(c, moveLines(m.Moves), pictureX, 84)
+	c.DrawImage(g.pictureOf(s, battle.Player), pictureX, pictureY)
+	drawLines(c, beside, pictureX+monsterSize+8, 10)
+	drawLines(c, below, pictureX, 84)
 }
 
 func drawLines(c *canvas.Canvas, lines []string, x, y int) {
@@ -137,7 +143,7 @@ func statusLines(m battle.Monster) []string {
 		next = "レベルは、もう上がらない"
 	}
 	return []string{
-		m.Species.Name + "（" + m.Species.Element.Name() + "）Lv" + strconv.Itoa(m.Level),
+		nameAndElement(m.Species) + "Lv" + strconv.Itoa(m.Level),
 		"HP " + strconv.Itoa(m.HP) + "/" + strconv.Itoa(m.Stats.MaxHP),
 		"攻撃" + strconv.Itoa(m.Stats.Attack) + " 防御" + strconv.Itoa(m.Stats.Defense) + " 素早さ" + strconv.Itoa(m.Stats.Speed),
 		next,
