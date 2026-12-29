@@ -20,6 +20,9 @@ func TestObserveRival(t *testing.T) {
 	success := 0
 	for seed := uint32(0); seed < trials; seed++ {
 		next, events := turn(t, b, observe(0), seed)
+		if len(events) != 4 {
+			t.Fatalf("seed %d: got %d events, want 4: %+v", seed, len(events), events)
+		}
 		if events[0].Kind != Observing || events[1].Kind != MoveUsed || events[2].Kind != Damaged {
 			t.Fatalf("unexpected order: %+v", events)
 		}

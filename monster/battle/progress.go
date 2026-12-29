@@ -132,6 +132,8 @@ func (p *progress) tryMove(side Side, index int) {
 	}
 }
 
+const insightSuccessPercent = 40
+
 func (p *progress) resolveInsight(move Move) {
 	insight := Insight{Member: p.Parties[Player].Active, Move: move}
 	e := Event{Side: Player, Member: insight.Member, Move: move}
@@ -140,7 +142,7 @@ func (p *progress) resolveInsight(move Move) {
 		e.Kind = MoveUnreadable
 	case p.current(Player).Knows(move) || slices.Contains(p.Insights, insight):
 		e.Kind = MoveAlreadyKnown
-	case p.rng.Intn(100) < 40:
+	case p.rng.Intn(100) < insightSuccessPercent:
 		p.Insights = append(p.Insights, insight)
 		e.Kind = MoveUnderstood
 	default:
