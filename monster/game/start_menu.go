@@ -120,7 +120,10 @@ func (g *Game) drawProfile(c *canvas.Canvas, m battle.Monster, lines []string) {
 	g.drawPortrait(c, m.Species, lines, moveLines(m.Moves))
 }
 
-const pictureX, pictureY = 12, 16
+const (
+	pictureX, pictureY = 12, 16
+	belowPictureY      = 84
+)
 
 // drawPortrait は、s の絵を画面いっぱいの枠に描き、絵の横に beside、下に below を添える。
 func (g *Game) drawPortrait(c *canvas.Canvas, s *battle.Species, beside, below []string) {
@@ -128,7 +131,7 @@ func (g *Game) drawPortrait(c *canvas.Canvas, s *battle.Species, beside, below [
 	c.FillRect(pictureX, pictureY, monsterSize, monsterSize, colorGrass)
 	c.DrawImage(g.pictureOf(s, battle.Player), pictureX, pictureY)
 	drawLines(c, beside, pictureX+monsterSize+8, 10)
-	drawLines(c, below, pictureX, 84)
+	drawLines(c, below, pictureX, belowPictureY)
 }
 
 func drawLines(c *canvas.Canvas, lines []string, x, y int) {

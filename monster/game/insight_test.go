@@ -58,7 +58,7 @@ func TestInsightAfterFleeing(t *testing.T) {
 	pick(t, g, 0)
 	pick(t, g, 0)
 	pick(t, g, 0)
-	const fourthMoveY = 84 + 3*text.LineHeight
+	const fourthMoveY = belowPictureY + 3*text.LineHeight
 	got := render(g)
 	want := canvas.New()
 	want.Clear(colorWindow)
