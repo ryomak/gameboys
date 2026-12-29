@@ -33,6 +33,14 @@ func newLook(s *battle.Species, d drawing) look {
 	}}
 }
 
+// pictureSize は、モンスターの絵を置く場所の幅と高さ。絵はこれより大きくしない。
+const pictureSize = 64
+
+// drawStanding は、左上が (x, y) の絵の場所に、下端の中央をそろえて img を描く。
+func drawStanding(c *canvas.Canvas, img *canvas.Image, x, y int) {
+	c.DrawImage(img, x+(pictureSize-img.Width)/2, y+pictureSize-img.Height)
+}
+
 // pictureOf は、side の側に出す s の絵を返す。
 func (g *Game) pictureOf(s *battle.Species, side battle.Side) *canvas.Image {
 	for i := range g.looks {

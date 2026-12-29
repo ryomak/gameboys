@@ -54,13 +54,11 @@ func (g *Game) drawBattle(c *canvas.Canvas) {
 	f := g.fight
 	c.FillRect(0, 0, canvas.Width, horizon, colorSky)
 	c.FillRect(0, horizon, canvas.Width, canvas.Height-horizon, colorGrass)
-	parties := f.shown()
-	for side, p := range parties {
-		// 枠に重なるので、両側の地面を先に描く。
-		g.drawPatch(c, battle.Side(side), p.Current().Species)
-	}
-	for side, p := range parties {
-		g.drawCombatant(c, battle.Side(side), p.Current())
+	if len(f.pages) > 0 || !f.choice.usesPartyBox() {
+		for side, p := range f.shown() {
+			drawPatch(c, battle.Side(side))
+			g.drawCombatant(c, battle.Side(side), p.Current())
+		}
 	}
 	if len(f.pages) > 0 {
 		messageBox.Draw(c, &font.Font, f.pages[0].lines)
@@ -87,6 +85,15 @@ func (g *Game) drawBattle(c *canvas.Canvas) {
 	}
 }
 
+// usesPartyBox は、partyBox で選ぶかを返す。partyBox は両者より狭いので、その間は両者を描かない。
+func (c choice) usesPartyBox() bool {
+	switch c {
+	case chooseTarget, chooseSwitch, chooseReplacement, chooseForget:
+		return true
+	}
+	return false
+}
+
 func moveBox(moves int) text.Box {
 	if moves == battle.MaxMoves {
 		return fourMoves
@@ -106,44 +113,46 @@ func partyPrompt(c choice) string {
 
 const horizon = 40
 
-// standings は、モンスターの絵と、名前と HP の枠の置き場所。
+// standings は、モンスターの絵の場所（pictureSize 四方）と、名前と HP の枠の置き場所。
+// 数値の理由は docs/README.md の「戦闘の画面」にある。
 var standings = [2]struct{ x, y, panelX, panelY int }{
-	battle.Player: {x: 32, y: 48, panelX: 112, panelY: 50},
-	battle.Enemy:  {x: 164, y: 2, panelX: 4, panelY: 4},
+	battle.Player: {x: 0, y: 23, panelX: 66, panelY: 46},
+	battle.Enemy:  {x: 176, y: 2, panelX: 66, panelY: 2},
 }
 
-// drawPatch は、s の足元の丸い地面を描く。
-func (g *Game) drawPatch(c *canvas.Canvas, side battle.Side, s *battle.Species) {
-	at, picture := standings[side], g.pictureOf(s, side)
+// drawPatch は、side の足元の丸い地面を、絵の場所の幅で描く。
+func drawPatch(c *canvas.Canvas, side battle.Side) {
+	at := standings[side]
 	for i, inset := range [...]int{14, 6, 2, 0, 0, 2, 6, 14} {
-		c.FillRect(at.x-12+inset, at.y+picture.Height-6+i, picture.Width+24-2*inset, 1, colorTuft)
+		c.FillRect(at.x+inset, at.y+pictureSize-6+i, pictureSize-2*inset, 1, colorTuft)
 	}
 }
 
 const (
-	panelWidth, panelHeight = 124, 44
-	gaugeWidth              = panelWidth - 12
+	panelWidth, panelHeight = 108, 42
+	panelPadding            = 4
+	gaugeWidth              = panelWidth - 2*panelPadding
 )
 
 func (g *Game) drawCombatant(c *canvas.Canvas, side battle.Side, m battle.Combatant) {
 	at, hp := standings[side], g.fight.bars[side]
 	gone := side == battle.Enemy && g.fight.enemyGone()
 	if hp > 0 && !gone {
-		c.DrawImage(g.pictureOf(m.Species, side), at.x, at.y)
+		drawStanding(c, g.pictureOf(m.Species, side), at.x, at.y)
 	}
 
 	panel := window(at.panelX, at.panelY, panelWidth, panelHeight)
 	panel.Draw(c, &font.Font, nil)
-	x, y := panel.X+6, panel.Y+4
+	x, y := panel.X+panelPadding, panel.Y+panelPadding
 	font.Font.Draw(c, m.Species.Name, x, y, colorText)
 	level := "Lv" + strconv.Itoa(m.Level)
 	font.Font.Draw(c, level, x+gaugeWidth-font.Font.Width(level), y, colorText)
-	font.Font.Draw(c, "HP "+strconv.Itoa(hp)+"/"+strconv.Itoa(m.Stats.MaxHP), x, y+22, colorText)
+	font.Font.Draw(c, "HP "+strconv.Itoa(hp)+"/"+strconv.Itoa(m.Stats.MaxHP), x, y+21, colorText)
 	ailment := m.Ailment.Name()
-	font.Font.Draw(c, ailment, x+gaugeWidth-font.Font.Width(ailment), y+22, colorHPHalf)
+	font.Font.Draw(c, ailment, x+gaugeWidth-font.Font.Width(ailment), y+21, colorHPHalf)
 
-	c.FillRect(x, y+16, gaugeWidth, 4, colorGauge)
-	c.FillRect(x, y+16, (hp*gaugeWidth+m.Stats.MaxHP-1)/m.Stats.MaxHP, 4, hpColor(hp, m.Stats.MaxHP))
+	c.FillRect(x, y+15, gaugeWidth, 4, colorGauge)
+	c.FillRect(x, y+15, (hp*gaugeWidth+m.Stats.MaxHP-1)/m.Stats.MaxHP, 4, hpColor(hp, m.Stats.MaxHP))
 }
 
 func hpColor(hp, maxHP int) uint8 {
