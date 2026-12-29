@@ -19,6 +19,8 @@ var rivalSpots = [rivalCount]struct {
 	nagi:  {field.Position{Map: field.Grassland, X: 27, Y: 12}, Input{Up: true}},
 	shida: {field.Position{Map: field.Forest, X: 23, Y: 1}, Input{Left: true}},
 	ruri:  {field.Position{Map: field.Cave, X: 18, Y: 2}, Input{Up: true}},
+
+	champion: {field.Position{Map: field.Hall, X: 7, Y: 3}, Input{Up: true}},
 }
 
 // meetRival は、id の前に立って話しかけ、返ってきた文章を読み終えた状態を返す。
@@ -31,8 +33,8 @@ func meetRival(t *testing.T, g *Game, id rivalID) string {
 
 func strongest() battle.Monster { return battle.NewMonster(&battle.Hidaneko, battle.MaxLevel) }
 
-// winRival は、1つ目の技だけで勝ち、戦闘の間の文章を返す。
-func winRival(t *testing.T, g *Game) string {
+// fightRival は、1つ目の技を選び続けて決着まで進め、戦闘の間の文章を返す。
+func fightRival(t *testing.T, g *Game) string {
 	t.Helper()
 	all := read(t, g)
 	for n := 0; g.scene == battleScene; n++ {
@@ -47,7 +49,7 @@ func winRival(t *testing.T, g *Game) string {
 }
 
 func TestRivalTalksThenSendsEveryMonsterUntilDefeated(t *testing.T) {
-	for id := nagi; id < rivalCount; id++ {
+	for id := nagi; id <= ruri; id++ {
 		r := rivals[id]
 		g := newWalk(t)
 		g.roster = roster.Roster{Party: []battle.Monster{strongest()}}
@@ -56,7 +58,7 @@ func TestRivalTalksThenSendsEveryMonsterUntilDefeated(t *testing.T) {
 		if g.scene != battleScene {
 			t.Fatalf("%s: no battle after the talk", r.name)
 		}
-		got := winRival(t, g)
+		got := fightRival(t, g)
 		at, levels := 0, 0
 		for i, m := range r.team {
 			verb := "が前に出た！"
@@ -200,7 +202,7 @@ func TestTheWayOnOpensOnlyAfterDefeatingTheRivalOfTheArea(t *testing.T) {
 		}
 
 		meetRival(t, g, tt.id)
-		winRival(t, g)
+		fightRival(t, g)
 		hear(t, g)
 		g.walker.Position = tt.gate
 		hold(t, g, tt.out)

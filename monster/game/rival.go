@@ -1,11 +1,13 @@
 package game
 
 import (
+	"strings"
+
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
 )
 
-// rivalID は、ライバルの番号。
+// rivalID は、ライバルと王者の番号。
 type rivalID uint8
 
 const (
@@ -13,16 +15,17 @@ const (
 	nagi
 	shida
 	ruri
+	champion // ここより前の全員に勝つと挑める。勝つとエンディングになる
 	rivalCount
 )
 
-// rival は、ライバルの名前、手持ち、会話。会話は、1つを1ページに収める。
+// rival は、ライバルか王者の名前、手持ち、会話。会話は、1つを1ページに収める。
 type rival struct {
 	name      string // 戦闘の文章が1ページに収まるよう、2文字にする
 	team      []teammate
 	challenge []string // 戦う前
 	defeat    []string // 負けたとき
-	farewell  []string // 負けたあとに話しかけられたとき
+	farewell  []string // 負けたあとに話しかけられたとき。王者には、エンディングのあとに会えないので、ない
 }
 
 // teammate は、ライバルの手持ちの1匹。先に書いた順に出る。
@@ -71,9 +74,24 @@ var rivals = [rivalCount]rival{
 		},
 		defeat: []string{
 			"ルリ「まぶしい！\n　きみたち、すごく光ってるよ」",
-			"3人のライバル全員に勝った！",
+			"3人のライバル全員に勝った！\n町の北の門から、\n王者の間へ進めるようになった！",
 		},
 		farewell: []string{"ルリ「きみたちに負けないくらい、\n　もっとみがいておくからね！」"},
+	},
+	champion: {
+		name: "トワ",
+		team: []teammate{
+			{&battle.Noroshika, 16}, {&battle.Okakujira, 16}, {&battle.Nijitobi, 17}, {&battle.Hidaneko, 18},
+		},
+		challenge: []string{
+			"ようこそ、王者の間へ。\nわたしはトワ。\nここで、きみたちを待っていた。",
+			"わたしの旅も、\n1匹のヒダネコと、あの町から\n始まったんだ。",
+			"風、大地、水、そして火。\n1つの力だけでは、こえられないよ。\nさあ、最後の勝負だ！",
+		},
+		defeat: []string{
+			"トワ「……見事だ。\n　こんなに楽しい勝負は、\n　ひさしぶりだったよ」",
+			"トワ「今日からは、\n　きみたちが王者だ。おめでとう！」",
+		},
 	},
 }
 
@@ -109,8 +127,21 @@ func (g *Game) blocked(to field.MapID) bool {
 		g.announce("この先は森。\n草原のライバル、ナギに勝つまで\n進めない。道のすぐ北にいる。")
 	case to == field.Cave && !g.defeated[shida]:
 		g.announce("この先は洞窟。\n森のライバル、シダに勝つまで\n進めない。入り口のすぐ西にいる。")
+	case to == field.Hall && len(g.undefeated()) > 0:
+		g.announce("この先は王者の間。\n3人のライバルに勝つまで進めない。\n残りは、" + strings.Join(g.undefeated(), "、") + "。")
 	default:
 		return false
 	}
 	return true
+}
+
+// undefeated は、まだ勝っていないライバルの名前を返す。王者は含まない。
+func (g *Game) undefeated() []string {
+	var names []string
+	for id := nagi; id < champion; id++ {
+		if !g.defeated[id] {
+			names = append(names, rivals[id].name)
+		}
+	}
+	return names
 }

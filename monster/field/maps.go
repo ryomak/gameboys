@@ -6,12 +6,12 @@ import "github.com/ryomak/gameboys/monster/battle"
 var maps = [mapCount]Map{
 	Town: {
 		rows: []string{
-			"TTTTTTTTTTTTTTTTTTTT",
-			"T..................T",
-			"T..^^^^.^^^^.^^^^..T",
-			"T..^^^^.^^^^.^^^^..T",
-			"T..#DS#.#DR#.#DK#..T",
-			"T...:..V.:..*.:..V.T",
+			"TTTTTTTTTTTT:TTTTTTT",
+			"T...........:......T",
+			"T..^^^^.^^^^:^^^^..T",
+			"T..^^^^.^^^^:^^^^..T",
+			"T..#DS#.#DR#:#DK#..T",
+			"T...:..V.:..:.:..V.T",
 			"T...::::::::::::::::",
 			"T.*.::::::::::::::::",
 			"T..^^^^..::.......*T",
@@ -24,6 +24,7 @@ var maps = [mapCount]Map{
 		exits: []exit{
 			{19, 6, Position{Grassland, 1, 9}},
 			{19, 7, Position{Grassland, 1, 10}},
+			{12, 0, Position{Hall, 7, 10}},
 		},
 		spots: []spot{
 			{4, 4, ItemShop}, {5, 4, ItemShop},
@@ -149,5 +150,23 @@ var maps = [mapCount]Map{
 			{species: &battle.Hiuchigame, minLevel: 10, maxLevel: 12, percent: 18},
 			{species: &battle.Kirayadori, minLevel: 10, maxLevel: 12, percent: 18},
 		},
+	},
+	Hall: {
+		rows: []string{
+			"HHHHHHHHHHHHHHH",
+			"H-----|||-----H",
+			"H-I---|4|---I-H",
+			"H-----|||-----H",
+			"H-----|||-----H",
+			"H-I---|||---I-H",
+			"H-----|||-----H",
+			"H-----|||-----H",
+			"H-I---|||---I-H",
+			"H-----|||-----H",
+			"H-----|||-----H",
+			"HHHHHHH|HHHHHHH",
+		},
+		exits: []exit{{7, 11, Position{Town, 12, 1}}},
+		spots: []spot{{7, 2, HallChampion}},
 	},
 }

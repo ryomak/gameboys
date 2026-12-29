@@ -81,6 +81,7 @@ func TestExitsLeadToTheOtherSideAndBack(t *testing.T) {
 		"to cave east lane":    {at(Forest, 24, 1, Down), Up, Down, Position{Cave, 12, 18}},
 		"cave west lane":       {at(Cave, 11, 18, Down), Down, Up, Position{Forest, 23, 1}},
 		"cave east lane":       {at(Cave, 12, 18, Down), Down, Up, Position{Forest, 24, 1}},
+		"hall gate":            {at(Town, 12, 1, Down), Up, Down, Position{Hall, 7, 10}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := tt.from
@@ -176,6 +177,8 @@ func TestNoEncounterOnSafeCells(t *testing.T) {
 		"grassland path":   at(Grassland, 3, 9, Down),
 		"grassland ground": at(Grassland, 8, 7, Down),
 		"grassland flower": at(Grassland, 7, 6, Down),
+		"hall":             at(Hall, 4, 6, Down),
+		"hall carpet":      at(Hall, 7, 6, Down),
 		"forest path":      at(Forest, 3, 9, Down),
 		"forest floor":     at(Forest, 3, 8, Down),
 		"forest mushroom":  at(Forest, 5, 13, Down),
@@ -331,7 +334,7 @@ func TestEveryWalkableCellCanBeReachedFromTheStart(t *testing.T) {
 
 func TestEverySpotCanBeExaminedFromTheRoad(t *testing.T) {
 	_, reached := reachable()
-	for _, want := range []Spot{RestHouse, ItemShop, StorageHouse, FusionHouse, TownGuide, GateGuide, GrasslandRival, ForestRival, CaveRival} {
+	for _, want := range []Spot{RestHouse, ItemShop, StorageHouse, FusionHouse, TownGuide, GateGuide, GrasslandRival, ForestRival, CaveRival, HallChampion} {
 		if !reached[want] {
 			t.Errorf("spot %d cannot be examined", want)
 		}

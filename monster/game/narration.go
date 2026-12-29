@@ -170,9 +170,9 @@ func refusalText(r battle.Refusal, a battle.Action, party battle.Party) string {
 	switch r {
 	case battle.NotWild:
 		if a.Kind == battle.Catch {
-			return "ライバルのモンスターは、捕まえられない"
+			return "相手のモンスターは、捕まえられない"
 		}
-		return "ライバルとの勝負からは、逃げられない"
+		return "この勝負からは、逃げられない"
 	case battle.NoRoom:
 		return "手持ちも預かり所もいっぱいで、捕まえられない"
 	case battle.OutOfItem:
