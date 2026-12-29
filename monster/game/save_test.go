@@ -309,3 +309,32 @@ func TestContinueAfterTheEndingReturnsToTheLastSave(t *testing.T) {
 		t.Errorf("scene %d, money %d at %+v", g.scene, g.money, g.walker.Position)
 	}
 }
+
+func TestContinueWithMentorsAndObservedMove(t *testing.T) {
+	m := battle.NewMonster(&battle.Hidaneko, 3).WithMentor(battle.Iwa).GainExp(battle.ExpToNext(3))
+	m = m.WithMentor(battle.Gou).GainExp(battle.ExpToNext(4) + 7)
+	move := battle.Tsuchikoron.Moves[0]
+	g := observeMove(t, m, move, 1)
+	read(t, g)
+	choose(t, g, commandFlee)
+	assertContains(t, read(t, g), move.Name+"を覚えた")
+
+	mem := &memory{}
+	before := veteran(t, mem)
+	before.roster.Party[0] = g.roster.Party[0]
+	before.partTwo = true
+	before.defeated[ruri], before.defeated[champion] = true, true
+	before.defeated[nagiRematch], before.defeated[ruriRematch] = true, true
+	before.metMentors = 3
+	assertContains(t, saveGame(t, before), "セーブした")
+	after := New(mem)
+	play(t, after, pressA, release)
+	assertSameProgress(t, after, before)
+	if !after.partTwo || after.metMentors != before.metMentors {
+		t.Fatal("lost second part or mentor encounters")
+	}
+	exp := battle.ExpToNext(m.Level)
+	if got, want := after.roster.Party[0].GainExp(exp), before.roster.Party[0].GainExp(exp); !reflect.DeepEqual(got, want) {
+		t.Fatalf("after leveling: got %+v, want %+v", got, want)
+	}
+}

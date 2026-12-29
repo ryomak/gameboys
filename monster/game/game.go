@@ -68,6 +68,7 @@ type Game struct {
 	notices [][]string // sheets より先に読む文章。1つが1ページ
 
 	partTwo    bool
+	metMentors uint8
 	endingPage int // エンディングの、いま出しているページ
 }
 
