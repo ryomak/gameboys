@@ -62,7 +62,8 @@ func decodeBody(b []byte) (Data, bool) {
 	var d Data
 	d.Position = field.Position{Map: field.MapID(r.byte()), X: int(r.byte()), Y: int(r.byte())}
 	d.Facing = field.Direction(r.byte())
-	d.Wins = Wins(r.byte())
+	wins := r.byte()
+	d.Wins, d.Rematches = Wins(wins&0x0f), wins>>4
 	party, storage := int(r.byte()), int(r.byte())
 
 	// GBA の int は 32bit なので、大きな値が負にならないよう、変換する前に確かめる。

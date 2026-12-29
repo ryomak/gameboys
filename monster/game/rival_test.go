@@ -236,3 +236,72 @@ func TestRivalsGiveCluesBeforeBattle(t *testing.T) {
 		assertContains(t, talk, "ヨミ", clue)
 	}
 }
+
+func TestPartTwoRematchesInAnyOrder(t *testing.T) {
+	cases := map[rivalID]struct {
+		role, clue string
+		level      int
+	}{
+		nagi:  {"旅の案内人", "風にまじって", 20},
+		shida: {"合成所の研究者", "産声", 22},
+		ruri:  {"水晶の職人", "落石", 24},
+	}
+	for _, order := range [][3]rivalID{
+		{nagi, shida, ruri}, {nagi, ruri, shida},
+		{shida, nagi, ruri}, {shida, ruri, nagi},
+		{ruri, nagi, shida}, {ruri, shida, nagi},
+	} {
+		g := newChallenger(t)
+		g.defeated[champion], g.partTwo = true, true
+		for i, id := range order {
+			tc := cases[id]
+			g.roster.Party[0] = battle.NewMonster(&battle.Soyosuzume, battle.MaxLevel)
+			before := meetRival(t, g, id)
+			assertContains(t, before, rivals[id].name, tc.role)
+			if g.scene != battleScene || strings.Contains(before, tc.clue) {
+				t.Fatalf("expected a rematch before the clue: %q", before)
+			}
+			money := g.money
+			for _, m := range g.fight.battle.Parties[battle.Enemy].Members {
+				if m.Level < tc.level-1 || m.Level > tc.level+1 {
+					t.Errorf("%s Lv%d", m.Species.Name, m.Level)
+				}
+				money += 30 * m.Level
+			}
+			fightRival(t, g)
+			after := hear(t, g)
+			assertContains(t, after, "ヨミ", tc.clue)
+			if g.money != money {
+				t.Fatalf("got %d coins, want %d", g.money, money)
+			}
+			assertContains(t, saveGame(t, g), "セーブした")
+			g = New(g.backup)
+			play(t, g, pressA, release)
+			for _, won := range order[:i+1] {
+				again := meetRival(t, g, won)
+				if again == "" || (won == id && again == after) || g.scene != walkScene || g.money != money || g.blocked(field.Hall) || g.blocked(field.Tower) {
+					t.Fatalf("after loading: %q, scene %d, coins %d", again, g.scene, g.money)
+				}
+			}
+		}
+	}
+}
+
+func TestPartTwoLossAllowsRetry(t *testing.T) {
+	for _, id := range []rivalID{nagi, shida, ruri} {
+		g := newChallenger(t)
+		g.defeated[champion], g.partTwo = true, true
+		g.roster.Party = party(2)
+		g.roster.Party[0].HP, g.roster.Party[1].HP = 1, 0
+		money := g.money
+		before := meetRival(t, g, id)
+		fightRival(t, g)
+		checkWalkingAt(t, g, field.Start().Position)
+		if g.money != money || g.blocked(field.Tower) || !reflect.DeepEqual(g.roster, g.roster.Rested()) {
+			t.Fatal("did not recover in part two with the same money")
+		}
+		if meetRival(t, g, id) != before || g.scene != battleScene {
+			t.Fatal("cannot retry")
+		}
+	}
+}

@@ -11,16 +11,17 @@ import (
 
 // Data は、保存する状態。
 type Data struct {
-	Roster   roster.Roster
-	Record   fusion.Record // 見つけた種類と、試した合成
-	Bag      battle.Bag
-	Money    int
-	Wins     Wins
-	Position field.Position
-	Facing   field.Direction
+	Roster    roster.Roster
+	Record    fusion.Record // 見つけた種類と、試した合成
+	Bag       battle.Bag
+	Money     int
+	Wins      Wins
+	Rematches uint8 // 下位からナギ、シダ、ルリの再戦に勝った印
+	Position  field.Position
+	Facing    field.Direction
 }
 
-// Wins は、どこまで勝ち進んだか。先へ進むには手前の相手に勝つ必要があり、
+// Wins は、第一部でどこまで勝ち進んだか。先へ進むには手前の相手に勝つ必要があり、
 // 勝つ順番は決まっているので、勝った人数で表せる。
 type Wins uint8
 
@@ -59,6 +60,7 @@ func (d Data) valid() bool {
 	}
 	return d.Money <= battle.MaxMoney &&
 		d.Wins < winsCount &&
+		(d.Rematches == 0 || d.Wins == BeatChampion && d.Rematches <= 7) &&
 		d.Position.Standable() && d.Wins.opens(d.Position.Map) &&
 		d.Facing < field.DirectionCount &&
 		d.canWalk()

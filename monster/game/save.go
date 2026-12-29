@@ -44,11 +44,18 @@ func (g *Game) writeSave() error {
 
 func (g *Game) snapshot() save.Data {
 	wins := noRival
-	for wins+1 < rivalCount && g.defeated[wins+1] {
+	for wins < champion && g.defeated[wins+1] {
 		wins++
 	}
+	var rematches uint8
+	for id := nagiRematch; id <= ruriRematch; id++ {
+		if g.defeated[id] {
+			rematches |= 1 << (id - nagiRematch)
+		}
+	}
 	return save.Data{
-		Roster: g.roster, Record: g.record, Bag: g.bag, Money: g.money,
+		Rematches: rematches,
+		Roster:    g.roster, Record: g.record, Bag: g.bag, Money: g.money,
 		Wins: save.Wins(wins), Position: g.walker.Position, Facing: g.walker.Facing,
 	}
 }
@@ -58,6 +65,9 @@ func (g *Game) restore(d save.Data) {
 	g.roster, g.record, g.bag, g.money = d.Roster, d.Record, d.Bag, d.Money
 	for id := nagi; id <= rivalID(d.Wins); id++ {
 		g.defeated[id] = true
+	}
+	for id := nagiRematch; id <= ruriRematch; id++ {
+		g.defeated[id] = d.Rematches&(1<<(id-nagiRematch)) != 0
 	}
 	g.partTwo = d.Wins == save.BeatChampion
 	g.walker = field.Walker{Position: d.Position, Facing: d.Facing}

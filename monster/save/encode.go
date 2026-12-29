@@ -39,7 +39,7 @@ func Encode(d Data) []byte {
 
 	b := make([]byte, headerSize, Size)
 	b = append(b, byte(d.Position.Map), byte(d.Position.X), byte(d.Position.Y), byte(d.Facing),
-		byte(d.Wins), byte(len(d.Roster.Party)), byte(len(d.Roster.Storage)))
+		byte(d.Wins)|d.Rematches<<4, byte(len(d.Roster.Party)), byte(len(d.Roster.Storage)))
 	b = order.AppendUint32(b, uint32(d.Money))
 	var items [itemSlots]byte
 	for i, n := range d.Bag {
