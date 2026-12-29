@@ -39,7 +39,9 @@ func (g *Game) open(s sheet) {
 
 // back は、上から count 枚のメニューを閉じる。
 func (g *Game) back(count int) {
-	g.sheets = g.sheets[:len(g.sheets)-count]
+	left := len(g.sheets) - count
+	clear(g.sheets[left:]) // 残すと、長い一覧の文字列が解放されず、GBA ではセーブのときにメモリが足りなくなる
+	g.sheets = g.sheets[:left]
 }
 
 // announce は、A で送る文章を出す。messages の1つごとにページを改める。
