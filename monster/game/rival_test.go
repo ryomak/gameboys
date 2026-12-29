@@ -227,3 +227,12 @@ func TestRivalLinesFitOnOnePage(t *testing.T) {
 		}
 	}
 }
+
+func TestRivalsGiveCluesBeforeBattle(t *testing.T) {
+	for id, clue := range map[rivalID]string{
+		nagi: "風の便り", shida: "合成の記録", ruri: "星の形の水晶", champion: "話せない",
+	} {
+		talk := meetRival(t, newWalk(t), id)
+		assertContains(t, talk, "ヨミ", clue)
+	}
+}
