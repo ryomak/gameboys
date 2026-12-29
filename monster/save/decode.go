@@ -28,18 +28,22 @@ func Decode(b []byte) (Data, error) {
 	if blank(b[:headerSize]) {
 		return Data{}, ErrNoSave
 	}
-	size, current := int(order.Uint16(b[sizeAt:])), order.Uint16(b[versionAt:]) == version
-	if string(b[:versionAt]) != magic || size < headerSize || size > len(b) || current && size != Size {
+	size := int(order.Uint16(b[sizeAt:]))
+	v := order.Uint16(b[versionAt:])
+	if string(b[:versionAt]) != magic || size < headerSize || size > len(b) {
 		return Data{}, ErrBroken
 	}
 	b = b[:size]
 	if checksum(b) != order.Uint32(b[checksumAt:]) {
 		return Data{}, ErrBroken
 	}
-	if !current {
+	if v != version && v != 1 {
 		return Data{}, ErrVersion
 	}
-	d, ok := decodeBody(b[headerSize:])
+	if (v == version && size != Size) || (v == 1 && size != v1Size) {
+		return Data{}, ErrBroken
+	}
+	d, ok := decodeBody(b[headerSize:], v)
 	if !ok || !d.valid() {
 		return Data{}, ErrBroken
 	}
@@ -56,8 +60,7 @@ func blank(b []byte) bool {
 	return b[0] == 0xFF || b[0] == 0x00
 }
 
-// decodeBody は、先頭の部分を除いた、版 1 の中身を読む。
-func decodeBody(b []byte) (Data, bool) {
+func decodeBody(b []byte, v uint16) (Data, bool) {
 	r := reader{b}
 	var d Data
 	d.Position = field.Position{Map: field.MapID(r.byte()), X: int(r.byte()), Y: int(r.byte())}
@@ -82,9 +85,14 @@ func decodeBody(b []byte) (Data, bool) {
 	}
 	found, pairs := r.uint32(), int(r.uint16())
 
-	monsters := r.take(monsterSlots * monsterSize)
+	stride := v1MonsterSize
+	if v == version {
+		d.MetMentors = r.byte()
+		stride = monsterSize
+	}
+	monsters := r.take(monsterSlots * stride)
 	var ok bool
-	if d.Roster, ok = decodeRoster(monsters, party, storage); !ok {
+	if d.Roster, ok = decodeRoster(monsters, party, storage, stride); !ok {
 		return Data{}, false
 	}
 	d.Record, ok = decodeRecord(found, r.take(pairSlots*2), pairs)
@@ -92,14 +100,14 @@ func decodeBody(b []byte) (Data, bool) {
 }
 
 // decodeRoster は、手持ちの party 匹と、続く預かり所の storage 匹を読む。
-func decodeRoster(b []byte, party, storage int) (roster.Roster, bool) {
+func decodeRoster(b []byte, party, storage, stride int) (roster.Roster, bool) {
 	if party > roster.MaxParty || storage > roster.MaxStorage {
 		return roster.Roster{}, false
 	}
 	monsters := make([]battle.Monster, party+storage)
 	r := reader{b}
 	for i := range monsters {
-		m, ok := decodeMonster(r.take(monsterSize))
+		m, ok := decodeMonster(r.take(stride))
 		if !ok {
 			return roster.Roster{}, false
 		}
@@ -116,12 +124,21 @@ func decodeMonster(b []byte) (battle.Monster, bool) {
 		return battle.Monster{}, false
 	}
 	m := battle.NewMonster(s, level)
+	moves := r.take(2 * battle.MaxMoves)
+	if len(r.rest) > 0 {
+		mentor := battle.Mentor(r.byte())
+		delta := battle.Stats{MaxHP: r.signed(), Attack: r.signed(), Defense: r.signed(), Speed: r.signed()}
+		var ok bool
+		if m, ok = m.RestoreGrowth(mentor, delta); !ok {
+			return battle.Monster{}, false
+		}
+	}
 	if hp > m.Stats.MaxHP || exp >= battle.ExpToNext(level) || level == battle.MaxLevel && exp != 0 {
 		return battle.Monster{}, false
 	}
 	m.HP, m.Exp = hp, exp
-	moves, ok := decodeMoves(r.rest)
-	m.Moves = moves
+	var ok bool
+	m.Moves, ok = decodeMoves(moves)
 	return m, ok
 }
 

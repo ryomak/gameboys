@@ -10,5 +10,6 @@ func (r *reader) take(n int) []byte {
 }
 
 func (r *reader) byte() byte     { return r.take(1)[0] }
+func (r *reader) signed() int    { return int(int8(r.byte())) }
 func (r *reader) uint16() uint16 { return order.Uint16(r.take(2)) }
 func (r *reader) uint32() uint32 { return order.Uint32(r.take(4)) }

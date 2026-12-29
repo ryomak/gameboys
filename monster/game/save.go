@@ -54,8 +54,9 @@ func (g *Game) snapshot() save.Data {
 		}
 	}
 	return save.Data{
-		Rematches: rematches,
-		Roster:    g.roster, Record: g.record, Bag: g.bag, Money: g.money,
+		Rematches:  rematches,
+		MetMentors: g.metMentors,
+		Roster:     g.roster, Record: g.record, Bag: g.bag, Money: g.money,
 		Wins: save.Wins(wins), Position: g.walker.Position, Facing: g.walker.Facing,
 	}
 }
@@ -69,6 +70,7 @@ func (g *Game) restore(d save.Data) {
 	for id := nagiRematch; id < yomi; id++ {
 		g.defeated[id] = d.Rematches&(1<<(id-nagiRematch)) != 0
 	}
+	g.metMentors = d.MetMentors
 	g.partTwo = d.Wins == save.BeatChampion
 	g.walker = field.Walker{Position: d.Position, Facing: d.Facing}
 	g.scene = walkScene
