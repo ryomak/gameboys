@@ -21,6 +21,19 @@ type Picture struct {
 
 // PreviewScenes は、見た目を比べるための主な画面を返す。何度呼んでも同じ画面になる。
 func PreviewScenes() []Picture {
+	var scenes []Picture
+	for _, s := range previewScenes() {
+		scenes = append(scenes, shoot(s.name, s.game))
+	}
+	return scenes
+}
+
+type previewScene struct {
+	name string
+	game *Game
+}
+
+func previewScenes() []previewScene {
 	title, partner := New(), New()
 	partner.Update(Input{Confirm: true})
 	town, grassland := previewWalk(), previewWalk()
@@ -33,30 +46,35 @@ func PreviewScenes() []Picture {
 	status := previewWalk()
 	status.openStatus(0)
 
-	return []Picture{
-		shoot("title", title),
-		shoot("partner", partner),
-		shoot("town", town),
-		shoot("grassland", grassland),
-		shoot("battle-message", previewBattle(three, 0)),
-		shoot("battle-command", previewBattle(three, 1)),
-		shoot("battle-moves3", previewBattle(three, 2)),
-		shoot("battle-moves4", previewBattle(four, 2)),
-		shoot("status", status),
+	return []previewScene{
+		{"title", title},
+		{"partner", partner},
+		{"town", town},
+		{"grassland", grassland},
+		{"battle-message", previewBattle(three, 0)},
+		{"battle-command", previewBattle(three, 1)},
+		{"battle-moves3", previewBattle(three, 2)},
+		{"battle-moves4", previewBattle(four, 2)},
+		{"status", status},
 	}
 }
 
 // PreviewWalk は、町で d に1マス歩く画面を返す。
 // 先頭は歩く前で、そのあとに Update を1回呼ぶごとの画面が、着くまで並ぶ。
+// 進む先に入れなければ、歩いていない画面を残さないよう panic にする。
 func PreviewWalk(d field.Direction) []Picture {
 	in := [field.DirectionCount]Input{
 		field.Down: {Down: true}, field.Up: {Up: true}, field.Left: {Left: true}, field.Right: {Right: true},
 	}[d]
 	g := previewWalk()
 	g.walker.Facing = d
+	start := g.walker.Position
 	frames := []Picture{shoot("", g)}
 	for {
 		g.Update(in)
+		if g.walker.Position == start {
+			panic("preview: the way is blocked")
+		}
 		frames = append(frames, shoot("", g))
 		if g.walkLeft == 0 {
 			return frames
@@ -95,6 +113,9 @@ func PreviewArt() []Picture {
 		field.RestSign: "rest sign", field.ShopSign: "shop sign", field.StorageSign: "storage sign",
 		field.FusionSign: "fusion sign", field.Villager: "villager",
 	} {
+		if name == "" {
+			panic("preview: a tile has no name")
+		}
 		art = append(art, Picture{"tile " + name, canvas.Image{
 			Width: canvas.TileSize, Height: canvas.TileSize, Transparent: colorNone, Pix: pixels(tileDrawings[t]),
 		}})

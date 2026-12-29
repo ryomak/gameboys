@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/ryomak/gameboys/monster/battle"
+	"github.com/ryomak/gameboys/monster/field"
 	"github.com/ryomak/gameboys/monster/game"
 )
 
@@ -73,6 +74,47 @@ func TestEveryScreenIsWrittenInScreenSizeAndGBAColors(t *testing.T) {
 						t.Fatalf("%s (%d,%d): 色 %d は5bitで表せない", name, x, y, v)
 					}
 				}
+			}
+		}
+	}
+}
+
+func TestScreensDifferFromEachOther(t *testing.T) {
+	dir := t.TempDir()
+	if err := run(dir); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]string{}
+	for _, scene := range game.PreviewScenes() {
+		pix := string(readImage(t, filepath.Join(dir, scene.Name+".png")).(*image.Paletted).Pix)
+		if other, ok := seen[pix]; ok {
+			t.Errorf("%s と %s が同じ画面", scene.Name, other)
+		}
+		seen[pix] = scene.Name
+	}
+}
+
+func TestWalkSheetsShowEveryUpdateOfOneCell(t *testing.T) {
+	const frames = 5 // 歩く前と、1マス 16 画素を4画素ずつ進む4回
+	dir := t.TempDir()
+	if err := run(dir); err != nil {
+		t.Fatal(err)
+	}
+	for d, name := range [field.DirectionCount]string{
+		field.Down: "walk-down", field.Up: "walk-up", field.Left: "walk-left", field.Right: "walk-right",
+	} {
+		sheet := readImage(t, filepath.Join(dir, name+".png")).(*image.Paletted)
+		if size := sheet.Bounds().Size(); size != (image.Point{X: frames * 240, Y: 160}) {
+			t.Errorf("%s: 大きさが %v", name, size)
+			continue
+		}
+		pictures := game.PreviewWalk(field.Direction(d))
+		for i, p := range pictures {
+			if !matches(sheet, p, i*240, 0) {
+				t.Errorf("%s: %d 枚目が、その向きに歩く画面でない", name, i)
+			}
+			if i > 0 && bytes.Equal(p.Pix, pictures[i-1].Pix) {
+				t.Errorf("%s: %d 枚目が前の画面と同じ", name, i)
 			}
 		}
 	}
