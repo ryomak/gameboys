@@ -3,6 +3,8 @@
 package game
 
 import (
+	"strconv"
+
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
@@ -87,12 +89,12 @@ func PreviewMonster(s *battle.Species) Picture {
 	const margin = 4
 	g := New()
 	enemy, player := g.pictureOf(s, battle.Enemy), g.pictureOf(s, battle.Player)
-	width, height := enemy.Width+player.Width+3*margin, enemy.Height+24
+	width, height := 2*pictureSize+3*margin, pictureSize+24
 	c := canvas.New()
 	c.Clear(colorGrass)
 	font.Font.Draw(c, s.Name, margin, margin, colorOutline)
-	c.DrawImage(enemy, margin, height-enemy.Height-margin)
-	c.DrawImage(player, 2*margin+enemy.Width, height-player.Height-margin)
+	drawStanding(c, enemy, margin, height-pictureSize-margin)
+	drawStanding(c, player, 2*margin+pictureSize, height-pictureSize-margin)
 	pix := make([]uint8, 0, width*height)
 	for y := 0; y < height; y++ {
 		pix = append(pix, c.Pix[y*canvas.Width:y*canvas.Width+width]...)
@@ -109,7 +111,7 @@ func PreviewArt() []Picture {
 	} {
 		art = append(art, Picture{name, g.art.hero[d]})
 	}
-	tiles := tileDrawings()
+	terrains := newTerrains()
 	for t, name := range [field.TileCount]string{
 		field.Ground: "ground", field.Path: "path", field.Flower: "flower", field.TallGrass: "tall grass",
 		field.Tree: "tree", field.Water: "water", field.Roof: "roof", field.Wall: "wall", field.Door: "door",
@@ -120,12 +122,28 @@ func PreviewArt() []Picture {
 		if name == "" {
 			panic("preview: a tile has no name")
 		}
-		art = append(art, Picture{"tile " + name, tiles[t].image()})
+		art = append(art, terrainPictures("tile "+name, &terrains[t])...)
 	}
 	for _, s := range battle.AllSpecies() {
 		art = append(art, Picture{s.Name, *g.pictureOf(s, battle.Enemy)})
 	}
 	return art
+}
+
+// terrainPictures は、t の模様ごとの絵と、境目の絵を返す。
+func terrainPictures(name string, t *terrain) []Picture {
+	var pictures []Picture
+	for i, p := range t.decode().patterns {
+		numbered := name
+		if len(t.patterns) > 1 {
+			numbered += " " + strconv.Itoa(i+1)
+		}
+		pictures = append(pictures, Picture{numbered, canvas.Image{Width: canvas.TileSize, Height: canvas.TileSize, Pix: p}})
+	}
+	if t.edge != nil {
+		pictures = append(pictures, Picture{name + " sides", t.edge.sides.image()}, Picture{name + " corner", t.edge.corner.image()})
+	}
+	return pictures
 }
 
 // previewWalk は、最初の候補を相棒に選び、町に立った状態を返す。

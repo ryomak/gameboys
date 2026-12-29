@@ -1,112 +1,323 @@
 package game
 
-func groundDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'g': colorGrass,
-			'G': colorTuft,
-		},
-		dots: "" +
-			"gggggggggggggggg" +
-			"gggggggggggggggg" +
-			"gggGgggggggggggg" +
-			"ggggGgGggggggggg" +
-			"gggggGgggggggggg" +
-			"gggggggggggggggg" +
-			"gggggggggggggggg" +
-			"gggggggggggggggg" +
-			"gggggggggggggggg" +
-			"ggggggggggGggggg" +
-			"gggggggggggGgGgg" +
-			"ggggggggggggGggg" +
-			"gggggggggggggggg" +
-			"gggggggggggggggg" +
-			"gggggggggggggggg" +
-			"gggggggggggggggg",
+// terrainColors は、草、道、水、草むら、花の絵の色。使い方は monster/docs/terrain-art.md にある。
+func terrainColors() *symbolColors {
+	return &symbolColors{
+		'K': colorMeadowLine,
+		'D': colorMeadowDark,
+		'g': colorMeadowMid,
+		'h': colorMeadowLight,
+		'i': colorMeadowShine,
+		'P': colorSandLine,
+		'Q': colorSandDark,
+		'p': colorSandMid,
+		'q': colorSandLight,
+		'r': colorSandShine,
+		'W': colorBlueDark,
+		'w': colorBlueMid,
+		'v': colorBlueLight,
+		'u': colorBlueShine,
+		'b': colorPinkMid,
+		'c': colorPinkLight,
+		'y': colorYellowLight,
+		'Z': colorCreamDark,
+		'Y': colorCreamShine,
 	}
 }
 
-func pathDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'p': colorPath,
-			'P': colorPebble,
+func grassPatterns() []drawing {
+	return []drawing{
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"ggggggggggggghgg" +
+				"ggghggghgggghggg" +
+				"ggggDgDggggggggg" +
+				"gggggDgggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"ggggggggggghgggg" +
+				"gggggggggggDgggg" +
+				"gggggggggggggggg" +
+				"gggggggghhgggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg",
 		},
-		dots: "" +
-			"pppppppppppppppp" +
-			"pppppppppppppppp" +
-			"ppPPpppppppppppp" +
-			"pppppppppppppppp" +
-			"pppppppppppPpppp" +
-			"pppppppppppppppp" +
-			"pppppppppppppppp" +
-			"pppppPpppppppppp" +
-			"pppppppppppppppp" +
-			"pppppppppppppPPp" +
-			"pppppppppppppppp" +
-			"pppppppppppppppp" +
-			"pppPpppppppppppp" +
-			"ppppppppPPpppppp" +
-			"pppppppppppppppp" +
-			"pppppppppppppppp",
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggghhgg" +
+				"gggghggggggggggg" +
+				"ggggDggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggDgghggg" +
+				"ggggggggggDgDggg" +
+				"ggggggggggDDgggg" +
+				"ggghgggggggggggg" +
+				"gghggggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg",
+		},
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"ggggggggghggghgg" +
+				"ggggggggggDgDggg" +
+				"gggggggggggDgggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"ggDgghgggggggggg" +
+				"gggDgDgggggggggg" +
+				"gggDDggggggggggg" +
+				"gggggggggghhgggg" +
+				"gggggggggggggggg" +
+				"gggggghgggggghgg" +
+				"ggggghgggggggDgg" +
+				"gggggggggggggggg",
+		},
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggghggggggggg" +
+				"ggggghgggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggghhgggggggg" +
+				"gggggggggggggggg" +
+				"ggggggggggggghgg" +
+				"gggggggggggghggg" +
+				"gggggggggggggggg" +
+				"ggghgggggggggggg" +
+				"gggDgggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg" +
+				"gggggggggggggggg",
+		},
+	}
+}
+
+func pathPatterns() []drawing {
+	return []drawing{
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppqqqpppppppppp" +
+				"pppppppppprQpppp" +
+				"ppppppppppQQpppp" +
+				"pppppppppppppppp" +
+				"pppppppQpppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppQQppppqqppp" +
+				"ppppppppppppqppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp",
+		},
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppqqppp" +
+				"ppppQQpppppppppp" +
+				"pppppppppppppppp" +
+				"ppppppqppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppprqpppp" +
+				"ppppppppprpQQppp" +
+				"pppppqqqppQQpppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp",
+		},
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"ppppppppppQppppp" +
+				"pppppprqpppppppp" +
+				"ppppprpQQpppqqpp" +
+				"ppppppQQpppppppp" +
+				"pppppppppppppppp" +
+				"ppppppppppprQppp" +
+				"pppppppppppQQppp" +
+				"pppppqqppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp" +
+				"pppppppppppppppp",
+		},
+	}
+}
+
+func waterPatterns() []drawing {
+	return []drawing{
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwvvvwwwwwwwww" +
+				"wwvvwuwvvwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwWWww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwvvvwww" +
+				"wwwWWWwwwvwwwvww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww",
+		},
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwWWwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwvuuvwwww" +
+				"wwwwwwwvwwwwvwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwvvvwwwwwwwwww" +
+				"wwvwwwvwwwWWWWww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww",
+		},
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwWWWwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwvvuvvwwwwww" +
+				"wwwwvwwwwwvwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwWWwwwwwwwvvww" +
+				"wwwwwwwwwwwwwwww" +
+				"wwwwwwwwwwwwwwww",
+		},
+	}
+}
+
+func tallGrassPatterns() []drawing {
+	return []drawing{
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"hDKhKDhhhDKhKDhh" +
+				"DKDhDKDhDKDhDKDh" +
+				"KhDhDDKDKhDhDDKD" +
+				"KhDhDhDKKhDhDhDK" +
+				"KDhhhDKhKDhhhDKh" +
+				"DKhhhKDhDKhhhKDh" +
+				"DDhDDhDhDDhDDhDh" +
+				"DhDKKhDhDhDKKhDh" +
+				"hDKhKDhhhDKhKDhh" +
+				"hKDhDKhhhKDhDKhh" +
+				"DhDhDDhDDhDhDDhD" +
+				"KhDhDhDKKhDhDhDK" +
+				"KDhhhDKhKDhhhDKh" +
+				"DKhhhKDhDKhhhKDh" +
+				"DDhDDhDhDDhDDhDh" +
+				"DhDKKhDhDhDKKhDh",
+		},
+		{
+			width: 16, height: 16,
+			colors: terrainColors(),
+			dots: "" +
+				"hDKhKDhhhDKhKDhh" +
+				"DKDiDKDhDKDhDKDh" +
+				"KhDiDDKDKKDKDDKD" +
+				"KhDhDhDKKKKKDhDK" +
+				"KDhhhDKhKDhhhDKh" +
+				"DKhhhKDhDKhhhKDh" +
+				"DDhDDhDhDDhDDhDh" +
+				"DhDKKhDhDhDKKhDh" +
+				"hDKhKDhhhDKhKDhh" +
+				"hKDhDKhhhKDiDKhh" +
+				"DhDhDDhDDhDiDDhD" +
+				"KhDhDhDKKhDhDhDK" +
+				"KDhhhDKhKDhhhDKh" +
+				"DKhhhKDhDKhhhKDh" +
+				"DDhDDhDhDDhDDhDh" +
+				"DhDKKhDhDhDKKhDh",
+		},
 	}
 }
 
 func flowerDrawing() drawing {
 	return drawing{
 		width: 16, height: 16,
-		colors: &symbolColors{
-			'g': colorGrass,
-			'G': colorTuft,
-			'f': colorPetal,
-			'y': colorHat,
-		},
+		colors: terrainColors(),
 		dots: "" +
-			"gggggggggggggggg" +
-			"gggffggggggggggg" +
-			"ggfyyfgggggggggg" +
-			"ggfyyfgggggggggg" +
-			"gggffggggggggggg" +
-			"gggGgggggggffggg" +
-			"gggGGgggggfyyfgg" +
-			"gggGggggggfyyfgg" +
-			"gggggggggggffggg" +
-			"ggggggggggggGggg" +
-			"gggggffggggGGggg" +
-			"ggggfyyfggggGggg" +
-			"ggggfyyfgggggggg" +
-			"gggggffggggggggg" +
-			"gggggGgggggggggg" +
-			"gggggGGggggggggg",
-	}
-}
-
-func tallGrassDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'g': colorGrass,
-			'G': colorTuft,
-		},
-		dots: "" +
-			"gggGggggggggGggg" +
-			"gGgGgGgggGggGggG" +
-			"gGGGgGgggGGgGgGG" +
-			"ggGGGGggggGGGGGg" +
-			"GgGGGgGgGgGGGGgg" +
-			"GGgGGGGgGGgGGgGG" +
-			"gGGGGGgggGGGGGGg" +
-			"ggGGGggggggGGGgg" +
-			"ggggGgggggggGggg" +
-			"gGggGgGgggGgGgGg" +
-			"gGGgGGGgggGGGgGg" +
-			"ggGGGGggGgGGGGgg" +
-			"GgGGGGgGGGgGGGgG" +
-			"GGgGGgGGgGGGGgGG" +
-			"gGGGGGGgggGGGGGg" +
-			"ggGGGGggggggGGgg",
+			"................" +
+			"...cc..........." +
+			"..cyyc.........." +
+			"..cyyb.........." +
+			"...bb......YY..." +
+			"...DD.....YyyY.." +
+			"..D.D.....YyyZ.." +
+			"...........ZZ..." +
+			"...........DD..." +
+			"......cc..D.D..." +
+			".....cyyc......." +
+			".....cyyb......." +
+			"......bb........" +
+			"......DD........" +
+			".....D.D........" +
+			"................",
 	}
 }
 
@@ -118,51 +329,25 @@ func treeDrawing() drawing {
 			'G': colorTuft,
 			't': colorTrunk,
 			'k': colorOutline,
+			'D': colorMeadowDark,
 		},
 		dots: "" +
-			"gggggkkkkkkggggg" +
-			"gggkkGGGGGGkkggg" +
-			"ggkGGGgGGGGGGkgg" +
-			"gkGGgggGGGGGGGkg" +
-			"gkGGGgGGGGgGGGkg" +
+			".....kkkkkk....." +
+			"...kkGGGGGGkk..." +
+			"..kGGGgGGGGGGk.." +
+			".kGGgggGGGGGGGk." +
+			".kGGGgGGGGgGGGk." +
 			"kGGGGGGGGgggGGGk" +
 			"kGGgGGGGGGgGGGGk" +
 			"kGgggGGGGGGGGGGk" +
 			"kGGgGGGGGGGGgGGk" +
-			"gkGGGGGgGGGgggkg" +
-			"gkkGGGgggGGGgkkg" +
-			"ggkkkGGgGGGkkkgg" +
-			"ggGGkkkttkkkGGgg" +
-			"ggGGGGkttkGGGGgg" +
-			"gggGGkttttkGGggg" +
-			"gggggkkkkkkggggg",
-	}
-}
-
-func waterDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'w': colorWater,
-			'W': colorWave,
-		},
-		dots: "" +
-			"wwwwwwwwwwwwwwww" +
-			"wwwwwwwwwwwwwwww" +
-			"wwwWWWwwwwwwwwww" +
-			"wwWwwwWwwwwwwwww" +
-			"wwwwwwwwwwwwwwww" +
-			"wwwwwwwwwwwwwwww" +
-			"wwwwwwwwwwWWWwww" +
-			"wwwwwwwwwWwwwWww" +
-			"wwwwwwwwwwwwwwww" +
-			"wwwwwwwwwwwwwwww" +
-			"wwwwWWWwwwwwwwww" +
-			"wwwWwwwWwwwwwwww" +
-			"wwwwwwwwwwwwwwww" +
-			"wwwwwwwwwwwwwwww" +
-			"wwwwwwwwwwwwWWww" +
-			"wwwwwwwwwwwWwwWw",
+			".kGGGGGgGGGgggk." +
+			".kkGGGgggGGGgkk." +
+			"..kkkGGgGGGkkk.." +
+			"..DDkkkttkkkDD.." +
+			"..DDDDkttkDDDD.." +
+			"...DDkttttkDD..." +
+			".....kkkkkk.....",
 	}
 }
 
