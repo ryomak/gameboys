@@ -2,7 +2,9 @@
 
 ![町の全施設](images/after/town.png)
 
-[原画](../game/building_art.go)は横4マス、縦3マスの64×48画素。屋根から土台までを1枚で描く。左上を (0, 0) として、扉は (1, 2)、看板は (2, 2) のマスに置く。[町の地図](../field/maps.go)にある看板の種類で屋根と印を選び、起動時に看板から左に2マス、上に2マスの位置を起点に12枚に分ける。
+[原画](../game/building_art.go)は横4マス、縦3マスの64×48画素。屋根から土台までを1枚で描く。[町の地図](../field/maps.go)にある看板の種類で屋根と印を選ぶ。
+
+## 施設ごとの配色
 
 | 施設 | 屋根 | 看板 | 屋根の色番号 | 1軒の色数 |
 |---|---|---|---|---|
@@ -18,3 +20,14 @@
 | 扉の前 | 看板の前 |
 |---|---|
 | ![休み所の扉の前](images/after/door.png) | ![休み所の看板の前](images/after/sign.png) |
+
+## 建物を足すとき
+
+1. [`field/map.go`](../field/map.go) に看板の `Tile` を足し、`tileOf` で地図の看板文字に対応付ける。休み所は `R` で `RestSign` を返す。道に隣接する看板を境目のテストでも判定できるように、[`game/terrain_test.go`](../game/terrain_test.go) の `joins` で `field.RestSign` など既存の看板と同じ `case`（`return true`）に新しい `Tile` を加える
+2. [`game/building_art.go`](../game/building_art.go) の `houseStyleFor` にその `Tile` の分岐を加える。`case field.RestSign:` では赤い屋根とハートの印を次のように指定する
+   - `roof` に[共通パレット](../game/art.go)の基準色 `colorRedLine`（37）を指定する。`houseStyle.draw` は基準の番号に1、2、3、4を足した色を順に暗部、中間、明部、つやに使う。休み所では[配色表](#施設ごとの配色)の38〜41になる
+   - `mark` に横11文字×9行の印を、各行を改行なしでつないで指定する。`m` は屋根の暗部（`roof + 1`、休み所は38）、`W` はクリーム色の明部（`colorCreamLight`、50）。休み所では `W` の地に `m` でハートを描く
+3. [`field/maps.go`](../field/maps.go) の `Town` の `rows` に横4マス×縦3マスを確保する。建物の左上を (0, 0) として、(1, 2) に扉、(2, 2) に看板を置く。休み所は上から `^^^^`、`^^^^`、`#DR#` の3行で、町の座標では扉 `D` が (9, 4)、看板 `R` が (10, 4) にある
+4. 扉と看板のどちらを調べても同じ施設を使えるように、`Town` の `spots` に両方の座標を同じ `Spot` で登録する。休み所は `{9, 4, RestHouse}` と `{10, 4, RestHouse}` の2件を入れる
+
+起動時に [`newMapTiles`](../game/terrain.go) の `field.Town` 分岐が町のマスを調べ、`houseStyleFor` が看板に対応する絵を返すと、その座標で [`placeHouse`](../game/building_art.go) を呼ぶ。休み所では看板 (10, 4) から左に2マス、上に2マス戻った (8, 2) が原画の左上になる。`placeHouse` は原画を16×16画素ずつに分け、(8, 2) から (11, 4) までの12マスに描く。
