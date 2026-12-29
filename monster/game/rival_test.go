@@ -33,8 +33,8 @@ func meetRival(t *testing.T, g *Game, id rivalID) string {
 
 func strongest() battle.Monster { return battle.NewMonster(&battle.Hidaneko, battle.MaxLevel) }
 
-// winRival は、1つ目の技だけで勝ち、戦闘の間の文章を返す。
-func winRival(t *testing.T, g *Game) string {
+// fightRival は、1つ目の技を選び続けて決着まで進め、戦闘の間の文章を返す。
+func fightRival(t *testing.T, g *Game) string {
 	t.Helper()
 	all := read(t, g)
 	for n := 0; g.scene == battleScene; n++ {
@@ -58,7 +58,7 @@ func TestRivalTalksThenSendsEveryMonsterUntilDefeated(t *testing.T) {
 		if g.scene != battleScene {
 			t.Fatalf("%s: no battle after the talk", r.name)
 		}
-		got := winRival(t, g)
+		got := fightRival(t, g)
 		at, levels := 0, 0
 		for i, m := range r.team {
 			verb := "が前に出た！"
@@ -202,7 +202,7 @@ func TestTheWayOnOpensOnlyAfterDefeatingTheRivalOfTheArea(t *testing.T) {
 		}
 
 		meetRival(t, g, tt.id)
-		winRival(t, g)
+		fightRival(t, g)
 		hear(t, g)
 		g.walker.Position = tt.gate
 		hold(t, g, tt.out)

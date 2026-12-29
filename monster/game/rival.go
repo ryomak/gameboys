@@ -15,7 +15,7 @@ const (
 	nagi
 	shida
 	ruri
-	champion // 3人のライバルに勝つと挑める。勝つとエンディングになる
+	champion // ここより前の全員に勝つと挑める。勝つとエンディングになる
 	rivalCount
 )
 
@@ -138,7 +138,7 @@ func (g *Game) blocked(to field.MapID) bool {
 // undefeated は、まだ勝っていないライバルの名前を返す。王者は含まない。
 func (g *Game) undefeated() []string {
 	var names []string
-	for _, id := range [...]rivalID{nagi, shida, ruri} {
+	for id := nagi; id < champion; id++ {
 		if !g.defeated[id] {
 			names = append(names, rivals[id].name)
 		}

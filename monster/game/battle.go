@@ -116,9 +116,14 @@ func partyPrompt(c choice) string {
 
 const horizon = 40
 
-func drawBattlefield(c *canvas.Canvas) {
+// drawMeadow は、空と草原の背景を画面いっぱいに描く。
+func drawMeadow(c *canvas.Canvas) {
 	c.FillRect(0, 0, canvas.Width, horizon, colorSky)
 	c.FillRect(0, horizon, canvas.Width, canvas.Height-horizon, colorGrass)
+}
+
+func drawBattlefield(c *canvas.Canvas) {
+	drawMeadow(c)
 	drawPatch(c, battle.Enemy)
 	drawPatch(c, battle.Player)
 }

@@ -695,7 +695,7 @@ TinyGo 0.39.0 の `gameboy-advance` で使えるスタックは、実質 1KB し
 ### ライバルを足すとき
 
 1. `field/map.go` に人の絵の `Tile` と、`Spot` を足す。`field/maps.go` に置き、絵を `game/field_art.go` に書く
-2. `game/rival.go` の `rivalID` と `rivals` に足す。名前は、戦闘の文章が1ページに収まるよう2文字にする
+2. `game/rival.go` の `rivalID` と `rivals` に足す。`rivalID` では `champion` より前に置く。前にいる全員に勝つことが、王者の間に入る条件になる。名前は、戦闘の文章が1ページに収まるよう2文字にする
 3. `game/town.go` の `examine` から `talkTo` を呼ぶ。先へ進む条件にするなら、`blocked` に足す
 
 描画と表示の仕様は [`docs/mode4-work-buffer.md`](../../docs/mode4-work-buffer.md) にある。

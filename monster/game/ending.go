@@ -81,8 +81,7 @@ func (g *Game) journey() []string {
 // drawCompanions は、手持ちの全員と主人公が草原に並んだ絵を、画面いっぱいに描く。
 func (g *Game) drawCompanions(c *canvas.Canvas) {
 	const gap, top, heroY = 8, 32, 82
-	c.FillRect(0, 0, canvas.Width, horizon, colorSky)
-	c.FillRect(0, horizon, canvas.Width, canvas.Height-horizon, colorGrass)
+	drawMeadow(c)
 	count := len(g.roster.Party)
 	x := (canvas.Width - count*monsterSize - (count-1)*gap) / 2
 	for _, m := range g.roster.Party {

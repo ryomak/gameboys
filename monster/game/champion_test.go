@@ -62,7 +62,7 @@ func TestTheHallOpensOnlyAfterDefeatingAllThreeRivals(t *testing.T) {
 func TestDefeatingTheChampionShowsTheEndingAndReturnsToTheTitle(t *testing.T) {
 	g := newChallenger(t)
 	meetRival(t, g, champion)
-	assertContains(t, winRival(t, g), rivals[champion].name+"に勝った！")
+	assertContains(t, fightRival(t, g), rivals[champion].name+"に勝った！")
 	hear(t, g)
 	if g.scene != endingScene {
 		t.Fatalf("scene %d after defeating the champion, want the ending", g.scene)
@@ -99,7 +99,7 @@ func TestANewGameAfterTheEndingKeepsNothing(t *testing.T) {
 	g.record = g.record.Try(&battle.Hidaneko, &battle.Kasagaeru)
 	g.money, g.bag[battle.HealBerry] = 5000, 50
 	meetRival(t, g, champion)
-	winRival(t, g)
+	fightRival(t, g)
 	hear(t, g)
 	for g.scene == endingScene {
 		play(t, g, pressA, release)
@@ -122,7 +122,7 @@ func TestLosingToTheChampionRestsInTownAndAllowsARematch(t *testing.T) {
 	weak.HP = 1
 	g.roster = roster.Roster{Party: []battle.Monster{weak}}
 	meetRival(t, g, champion)
-	got := winRival(t, g)
+	got := fightRival(t, g)
 	assertContains(t, got, "町に戻って")
 	m := g.roster.Party[0]
 	if g.scene != walkScene || g.walker != field.Start() || m.HP != m.Stats.MaxHP {
