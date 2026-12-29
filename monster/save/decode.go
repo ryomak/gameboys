@@ -130,7 +130,7 @@ func decodeMoves(b []byte) ([]battle.Move, bool) {
 	attacks, ended := false, false
 	for r := (reader{b}); len(r.rest) > 0; {
 		owner, slot := r.byte(), r.byte()
-		if owner == noSpecies && slot == 0 {
+		if owner == noSpecies && slot == emptySlot {
 			ended = true
 			continue
 		}
@@ -145,24 +145,19 @@ func decodeMoves(b []byte) ([]battle.Move, bool) {
 }
 
 // decodeRecord は、見つけた種類の印と、試した合成の count 組から、記録を作り直す。
+// 生まれた種類が見つけた種類になければ、断らずに足す。合成の規則を変えたあとも、前のセーブを読めるようにするため。
 // fusion.Record.Try で1組ずつ足すと、300組で2秒以上かかるので、確かめてからまとめて渡す。
 func decodeRecord(found uint32, b []byte, count int) (fusion.Record, bool) {
 	if found>>len(species) != 0 || count > pairSlots {
 		return fusion.Record{}, false
-	}
-	var seen []*battle.Species
-	for id, s := range species {
-		if found&(1<<id) != 0 {
-			seen = append(seen, s)
-		}
 	}
 	pairs := make([]fusion.Pair, count)
 	var tried [len(species)]uint32 // 親の番号ごとの、試した相手の印
 	r := reader{b}
 	for i := range pairs {
 		first, second := r.byte(), r.byte()
-		a, ok1 := speciesOf(first)
-		b, ok2 := speciesOf(second)
+		parentA, ok1 := speciesOf(first)
+		parentB, ok2 := speciesOf(second)
 		if !ok1 || !ok2 || tried[first]&(1<<second) != 0 {
 			return fusion.Record{}, false
 		}
@@ -172,7 +167,14 @@ func decodeRecord(found uint32, b []byte, count int) (fusion.Record, bool) {
 		}
 		tried[first] |= 1 << second
 		tried[second] |= 1 << first
-		pairs[i] = fusion.Pair{A: a, B: b}
+		pairs[i] = fusion.Pair{A: parentA, B: parentB}
+		found |= 1 << speciesID(fusion.Result(parentA, parentB))
+	}
+	var seen []*battle.Species
+	for id, s := range species {
+		if found&(1<<id) != 0 {
+			seen = append(seen, s)
+		}
 	}
 	return fusion.RestoreRecord(seen, pairs), true
 }

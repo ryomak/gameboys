@@ -277,6 +277,32 @@ func TestImpossibleValuesAreBrokenEvenWithAValidChecksum(t *testing.T) {
 	}
 }
 
+func TestMoveOfNoSpeciesIsNotSilentlyDropped(t *testing.T) {
+	d := start()
+	m := &d.Roster.Party[0]
+	m.Moves = append(append([]battle.Move(nil), m.Moves...), battle.Move{Name: "だれのでもない技", Power: 1})
+	if _, err := save.Decode(save.Encode(d)); !errors.Is(err, save.ErrBroken) {
+		t.Errorf("err = %v, want ErrBroken", err)
+	}
+}
+
+// 合成の規則を変えると、前のセーブでは、試した合成から生まれる種類がまだ見つかっていないことがある。
+func TestChildOfATriedPairIsFoundEvenIfTheSaveLacksIt(t *testing.T) {
+	want := start()
+	want.Record = fusion.Record{}.Try(&battle.Hidaneko, &battle.Shizukurage)
+	b := save.Encode(want)
+	binary.LittleEndian.PutUint32(b[foundAt:], 0b11) // 親の2種だけ
+	reseal(b)
+	got, err := save.Decode(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.Record.Found(&battle.Yugedanuki) {
+		t.Error("the child of the tried pair is not found")
+	}
+	assertSame(t, got, want)
+}
+
 func TestOtherVersionIsNotCalledBroken(t *testing.T) {
 	for name, size := range map[string]int{"same size": save.Size, "shorter": 100, "longer": 5000} {
 		t.Run(name, func(t *testing.T) {

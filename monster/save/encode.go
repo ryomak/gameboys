@@ -80,7 +80,7 @@ func appendMonster(b []byte, m battle.Monster) []byte {
 	b = order.AppendUint16(b, uint16(m.HP))
 	b = order.AppendUint16(b, uint16(m.Exp))
 	for i := 0; i < battle.MaxMoves; i++ {
-		owner, slot := byte(noSpecies), byte(0)
+		owner, slot := byte(noSpecies), byte(emptySlot)
 		if i < len(m.Moves) {
 			owner, slot = moveID(m.Species, m.Moves[i])
 		}

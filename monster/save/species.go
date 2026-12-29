@@ -36,15 +36,15 @@ const firstLesson = 8
 // moveID は、s が覚えている m の番号を返す。
 // たいていは s 自身の技なので、先に調べる。ほかの種類の技は、合成で受け継いだもの。
 func moveID(s *battle.Species, m battle.Move) (owner, slot byte) {
-	if slot, ok := slotIn(s, m); ok {
-		return speciesID(s), slot
+	if own, ok := slotIn(s, m); ok {
+		return speciesID(s), own
 	}
-	for id, s := range species {
-		if slot, ok := slotIn(s, m); ok {
-			return byte(id), slot
+	for id, other := range species {
+		if inherited, ok := slotIn(other, m); ok {
+			return byte(id), inherited
 		}
 	}
-	return noSpecies, 0
+	return noSpecies, noSlot
 }
 
 func slotIn(s *battle.Species, m battle.Move) (byte, bool) {
@@ -61,8 +61,14 @@ func slotIn(s *battle.Species, m battle.Move) (byte, bool) {
 	return 0, false
 }
 
-// noSpecies は、どの種類でもない番号。復元で断られる。
-const noSpecies = 0xFF
+const (
+	// noSpecies は、どの種類でもない番号。
+	noSpecies = 0xFF
+	// 技の空きは noSpecies と emptySlot で表す。番号のない技は、黙って空きにせず
+	// 復元で断られるよう、noSpecies と noSlot にする。
+	emptySlot = 0
+	noSlot    = 0xFF
+)
 
 func moveOf(owner, slot byte) (battle.Move, bool) {
 	s, ok := speciesOf(owner)
