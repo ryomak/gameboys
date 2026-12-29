@@ -105,7 +105,7 @@ func PreviewMonster(s *battle.Species) Picture {
 // PreviewArt は、ゲームが使うすべての絵を返す。モンスターは相手の側の絵を返す。
 func PreviewArt() []Picture {
 	g := New()
-	art := []Picture{{"title", g.title}}
+	var art []Picture
 	for d, name := range [field.DirectionCount]string{
 		field.Down: "hero down", field.Up: "hero up", field.Left: "hero left", field.Right: "hero right",
 	} {
@@ -138,7 +138,7 @@ func PreviewArt() []Picture {
 		}
 	}
 	for _, s := range battle.AllSpecies() {
-		art = append(art, Picture{s.Name, *g.pictureOf(s, battle.Enemy)})
+		art = append(art, Picture{s.Name, g.drawingOf(s).image()})
 	}
 	return art
 }
