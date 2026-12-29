@@ -12,14 +12,12 @@ type fieldArt struct {
 	hero       [field.DirectionCount]canvas.Image
 	steps      [field.DirectionCount][2]canvas.Image
 	endingHero canvas.Image
-	villager   canvas.Image
 	behind     canvas.Image // 木の奥にいる主人公を描くたびに使い回す
 }
 
 func newFieldArt() *fieldArt {
 	art := &fieldArt{trees: newTrees()}
-	art.villager = villagerDrawing().image()
-	art.maps = newMapTiles(&art.trees, &art.villager)
+	art.maps = newMapTiles(&art.trees)
 	art.initHero()
 	art.behind = art.hero[field.Down]
 	art.behind.Pix = make([]uint8, len(art.behind.Pix))
@@ -48,13 +46,6 @@ func newTerrains() [field.TileCount]terrain {
 		}},
 		field.Tree:                 {patterns: grassPatterns()[:1]}, // 木の重なりとの組み合わせで絵が増え、EWRAM と起動時間を使うので、1種類に絞る
 		field.Water:                {patterns: waterPatterns(), edge: &edge{sides: waterSides(), corner: waterCorner(), meets: grassy}},
-		field.Roof:                 {patterns: []drawing{roofDrawing()}},
-		field.Wall:                 {patterns: []drawing{wallDrawing()}},
-		field.Door:                 {patterns: []drawing{doorDrawing()}},
-		field.RestSign:             {patterns: []drawing{restSignDrawing()}},
-		field.ShopSign:             {patterns: []drawing{shopSignDrawing()}},
-		field.StorageSign:          {patterns: []drawing{storageSignDrawing()}},
-		field.FusionSign:           {patterns: []drawing{fusionSignDrawing()}},
 		field.Villager:             {patterns: grassPatterns()},
 		field.ForestFloor:          {patterns: []drawing{forestFloorDrawing()}},
 		field.Fern:                 {patterns: []drawing{fernDrawing()}},
@@ -67,7 +58,7 @@ func newTerrains() [field.TileCount]terrain {
 		field.CaveWall:             {patterns: []drawing{caveWallDrawing()}},
 		field.Stalagmite:           {patterns: []drawing{stalagmiteDrawing()}},
 		field.Crystal:              {patterns: []drawing{crystalDrawing()}},
-		field.GrasslandRivalFigure: {patterns: grassPatterns(), object: grasslandRivalFigureDrawing()},
+		field.GrasslandRivalFigure: {patterns: grassPatterns()},
 		field.ForestRivalFigure:    {patterns: []drawing{forestRivalFigureDrawing()}},
 		field.CaveRivalFigure:      {patterns: []drawing{caveRivalFigureDrawing()}},
 		field.HallFloor:            {patterns: []drawing{hallFloorDrawing()}},

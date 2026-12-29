@@ -61,7 +61,7 @@ func TestHeroStandsBehindTheTreeToTheSouthAndInFrontOfTheTreeToTheNorth(t *testi
 					t.Errorf("map %d (%d, %d): the leaves of the tree to the south hide only %d of the lower %d pixels", id, x, y, all[1]-shown[1], all[1])
 				case shown[0] == 0:
 					t.Errorf("map %d (%d, %d): the hero cannot be seen", id, x, y)
-				case !south && m.At(x, y+1) != field.Villager && m.At(x-1, y+1) != field.Tree && m.At(x+1, y+1) != field.Tree && shown != all:
+				case !south && !standingPerson(m.At(x, y+1)) && m.At(x-1, y+1) != field.Tree && m.At(x+1, y+1) != field.Tree && shown != all:
 					t.Errorf("map %d (%d, %d): something hides the hero, though no tree is nearer", id, x, y)
 				}
 			}
@@ -105,9 +105,9 @@ func TestLeavesHideTheHeroBetweenCells(t *testing.T) {
 				}
 				tile := tiles.at(px/size, py/size)
 				want := uint8(tile[(py%size)*size/4+px%size/4] >> (px % 4 * 8))
-				for _, v := range tiles.villagers {
+				for _, v := range tiles.people {
 					vx, vy := px-v.X*size, py-(v.Y-1)*size
-					if v.Y*size > heroY && vx >= 0 && vx < size && vy >= 0 && vy < 2*size && g.art.villager.Pix[vy*size+vx] != colorNone {
+					if v.Y*size > heroY && vx >= 0 && vx < size && vy >= 0 && vy < 2*size && tiles.person.Pix[vy*size+vx] != colorNone {
 						hero = colorNone
 					}
 				}

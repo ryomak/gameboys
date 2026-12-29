@@ -131,8 +131,18 @@ func PreviewArt() []Picture {
 		if name == "" {
 			panic("preview: a tile has no name")
 		}
+		if field.Tile(t) == field.GrasslandRivalFigure {
+			art = append(art, Picture{name, g.art.maps[field.Grassland].person})
+			continue
+		}
 		if field.Tile(t) == field.Villager {
-			art = append(art, Picture{name, g.art.villager})
+			art = append(art, Picture{name, g.art.maps[field.Town].person})
+			continue
+		}
+		if style, ok := houseStyleFor(field.Tile(t)); ok {
+			pix := make([]uint8, housePixels)
+			style.draw(pix)
+			art = append(art, Picture{"house " + name, canvas.Image{Width: houseWidth, Height: houseHeight, Pix: pix}})
 			continue
 		}
 		if field.Tile(t) == field.Tree {

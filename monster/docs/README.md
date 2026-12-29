@@ -4,6 +4,8 @@
 
 相棒を1匹選び、草原、森、洞窟で野生のモンスターと戦い、捕まえて手持ちを増やす。町では2匹を合成し、新しい1匹を生み出せる。3つのエリアの奥で待つライバルに勝ちながら先へ進み、最後に王者に勝つとエンディングになる。遊んだ記録は [`playtest.md`](playtest.md) にある。
 
+[絵の変更前後と計測結果](art-comparison.md)に、画面と絵の基準をまとめた。
+
 ## いまの画面と操作
 
 ### タイトル
@@ -21,7 +23,7 @@
 
 ### 町、草原、森、洞窟、王者の間
 
-マス目のマップを上から見て歩く。1マスは 16x16 画素で、画面には 15x10 マスが映る。[主人公と町の人](people-art.md)は 16x32 画素で、足元のマスより1マス上まで描く。
+マス目のマップを上から見て歩く。1マスは 16x16 画素で、画面には 15x10 マスが映る。[主人公、町の人、草原のライバル](people-art.md)は 16x32 画素で、足元のマスより1マス上まで描く。
 
 - 十字キーを押すと、その方向に1マス進む。押し続けると歩き続ける。短く押しても、必ず1マス進み終える
 - 木の葉は、根元のマスの左右と1つ北にはみ出す。木の奥に立つと葉に隠れ、手前に立つと木の前に出る。入れないのは根元のマスだけ
@@ -43,14 +45,14 @@
 
 ### 町の施設
 
-看板か扉の前で上を向き、A を押す。家の中には入らない。B で1つ前に戻る。
+[建物](building-art.md)は横4マス、縦3マス。看板か扉の前で上を向き、A を押す。家の中には入らない。B で1つ前に戻る。
 
-| 看板 | 施設 | できること |
+| 看板と屋根 | 施設 | できること |
 |---|---|---|
-| ハート | 休み所 | 手持ち全員の HP を満タンにし、ひんしも治す。お金はかからない |
-| コイン | 道具屋 | 道具を 1、5、10 個のどれかで買う。[値段](#お金) |
-| 足あと | 預かり所 | モンスターを預ける、引き取る、入れ替える |
-| 星 | 合成所 | 2匹を選び、[合成](#合成)する |
+| ハート・赤 | 休み所 | 手持ち全員の HP を満タンにし、ひんしも治す。お金はかからない |
+| コイン・黄 | 道具屋 | 道具を 1、5、10 個のどれかで買う。[値段](#お金) |
+| 足あと・青 | 預かり所 | モンスターを預ける、引き取る、入れ替える |
+| 星・紫 | 合成所 | 2匹を選び、[合成](#合成)する |
 
 - 状態の異常は戦闘が終わると治るので、休み所に着いた時点では残っていない
 - お金が足りないときと、買うと 99 個を超えるときは、1個も買わない
@@ -725,9 +727,16 @@ TinyGo 0.39.0 の `gameboy-advance` で使えるスタックは、実質 1KB し
 
 ### ライバルを足すとき
 
-1. `field/map.go` に人の絵の `Tile` と、`Spot` を足す。`field/maps.go` に置き、絵を `game/people_art.go` に書いて、`game/field_art.go` の `newTerrains` に足す。草の上に立つ人なら `grassy` にも足す
-2. `game/rival.go` の `rivalID` と `rivals` に足す。`rivalID` では `champion` より前に置く。前にいる全員に勝つことが、王者の間に入る条件になる。名前は、戦闘の文章が1ページに収まるよう2文字にする
-3. `game/town.go` の `examine` から `talkTo` を呼ぶ。先へ進む条件にするなら、`blocked` に足す
+森のライバルのように1マスに収める場合は、手順2〜4の代わりに、[`game/people_art.go`](../game/people_art.go) に16×16画素の原画を用意し、[`game/field_art.go`](../game/field_art.go) の `newTerrains` に `field.ForestRivalFigure: {patterns: []drawing{forestRivalFigureDrawing()}}` のように直接登録する。
+
+草原のナギのように[16×32画素の立ち絵](people-art.md)を使うときは、足元の地形と人物の原画を別々に登録する。現在はマップごとに `mapTiles.person` が1枚だけあり、同じマップで `standingPerson` に該当する全員が1種類の立ち絵を共有する。
+
+1. [`field/map.go`](../field/map.go) に人物の `Tile` と会話用の `Spot` を足し、`tileOf` で地図の文字を `Tile` に対応付ける。ナギは `1` が `GrasslandRivalFigure` に対応する。[`field/maps.go`](../field/maps.go) の `Grassland` では、`rows` の (27, 11) に `1` を置き、`spots` に `{27, 11, GrasslandRival}` を登録する
+2. [`game/field_art.go`](../game/field_art.go) の `newTerrains` に足元の地形を登録する。草の上に立つナギは `field.GrasslandRivalFigure: {patterns: grassPatterns()}` とし、道や水との境目も草として描くために同じ `Tile` を `grassy` に加える。境目のテストは `grassy` とは別に草地を判定するため、[`game/terrain_test.go`](../game/terrain_test.go) の `joins` でも、`field.GrasslandRivalFigure` と同じ草地側の `case`（`return false`）にその `Tile` を加える
+3. [`game/people_art.go`](../game/people_art.go) の `grasslandRivalFigureDrawing` を例に、`person` で横16文字×32行の原画を用意する。透過部分は `.` にする
+4. [`game/terrain.go`](../game/terrain.go) の `standingPerson` に人物の `Tile` を加え、`newMapTiles` の対象マップの分岐で原画を設定する。ナギは `case field.Grassland:` で `built.person = grasslandRivalFigureDrawing().image()` とする。起動時に原画の上16行を北隣のマス (27, 10) に、下16行を足元のマス (27, 11) に重ねる
+5. `game/rival.go` の `rivalID` と `rivals` に足す。`rivalID` では `champion` より前に置く。前にいる全員に勝つことが、王者の間に入る条件になる。名前は、戦闘の文章が1ページに収まるよう2文字にする
+6. `game/town.go` の `examine` から `talkTo` を呼ぶ。先へ進む条件にするなら、`blocked` に足す
 
 描画と表示の仕様は [`docs/mode4-work-buffer.md`](../../docs/mode4-work-buffer.md) にある。
 

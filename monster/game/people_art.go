@@ -274,35 +274,31 @@ func villagerDrawing() drawing {
 }
 
 func grasslandRivalFigureDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'w': colorWater,
-			'W': colorWave,
-			'c': colorWall,
-			's': colorSkin,
-			'y': colorHat,
-			'k': colorOutline,
-			'b': colorDeepWater,
-		},
-		dots: "" +
-			"......kkkkk....." +
-			"....kkyyyyykk..." +
-			"...kyyyyyyyyyk.." +
-			"...kyyyyyyyyyyk." +
-			"..kyyysyysyyyk.." +
-			"..kyyssssssyyk.." +
-			"..kysskssksssyk." +
-			"...ksskssksskk.." +
-			"...kssssssss.k.." +
-			"....kWWWWWWk...." +
-			"...kWwWWWWwWkkk." +
-			"..kskcccccckWWWk" +
-			"..kkkcccccckkWWk" +
-			"....kcccccck.kk." +
-			"....kbbkkbbk...." +
-			"....kkk..kkk....",
-	}
+	return person(
+		".....kkkkkk....." +
+			"...kkYYYYyykk..." +
+			"..kYYwwYYYyyyk.." +
+			".kYYYYYYyyyaayk." +
+			".kYYyyYYayyyyak." +
+			".kyyayyyaayyyak." +
+			".kyayyyaayyyaak." +
+			".kaayaattaayyak." +
+			".kayahhtthhayak." +
+			".kaaytsssshtyak." +
+			".kayatksskstyak." +
+			"..katSkssksstk.." +
+			"..ktsSsssssstk.." +
+			"...kapsssspak..." +
+			"....ktsssstk...." +
+			".....kkttkk....." +
+			"....kbLLLLbk...." +
+			"...kwwBBBBwwkk.." +
+			"..kwSSkbbkSSSk.." +
+			"..kwSkSwwSSktk.." +
+			"..kSSkSwwSSktk.." +
+			"..kttkSSSSSktk.." +
+			"..kssktttttktk.." +
+			"...kkkBBbbbkk..." + boots)
 }
 
 func forestRivalFigureDrawing() drawing {
