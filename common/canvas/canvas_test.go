@@ -116,6 +116,7 @@ func TestDrawTileMatchesDrawImage(t *testing.T) {
 	for name, at := range map[string][2]int{
 		"inside": {20, 30}, "top left": {-4, -5}, "bottom right": {Width - 12, Height - 3},
 		"left of screen": {-TileSize, 0}, "right of screen": {Width, 0},
+		"one word on the left": {-12, 8}, "two words on the right": {Width - 8, -6},
 		"above screen": {0, -TileSize}, "below screen": {0, Height},
 	} {
 		t.Run(name, func(t *testing.T) {

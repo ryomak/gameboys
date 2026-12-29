@@ -73,7 +73,7 @@ const (
 	Forest
 	Cave
 	Hall // 王者の間
-	mapCount
+	MapCount
 )
 
 // Position は、マップの中の1マス。左上が (0, 0)。
