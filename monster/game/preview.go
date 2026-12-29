@@ -18,8 +18,8 @@ import (
 // noBackup は、何もセーブしていない置き場所。
 type noBackup struct{}
 
-func (noBackup) Read([]byte)  {}
-func (noBackup) Write([]byte) {}
+func (noBackup) Read([]byte, int)  {}
+func (noBackup) Write(int, []byte) {}
 
 // Picture は、名前を付けた絵か画面。
 type Picture struct {

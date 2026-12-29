@@ -25,7 +25,7 @@ const (
 
 // openTitle は、セーブを読んでタイトルを出す。「つづきから」は、正しいセーブがあるときだけ並べる。
 func (g *Game) openTitle() {
-	_, g.saveErr = save.Decode(g.readBackup())
+	_, g.saveErr = g.loadSave()
 	items := []string{titleStart}
 	if g.hasSave() {
 		items = []string{titleContinue, titleStart}
@@ -71,7 +71,7 @@ func (g *Game) choosePartner() {
 }
 
 func (g *Game) resume() {
-	d, err := save.Decode(g.readBackup())
+	d, err := g.loadSave()
 	if err != nil {
 		g.openTitle()
 		return
