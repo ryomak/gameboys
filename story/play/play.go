@@ -65,7 +65,7 @@ func New(begin func() Source) Game {
 	return Game{begin: begin}
 }
 
-// Update は1フレーム進めた状態と、描き直しが要るかを返す。
+// Update は、キーを受け付け、in.Frames の分だけ時間を進めた状態と、描き直しが要るかを返す。
 // エラーのときは g をそのまま返す。
 func (g Game) Update(in Input) (next Game, changed bool, err error) {
 	switch {
