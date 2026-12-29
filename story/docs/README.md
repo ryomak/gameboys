@@ -107,6 +107,7 @@ ROM は成功するまで約3秒おきに送り直します。赤になっても
 | `target/` | スタックの配置を直した TinyGo のビルド設定 |
 | `cmd/roundtrip/` | 往復確認の ROM |
 | `protocol/` | 受け渡すデータの形式。分割されたデータの組み立てと破損の検出もここで行う |
+| `message/` | 場面の依頼と応答の内容、上限、検証。形式は [`messages.md`](messages.md) |
 | `mailbox/` | ROM 側のメモリ領域の読み書き |
 | `bridge/bridge.lua` | メモリとソケットの間でバイト列をそのまま渡す |
 | `roundtrip/` | 往復確認で返す文章の決まり |
@@ -133,6 +134,8 @@ TinyGo 0.39.0 の `gameboy-advance` は、IWRAM の先頭から 1KB の所にス
 | 8 | 4 | 本文のバイト数 |
 | 12 | 4 | 番号、バイト数、本文の CRC-32 |
 | 16 | 可変 | 本文 |
+
+場面の依頼と応答では、本文に [`messages.md`](messages.md) の内容を入れます。
 
 ### メモリ領域
 
