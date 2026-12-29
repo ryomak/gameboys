@@ -170,7 +170,7 @@ func TestWildCellsGiveMonstersOfTheTableOfItsMap(t *testing.T) {
 	}
 }
 
-func TestNoEncounterOutsideTallGrass(t *testing.T) {
+func TestNoEncounterOnSafeCells(t *testing.T) {
 	for name, w := range map[string]Walker{
 		"town":             at(Town, 9, 7, Down),
 		"grassland path":   at(Grassland, 3, 9, Down),
