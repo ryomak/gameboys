@@ -5,7 +5,6 @@ import (
 
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
-	"github.com/ryomak/gameboys/monster/field"
 	"github.com/ryomak/gameboys/monster/font"
 )
 
@@ -45,7 +44,7 @@ func (g *Game) updateEnding(in Input) bool {
 // returnToTitle は、遊んだ状態をすべて捨ててタイトルに戻る。セーブは残る。
 // 絵は作り直すと時間がかかるので、残す。titleFrames は、次の乱数の種が前と重なりにくいよう、続きから数える。
 func (g *Game) returnToTitle() {
-	*g = Game{title: g.title, art: g.art, looks: g.looks, titleFrames: g.titleFrames, backup: g.backup}
+	*g = Game{art: g.art, looks: g.looks, titleFrames: g.titleFrames, backup: g.backup}
 	g.openTitle()
 }
 
@@ -89,5 +88,5 @@ func (g *Game) drawCompanions(c *canvas.Canvas) {
 		drawStanding(c, g.pictureOf(m.Species, battle.Player), x, top)
 		x += pitch
 	}
-	c.DrawImage(&g.art.hero[field.Down], (canvas.Width-canvas.TileSize)/2, heroY)
+	c.DrawImage(&g.art.endingHero, (canvas.Width-canvas.TileSize)/2, heroY)
 }

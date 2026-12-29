@@ -1,209 +1,158 @@
 package game
 
-func roofDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'r': colorRoof,
-			'R': colorRoofLine,
-		},
-		dots: "" +
-			"rrrrrrrRrrrrrrrR" +
-			"rrrrrrrRrrrrrrrR" +
-			"rrrrrrrRrrrrrrrR" +
-			"RRRRRRRRRRRRRRRR" +
-			"rrrRrrrrrrrRrrrr" +
-			"rrrRrrrrrrrRrrrr" +
-			"rrrRrrrrrrrRrrrr" +
-			"RRRRRRRRRRRRRRRR" +
-			"rrrrrrrRrrrrrrrR" +
-			"rrrrrrrRrrrrrrrR" +
-			"rrrrrrrRrrrrrrrR" +
-			"RRRRRRRRRRRRRRRR" +
-			"rrrRrrrrrrrRrrrr" +
-			"rrrRrrrrrrrRrrrr" +
-			"rrrRrrrrrrrRrrrr" +
-			"RRRRRRRRRRRRRRRR",
+import (
+	"github.com/ryomak/gameboys/common/canvas"
+	"github.com/ryomak/gameboys/monster/field"
+)
+
+const (
+	houseCols    = 4
+	houseRows    = 3
+	houseSignCol = 2
+	houseSignRow = 2
+	houseWidth   = houseCols * canvas.TileSize
+	houseHeight  = houseRows * canvas.TileSize
+	housePixels  = houseWidth * houseHeight
+)
+
+type houseStyle struct {
+	roof uint8
+	mark string
+}
+
+func (m *mapTiles) placeHouse(x, y int, style houseStyle, pix []uint8) {
+	style.draw(pix)
+	left, top := x-houseSignCol, y-houseSignRow
+	const size = canvas.TileSize
+	var cell [size * size]uint8
+	for row := 0; row < houseRows; row++ {
+		for col := 0; col < houseCols; col++ {
+			for i := 0; i < size; i++ {
+				at := (row*size+i)*houseWidth + col*size
+				copy(cell[i*size:], pix[at:at+size])
+			}
+			tile := canvas.NewTile(cell[:])
+			m.tiles[(top+row)*m.width+left+col] = &tile
+		}
 	}
 }
 
-func wallDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'P': colorPebble,
-			'W': colorWave,
-			't': colorTrunk,
-			'c': colorWall,
-			'k': colorOutline,
-		},
-		dots: "" +
-			"kkkkkkkkkkkkkkkk" +
-			"cccccccccccccccc" +
-			"cccccccccccccccc" +
-			"ccccttttttttcccc" +
-			"cccctWWttWWtcccc" +
-			"cccctWWttWWtcccc" +
-			"ccccttttttttcccc" +
-			"cccctWWttWWtcccc" +
-			"cccctWWttWWtcccc" +
-			"ccccttttttttcccc" +
-			"cccccccccccccccc" +
-			"cccccccccccccccc" +
-			"cccccccccccccccc" +
-			"PPPPPPPPPPPPPPPP" +
-			"PPPPPPPPPPPPPPPP" +
-			"kkkkkkkkkkkkkkkk",
+func houseStyleFor(sign field.Tile) (houseStyle, bool) {
+	var roof uint8
+	var mark string
+	switch sign {
+	case field.RestSign:
+		roof = colorRedLine
+		mark = "WmmmWWWmmmW" +
+			"mmmmmmmmmmm" +
+			"mmmmmmmmmmm" +
+			"mmmmmmmmmmm" +
+			"WmmmmmmmmmW" +
+			"WWmmmmmmmWW" +
+			"WWWmmmmmWWW" +
+			"WWWWmmmWWWW" +
+			"WWWWWmWWWWW"
+	case field.ShopSign:
+		roof = colorYellowLine
+		mark = "WWWmmmmmWWW" +
+			"WWmmmmmmmWW" +
+			"WmmmWWWmmmW" +
+			"WmmmWmWmmmW" +
+			"WmmmWmWmmmW" +
+			"WmmmWmWmmmW" +
+			"WmmmWWWmmmW" +
+			"WWmmmmmmmWW" +
+			"WWWmmmmmWWW"
+	case field.StorageSign:
+		roof = colorBlueLine
+		mark = "WWmmWWWmmWW" +
+			"WWmmWWWmmWW" +
+			"mmWWWWWWWmm" +
+			"mmWWmmmWWmm" +
+			"WWWmmmmmWWW" +
+			"WWmmmmmmmWW" +
+			"WmmmmmmmmmW" +
+			"WmmmmWmmmmW" +
+			"WWmmWWWmmWW"
+	case field.FusionSign:
+		roof = colorVioletLine
+		mark = "WWWWWmWWWWW" +
+			"WWWWmmmWWWW" +
+			"WWWWmmmWWWW" +
+			"mmmmmmmmmmm" +
+			"WmmmmmmmmmW" +
+			"WWWmmmmmWWW" +
+			"WWmmmmmmmWW" +
+			"WWmmmWmmmWW" +
+			"WmmWWWWWmmW"
+	default:
+		return houseStyle{}, false
 	}
+	return houseStyle{roof: roof, mark: mark}, true
 }
 
-func doorDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'P': colorPebble,
-			't': colorTrunk,
-			'c': colorWall,
-			'y': colorHat,
-			'k': colorOutline,
-		},
-		dots: "" +
-			"kkkkkkkkkkkkkkkk" +
-			"cccccccccccccccc" +
-			"ccckkkkkkkkkkkcc" +
-			"cccktttttttttkcc" +
-			"cccktttttttttkcc" +
-			"cccktttttttttkcc" +
-			"cccktttttttttkcc" +
-			"cccktttttttttkcc" +
-			"cccktttttttytkcc" +
-			"cccktttttttytkcc" +
-			"cccktttttttttkcc" +
-			"cccktttttttttkcc" +
-			"cccktttttttttkcc" +
-			"PPPktttttttttkPP" +
-			"PPPktttttttttkPP" +
-			"kkkkkkkkkkkkkkkk",
+func (h houseStyle) draw(pix []uint8) {
+	roofDark := h.roof + 1
+	colors := &symbolColors{
+		'g': colorMeadowMid, 'k': colorOutline, 'b': colorCreamLine, 't': colorBrownMid, 'T': colorBrownLight,
+		'c': colorCreamDark, 'C': colorCreamMid, 'W': colorCreamLight, 'Y': colorYellowLight,
+		'u': colorAquaDark, 'U': colorAquaMid, 'L': colorAquaShine,
+		'd': roofDark, 'r': h.roof + 2, 'h': h.roof + 3, 's': h.roof + 4, 'm': roofDark,
 	}
-}
-
-func restSignDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'P': colorPebble,
-			'c': colorWall,
-			'k': colorOutline,
-			'e': colorEye,
-			'v': colorFlame,
-		},
-		dots: "" +
-			"kkkkkkkkkkkkkkkk" +
-			"cccccccccccccccc" +
-			"cckkkkkkkkkkkkcc" +
-			"cckeeeeeeeeeekcc" +
-			"cckevveeeevvekcc" +
-			"cckvvvveevvvvkcc" +
-			"cckvvvvvvvvvvkcc" +
-			"cckevvvvvvvvekcc" +
-			"cckeevvvvvveekcc" +
-			"cckeeevvvveeekcc" +
-			"cckeeeevveeeekcc" +
-			"cckeeeeeeeeeekcc" +
-			"cckkkkkkkkkkkkcc" +
-			"PPPPPPPPPPPPPPPP" +
-			"PPPPPPPPPPPPPPPP" +
-			"kkkkkkkkkkkkkkkk",
-	}
-}
-
-func shopSignDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'P': colorPebble,
-			'c': colorWall,
-			'y': colorHat,
-			'k': colorOutline,
-			'e': colorEye,
-		},
-		dots: "" +
-			"kkkkkkkkkkkkkkkk" +
-			"cccccccccccccccc" +
-			"cckkkkkkkkkkkkcc" +
-			"cckeeeeeeeeeekcc" +
-			"cckeeekkkkeeekcc" +
-			"cckeekyyyykeekcc" +
-			"cckekyykkyykekcc" +
-			"cckekyykyyykekcc" +
-			"cckekyykkyykekcc" +
-			"cckeekyyyykeekcc" +
-			"cckeeekkkkeeekcc" +
-			"cckeeeeeeeeeekcc" +
-			"cckkkkkkkkkkkkcc" +
-			"PPPPPPPPPPPPPPPP" +
-			"PPPPPPPPPPPPPPPP" +
-			"kkkkkkkkkkkkkkkk",
-	}
-}
-
-func storageSignDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'P': colorPebble,
-			'c': colorWall,
-			'k': colorOutline,
-			'e': colorEye,
-			'b': colorDeepWater,
-		},
-		dots: "" +
-			"kkkkkkkkkkkkkkkk" +
-			"cccccccccccccccc" +
-			"cckkkkkkkkkkkkcc" +
-			"cckeeeeeeeeeekcc" +
-			"cckeebbeebbeekcc" +
-			"cckbebbeebbebkcc" +
-			"cckbbeeeeeebbkcc" +
-			"cckbbebbbbebbkcc" +
-			"cckeebbbbbbeekcc" +
-			"cckebbbbbbbbekcc" +
-			"cckeebbbbbbeekcc" +
-			"cckeeeeeeeeeekcc" +
-			"cckkkkkkkkkkkkcc" +
-			"PPPPPPPPPPPPPPPP" +
-			"PPPPPPPPPPPPPPPP" +
-			"kkkkkkkkkkkkkkkk",
-	}
-}
-
-func fusionSignDrawing() drawing {
-	return drawing{
-		width: 16, height: 16,
-		colors: &symbolColors{
-			'P': colorPebble,
-			'c': colorWall,
-			'y': colorHat,
-			'k': colorOutline,
-			'b': colorDeepWater,
-		},
-		dots: "" +
-			"kkkkkkkkkkkkkkkk" +
-			"cccccccccccccccc" +
-			"cckkkkkkkkkkkkcc" +
-			"cckbbbbyybbbbkcc" +
-			"cckbbbbyybbbbkcc" +
-			"cckbbbyyyybbbkcc" +
-			"cckyyyyyyyyyykcc" +
-			"cckbyyyyyyyybkcc" +
-			"cckbbyyyyyybbkcc" +
-			"cckbbyyyyyybbkcc" +
-			"cckbyyybbyyybkcc" +
-			"cckbyybbbbyybkcc" +
-			"cckkkkkkkkkkkkcc" +
-			"PPPPPPPPPPPPPPPP" +
-			"PPPPPPPPPPPPPPPP" +
-			"kkkkkkkkkkkkkkkk",
+	const dots = "ggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgggggg" +
+		"ggggggkYYksssssssssssssssssssssssssssssssssssssssssssskYYkgggggg" +
+		"ggggggkTTkhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkTTkgggggg" +
+		"ggggggkTTkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkTTkgggggg" +
+		"ggggggkkkkrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrkkkkgggggg" +
+		"ggggggkhrddddddddddddddddddddddddddddddddddddddddddddddrdkgggggg" +
+		"ggggggkhrhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhrdkgggggg" +
+		"ggggggkhrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrdkgggggg" +
+		"gggggkhrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrdkggggg" +
+		"gggggkhrrrrrdhrrrrrrdhrrrrrrdhrkkrrrdhrrrrrrdhrrrrrrdhrrrdkggggg" +
+		"gggggkhrddddddddddddddddddddddkYYkddddddddddddddddddddddrdkggggg" +
+		"gggggkhrdhhhhhhhdhhhhhhhdhhhhkYWWYkhhhhhdhhhhhhhdhhhhhhhrdkggggg" +
+		"ggggkhrrdhrrrrrrdhrrrrrrdhrrkYYkkYYkrrrrdhrrrrrrdhrrrrrrdrdkgggg" +
+		"ggggkhrrdhrrrrrrdhrrrrrrdhrkYYkrrkYYkrrrdhrrrrrrdhrrrrrrdrdkgggg" +
+		"ggggkhrrdhrrrrrrdhrrrrrrdhkYYkrrrrkYYkrrdhrrrrrrdhrrrrrrdrdkgggg" +
+		"ggggkhrdddddddddddddddddddkkkrrrrrrkkkdddddddddddddddddddrdkgggg" +
+		"gggkhrhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhrdkggg" +
+		"gggkhrrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrdkggg" +
+		"gggkhrrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrdkggg" +
+		"gggkhrrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrdkggg" +
+		"ggkhrddddddddddddddddddddddddddddddddddddddddddddddddddddddrdkgg" +
+		"ggkhrhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhrdkgg" +
+		"ggkhrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrdkgg" +
+		"ggkhrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrdkgg" +
+		"gkhrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrrrrdhrrrdkg" +
+		"gkhrddddddddddddddddddddddddddddddddddddddddddddddddddddddddrdkg" +
+		"gkhrdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhdhhhhhhhrdkg" +
+		"kTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTk" +
+		"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk" +
+		"gggkbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkggg" +
+		"gggkbbbccccccccbbkkkkkkkkkkkkkkbbkTTTTTTTTTTTTTkbbbccccccbbbkggg" +
+		"gggkbbbccccccccbbkTTTTTTTTTTTTkbbkTWWWWWWWWWWWTkbbbccccccbbbkggg" +
+		"gggkTbbCCCCCCCCTbkTbbbbbbbbbbTkTbkTWWWWWWWWWWWTkTbbCCCCCCTbbkggg" +
+		"gggkTtbkkkkkkkkTtkTbuuubbuuubTkTtkTWWWWWWWWWWWTkTkkkkkkkkTtbkggg" +
+		"gggkTtbkuubuuukTtkTbLLLbbLLLbTkTtkTWWWWWWWWWWWTkTkuubuuukTtbkggg" +
+		"gggkTtbkUUbUUUkTtkTbLLLbbLLLbTkTtkTWWWWWWWWWWWTkTkUUbUUUkTtbkggg" +
+		"gggkTtbkUUbUUUkTtkTbuuubbuuubTkTtkTWWWWWWWWWWWTkTkUUbUUUkTtbkggg" +
+		"gggkTtbkUUbUUUkTtkTbbbbbbbbbbTkTtkTWWWWWWWWWWWTkTkUUbUUUkTtbkggg" +
+		"gggkTtbkbbbbbbkTtkTbttbttbttbTkTtkTWWWWWWWWWWWTkTkbbbbbbkTtbkggg" +
+		"gggkTtbkLLbLLLkTtkTbttbttbttbTkTtkTWWWWWWWWWWWTkTkLLbLLLkTtbkggg" +
+		"gggkTtbkLLbLLLkTtkTbttbttbYYbTkTtkTWWWWWWWWWWWTkTkLLbLLLkTtbkggg" +
+		"gggkTtbkLLbLLLkTtkTbttbttbYYbTkTtkTWWWWWWWWWWWTkTkLLbLLLkTtbkggg" +
+		"gggkTtbkkkkkkkkTtkTbttbttbttbTkTtkTTTTTTTTTTTTTkTkkkkkkkkTtbkggg" +
+		"gggkTtTTTTTTTTTTtkTbttbttbttbTkTtkbbbbbbbbbbbbbkTTTTTTTTTTtbkggg" +
+		"gggkbbbbbbbbbbbbbkTbttbttbttbTkbbbccccccccccccccbbbbbbbbbbbbkggg" +
+		"gggkbbbccccccccbbkTbttbttbttbTkbbbccccccccccccccbbbccccccbbbkggg" +
+		"gggkkkkkkkkkkkkkCCCCCCCCCCCCCCCCkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggg" +
+		"gggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggg"
+	drawing{width: houseWidth, height: houseHeight, colors: colors, dots: dots}.decode(pix)
+	const markX = houseSignCol*canvas.TileSize + 3
+	const markY = houseSignRow * canvas.TileSize
+	for y := 0; y < 9; y++ {
+		start := (markY+y)*houseWidth + markX
+		drawing{width: 11, height: 1, colors: colors, dots: h.mark[y*11 : y*11+11]}.decode(pix[start : start+11])
 	}
 }
 

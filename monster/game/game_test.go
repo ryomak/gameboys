@@ -178,8 +178,16 @@ func TestScreenStopsAtTheEdgesOfTheMap(t *testing.T) {
 					want.DrawTile(g.art.maps[id].at(x, y), x*size-tt.cameraX, y*size-tt.cameraY)
 				}
 			}
-			want.DrawImage(&g.art.hero[g.walker.Facing], tt.x*size-tt.cameraX, tt.y*size-tt.cameraY)
-			if render(g) != want.Pix {
+			// 主人公は木の葉に隠れることがあるので、主人公のマスでは、地面か主人公のどちらかが見えればよい。
+			withHero := *want
+			withHero.DrawImage(&g.art.hero[g.walker.Facing], tt.x*size-tt.cameraX, (tt.y-1)*size-tt.cameraY)
+			ground, heroSeen := true, false
+			for i, color := range render(g) {
+				hero := color == withHero.Pix[i] && color != want.Pix[i]
+				heroSeen = heroSeen || hero
+				ground = ground && (hero || color == want.Pix[i])
+			}
+			if !ground || !heroSeen {
 				t.Errorf("map %d %s: the screen does not stop at the edge of the map", id, name)
 			}
 		}

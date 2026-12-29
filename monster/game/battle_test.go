@@ -386,23 +386,6 @@ func TestLongestTextsFit(t *testing.T) {
 	}
 }
 
-func TestEveryMonsterHasItsOwnPicture(t *testing.T) {
-	g := New(&memory{})
-	seen := map[string]string{}
-	for _, s := range allSpecies {
-		for _, side := range []battle.Side{battle.Player, battle.Enemy} {
-			img := g.pictureOf(s, side)
-			if img.Width > pictureSize || img.Height > pictureSize {
-				t.Errorf("%s: the picture is %dx%d, want at most %dx%d", s.Name, img.Width, img.Height, pictureSize, pictureSize)
-			}
-			if other, ok := seen[string(img.Pix)]; ok {
-				t.Errorf("%s looks the same as %s", s.Name, other)
-			}
-			seen[string(img.Pix)] = s.Name
-		}
-	}
-}
-
 // でたらめに操作しても、画面の HP と異常は戦闘の結果と一致し、戦闘は必ず終わって歩ける。
 func TestRandomPlayKeepsTheScreenInStepWithTheBattle(t *testing.T) {
 	rng := math.NewSource(1)

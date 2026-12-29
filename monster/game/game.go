@@ -36,9 +36,10 @@ const (
 type Game struct {
 	scene scene
 	prev  Input // 前のフレームの入力
-	title canvas.Image
 	art   *fieldArt
 	looks []look
+
+	pictures [2]picture // side で引く
 
 	backup  Backup
 	saveErr error // セーブを最後に読んだときの save.Decode のエラー。hasSave で調べる
@@ -71,7 +72,7 @@ type Game struct {
 
 // New は、b のセーブを読み、タイトル画面を出した状態を返す。
 func New(b Backup) *Game {
-	g := &Game{title: titleDrawing().image(), art: newFieldArt(), looks: newLooks(), backup: b}
+	g := &Game{art: newFieldArt(), looks: newLooks(), backup: b}
 	g.openTitle()
 	return g
 }
