@@ -116,9 +116,9 @@ func neighbor(m *field.Map, x, y int) field.Tile {
 }
 
 // partOf は、マスを4つに分けた1つに重ねる部分を返す。right と down は、マスの中の位置（0 か 1）。
-// beside、above、diagonal は、その位置に接する横、縦、斜めのマスとの間が境目かを表す。
-func partOf(right, down int, beside, above, diagonal bool) part {
-	if !beside && !above {
+// horizontal、vertical、diagonal は、その位置に接する横、縦（down が 0 なら上、1 なら下）、斜めのマスとの間が境目かを表す。
+func partOf(right, down int, horizontal, vertical, diagonal bool) part {
+	if !horizontal && !vertical {
 		if diagonal {
 			return firstCorner + part(down*cornerParts+right)
 		}
@@ -126,10 +126,10 @@ func partOf(right, down int, beside, above, diagonal bool) part {
 	}
 	// 境目のある側は絵の外側から、ない側は内側から取る。
 	column, row := 2-right, 2-down
-	if beside {
+	if horizontal {
 		column = right * (sidesParts - 1)
 	}
-	if above {
+	if vertical {
 		row = down * (sidesParts - 1)
 	}
 	return firstSides + part(row*sidesParts+column)
@@ -162,13 +162,13 @@ func (t *terrain) decode() terrainPixels {
 func (p *terrainPixels) tile(l tileLook) *canvas.Tile {
 	pix := make([]uint8, canvas.TileSize*canvas.TileSize)
 	copy(pix, p.patterns[l.pattern])
-	for i, part := range l.parts {
+	for i, piece := range l.parts {
 		at := i/2*partSize*canvas.TileSize + i%2*partSize
 		switch {
-		case part >= firstCorner:
-			overlay(pix[at:], p.corner, int(part-firstCorner), cornerParts)
-		case part >= firstSides:
-			overlay(pix[at:], p.sides, int(part-firstSides), sidesParts)
+		case piece >= firstCorner:
+			overlay(pix[at:], p.corner, int(piece-firstCorner), cornerParts)
+		case piece >= firstSides:
+			overlay(pix[at:], p.sides, int(piece-firstSides), sidesParts)
 		}
 	}
 	tile := canvas.NewTile(pix)

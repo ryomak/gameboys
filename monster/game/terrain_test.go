@@ -85,11 +85,24 @@ func TestTerrainsUseSeveralPatternsOnEachMap(t *testing.T) {
 	}
 }
 
+// joins は、境目のある地形 tile が、隣の地形と境目なしでつながるかを返す。
+func joins(tile, next field.Tile) bool {
+	if tile == field.TallGrass {
+		return next == field.TallGrass
+	}
+	return !grassy(next)
+}
+
+func hasEdges(tile field.Tile) bool {
+	return tile == field.Path || tile == field.Water || tile == field.TallGrass
+}
+
 // side は、マスの4辺の1つ。(dx, dy) が隣のマスの向き。
 type side struct{ dx, dy int }
 
-// border は、マスの s の辺に並ぶ画素が、草の地の色かどうかを返す。
-func (s side) border(tile *canvas.Tile) (grass [canvas.TileSize]bool) {
+// border は、マスの s の辺に並ぶ画素が、境目の外の草かどうかを返す。
+// 草むらは本体にも colorMeadowDark を使うので、本体に使わない colorMeadowMid だけで見分ける。
+func (s side) border(terrain field.Tile, tile *canvas.Tile) (grass [canvas.TileSize]bool) {
 	const last = canvas.TileSize - 1
 	var c canvas.Canvas
 	c.DrawTile(tile, 0, 0)
@@ -101,14 +114,14 @@ func (s side) border(tile *canvas.Tile) (grass [canvas.TileSize]bool) {
 			y = (s.dy + 1) / 2 * last
 		}
 		color := c.Pix[y*canvas.Width+x]
-		grass[i] = color == colorMeadowMid || color == colorMeadowDark
+		grass[i] = color == colorMeadowMid || color == colorMeadowDark && terrain != field.TallGrass
 	}
 	return grass
 }
 
-// middle は、角の境目が届かない範囲の、草の地の色の画素を数える。
-func middle(tile *canvas.Tile, s side) (count int) {
-	border := s.border(tile)
+// middle は、角の境目が届かない範囲の、境目の外の草の画素を数える。
+func middle(terrain field.Tile, tile *canvas.Tile, s side) (count int) {
+	border := s.border(terrain, tile)
 	for _, grass := range border[5:11] {
 		if grass {
 			count++
@@ -117,7 +130,7 @@ func middle(tile *canvas.Tile, s side) (count int) {
 	return count
 }
 
-func TestEdgesAppearOnlyWhereTheTerrainMeetsGrass(t *testing.T) {
+func TestEdgesAppearOnlyWhereTheTerrainEnds(t *testing.T) {
 	g := New()
 	for _, id := range grassMaps {
 		m := id.Get()
@@ -125,18 +138,21 @@ func TestEdgesAppearOnlyWhereTheTerrainMeetsGrass(t *testing.T) {
 		for y := 0; y < height; y++ {
 			for x := 0; x < width; x++ {
 				tile := m.At(x, y)
-				if tile != field.Path && tile != field.Water {
+				if !hasEdges(tile) {
 					continue
 				}
 				for _, s := range []side{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
 					nx, ny := x+s.dx, y+s.dy
 					outside := nx < 0 || nx >= width || ny < 0 || ny >= height
-					want := 0
-					if !outside && grassy(m.At(nx, ny)) {
-						want = 6
+					least, most := 0, 0
+					if !outside && !joins(tile, m.At(nx, ny)) {
+						least, most = 6, 6
+						if tile == field.TallGrass {
+							least = 4 // 下の縁は、草の根元の影が端に届く所がある
+						}
 					}
-					if got := middle(g.art.maps[id].at(x, y), s); got != want {
-						t.Errorf("map %d (%d, %d) side %+v: %d grass pixels, want %d", id, x, y, s, got, want)
+					if got := middle(tile, g.art.maps[id].at(x, y), s); got < least || got > most {
+						t.Errorf("map %d (%d, %d) side %+v: %d grass pixels, want %d to %d", id, x, y, s, got, least, most)
 					}
 				}
 			}
@@ -162,15 +178,15 @@ func TestEdgesContinueAcrossCells(t *testing.T) {
 		for y := 0; y < height; y++ {
 			for x := 0; x < width; x++ {
 				tile := m.At(x, y)
-				if tile != field.Path && tile != field.Water {
+				if !hasEdges(tile) {
 					continue
 				}
 				for _, s := range []side{{1, 0}, {0, 1}} {
 					if x+s.dx >= width || y+s.dy >= height || m.At(x+s.dx, y+s.dy) != tile {
 						continue
 					}
-					here := s.border(g.art.maps[id].at(x, y))
-					there := side{-s.dx, -s.dy}.border(g.art.maps[id].at(x+s.dx, y+s.dy))
+					here := s.border(tile, g.art.maps[id].at(x, y))
+					there := side{-s.dx, -s.dy}.border(tile, g.art.maps[id].at(x+s.dx, y+s.dy))
 					for i := range here {
 						if here[i] && !near(there, i) || there[i] && !near(here, i) {
 							t.Errorf("map %d (%d, %d) side %+v: the edge breaks at pixel %d", id, x, y, s, i)

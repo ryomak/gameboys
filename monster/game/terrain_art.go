@@ -17,7 +17,6 @@ func terrainColors() *symbolColors {
 		'w': colorBlueMid,
 		'v': colorBlueLight,
 		'u': colorBlueShine,
-		'B': colorPinkDark,
 		'b': colorPinkMid,
 		'c': colorPinkLight,
 		'y': colorYellowLight,
