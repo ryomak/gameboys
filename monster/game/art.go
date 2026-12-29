@@ -38,6 +38,56 @@ const (
 	colorPine
 	colorLilac
 	colorViolet
+
+	// モンスターの陰影の色。色ごとに、輪郭、暗部、中間、明部、つやの順に並べる。
+	// 使い方は monster/docs/monster-art.md にある。
+	colorRedLine
+	colorRedDark
+	colorRedMid
+	colorRedLight
+	colorRedShine
+
+	colorYellowLine
+	colorYellowDark
+	colorYellowMid
+	colorYellowLight
+	colorYellowShine
+
+	colorCreamLine
+	colorCreamDark
+	colorCreamMid
+	colorCreamLight
+	colorCreamShine
+
+	colorBlueLine
+	colorBlueDark
+	colorBlueMid
+	colorBlueLight
+	colorBlueShine
+
+	colorAquaLine
+	colorAquaDark
+	colorAquaMid
+	colorAquaLight
+	colorAquaShine
+
+	colorGreenLine
+	colorGreenDark
+	colorGreenMid
+	colorGreenLight
+	colorGreenShine
+
+	colorBrownLine
+	colorBrownDark
+	colorBrownMid
+	colorBrownLight
+	colorBrownShine
+
+	colorPinkLine
+	colorPinkDark
+	colorPinkMid
+	colorPinkLight
+	colorPinkShine
 )
 
 // Palette は色番号ごとの RGB（各 0〜255）。
@@ -82,4 +132,52 @@ var Palette = [...][3]uint8{
 	colorPine:   {32, 96, 72},
 	colorLilac:  {192, 160, 232},
 	colorViolet: {136, 96, 192},
+
+	colorRedLine:  {96, 24, 40},
+	colorRedDark:  {176, 48, 40},
+	colorRedMid:   {232, 104, 40},
+	colorRedLight: {248, 152, 64},
+	colorRedShine: {248, 200, 120},
+
+	colorYellowLine:  {144, 64, 16},
+	colorYellowDark:  {216, 120, 24},
+	colorYellowMid:   {248, 184, 40},
+	colorYellowLight: {248, 224, 88},
+	colorYellowShine: {248, 248, 184},
+
+	colorCreamLine:  {104, 72, 72},
+	colorCreamDark:  {192, 144, 120},
+	colorCreamMid:   {232, 200, 160},
+	colorCreamLight: {248, 232, 200},
+	colorCreamShine: {248, 248, 232},
+
+	colorBlueLine:  {24, 32, 104},
+	colorBlueDark:  {40, 72, 168},
+	colorBlueMid:   {56, 120, 216},
+	colorBlueLight: {104, 176, 240},
+	colorBlueShine: {200, 232, 248},
+
+	colorAquaLine:  {16, 64, 104},
+	colorAquaDark:  {40, 120, 160},
+	colorAquaMid:   {88, 184, 208},
+	colorAquaLight: {152, 224, 224},
+	colorAquaShine: {224, 248, 240},
+
+	colorGreenLine:  {16, 56, 48},
+	colorGreenDark:  {32, 104, 56},
+	colorGreenMid:   {64, 152, 64},
+	colorGreenLight: {128, 200, 72},
+	colorGreenShine: {192, 232, 120},
+
+	colorBrownLine:  {64, 32, 32},
+	colorBrownDark:  {112, 64, 40},
+	colorBrownMid:   {160, 104, 56},
+	colorBrownLight: {200, 144, 80},
+	colorBrownShine: {232, 192, 128},
+
+	colorPinkLine:  {120, 24, 72},
+	colorPinkDark:  {192, 64, 112},
+	colorPinkMid:   {232, 112, 152},
+	colorPinkLight: {248, 168, 192},
+	colorPinkShine: {248, 216, 224},
 }

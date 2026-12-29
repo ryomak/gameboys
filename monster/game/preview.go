@@ -87,12 +87,12 @@ func PreviewMonster(s *battle.Species) Picture {
 	const margin = 4
 	g := New()
 	enemy, player := g.pictureOf(s, battle.Enemy), g.pictureOf(s, battle.Player)
-	width, height := enemy.Width+player.Width+3*margin, enemy.Height+24
+	width, height := 2*pictureSize+3*margin, pictureSize+24
 	c := canvas.New()
 	c.Clear(colorGrass)
 	font.Font.Draw(c, s.Name, margin, margin, colorOutline)
-	c.DrawImage(enemy, margin, height-enemy.Height-margin)
-	c.DrawImage(player, 2*margin+enemy.Width, height-player.Height-margin)
+	drawStanding(c, enemy, margin, height-pictureSize-margin)
+	drawStanding(c, player, 2*margin+pictureSize, height-pictureSize-margin)
 	pix := make([]uint8, 0, width*height)
 	for y := 0; y < height; y++ {
 		pix = append(pix, c.Pix[y*canvas.Width:y*canvas.Width+width]...)
