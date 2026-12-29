@@ -86,11 +86,21 @@ func TestTerrainsUseSeveralPatternsOnEachMap(t *testing.T) {
 }
 
 // joins は、境目のある地形 tile が、隣の地形と境目なしでつながるかを返す。
-func joins(tile, next field.Tile) bool {
+// 本体の grassy の間違いや足し忘れを見つけるため、grassy は使わず、ここに書いていない地形は失敗にする。
+func joins(t *testing.T, tile, next field.Tile) bool {
+	t.Helper()
 	if tile == field.TallGrass {
 		return next == field.TallGrass
 	}
-	return !grassy(next)
+	switch next {
+	case field.Ground, field.Flower, field.TallGrass, field.Tree, field.Villager:
+		return false
+	case field.Path, field.Water, field.Roof, field.Wall, field.Door,
+		field.RestSign, field.ShopSign, field.StorageSign, field.FusionSign:
+		return true
+	}
+	t.Fatalf("terrain %d: decide here whether it is drawn on grass", next)
+	return false
 }
 
 func hasEdges(tile field.Tile) bool {
@@ -145,7 +155,7 @@ func TestEdgesAppearOnlyWhereTheTerrainEnds(t *testing.T) {
 					nx, ny := x+s.dx, y+s.dy
 					outside := nx < 0 || nx >= width || ny < 0 || ny >= height
 					least, most := 0, 0
-					if !outside && !joins(tile, m.At(nx, ny)) {
+					if !outside && !joins(t, tile, m.At(nx, ny)) {
 						least, most = 6, 6
 						if tile == field.TallGrass {
 							least = 4 // 下の縁は、草の根元の影が端に届く所がある
