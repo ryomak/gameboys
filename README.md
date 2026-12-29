@@ -75,6 +75,7 @@ Go言語（TinyGo）で作るGameBoy Advance（GBA）ゲーム開発プロジェ
     ├── background/      # 背景の一覧とROM用の絵
     ├── bridge/          # mGBAで動かすLua
     ├── cmd/storyd/      # PC側の補助プログラム
+    ├── cmd/storywait/   # 選択後の待ち時間の計測
     ├── cmd/roundtrip/   # storydとの往復確認のROM
     ├── cmd/backgrounds/ # 背景を描き、ROM用のデータに変換する道具
     └── docs/
