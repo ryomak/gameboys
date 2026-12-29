@@ -41,8 +41,9 @@ type Game struct {
 
 	pictures [2]picture // side で引く
 
-	backup  Backup
-	saveErr error // セーブを最後に読んだときの save.Decode のエラー。hasSave で調べる
+	backup   Backup
+	saveErr  error
+	lastSave saveSlot
 
 	titles      text.Menu
 	titleFrames uint32 // タイトルを出していたフレーム数。乱数の種にする

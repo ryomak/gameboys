@@ -59,19 +59,19 @@ func somewhereIn(id field.MapID) (field.Position, bool) {
 
 // memory は、SRAM の代わり。ゼロ値は、まだ何も書いていない状態。
 type memory struct {
-	data    [save.Size]byte
+	data    [32 * 1024]byte
 	writes  int
 	corrupt func(before, src []byte) []byte // 書いた結果を変える。nil なら、そのまま書く
 }
 
-func (m *memory) Read(dst []byte) { copy(dst, m.data[:]) }
+func (m *memory) Read(dst []byte, offset int) { copy(dst, m.data[offset:]) }
 
-func (m *memory) Write(src []byte) {
+func (m *memory) Write(offset int, src []byte) {
 	m.writes++
 	if m.corrupt != nil {
-		src = m.corrupt(m.data[:], src)
+		src = m.corrupt(m.data[offset:offset+len(src)], src)
 	}
-	copy(m.data[:], src)
+	copy(m.data[offset:], src)
 }
 
 // veteran は、保存するすべての項目が最初と違う状態で、草原に立つ。
@@ -164,11 +164,13 @@ func TestUnreadableSaveIsReportedAndANewGameStarts(t *testing.T) {
 		damage func(b []byte)
 		want   string
 	}{
+		"blank header":  {func(b []byte) { clear(b[:12]) }, brokenSaveText},
 		"broken":        {func(b []byte) { b[100] ^= 1 }, brokenSaveText},
 		"other version": {asOtherVersion, versionSaveText},
 	} {
 		m := &memory{data: saved.data}
-		tt.damage(m.data[:])
+		tt.damage(m.data[:save.Size])
+		before := m.data
 		g := New(m)
 		want := canvas.New()
 		want.Pix = render(g)
@@ -180,6 +182,12 @@ func TestUnreadableSaveIsReportedAndANewGameStarts(t *testing.T) {
 		hear(t, g)
 		if g.walker != field.Start() || g.scene != walkScene {
 			t.Fatalf("%s: could not start a new game", name)
+		}
+		play(t, g, pressStart, release)
+		pick(t, g, saveItem)
+		play(t, g, pressB, release, pressB, release)
+		if m.data != before || m.writes != 0 {
+			t.Fatal("unreadable save changed without confirmation")
 		}
 		assertContains(t, saveGame(t, g), "セーブした")
 		if again := New(m); !again.hasSave() {
@@ -201,7 +209,7 @@ func TestNewGameKeepsTheOldSaveUntilTheOverwriteIsConfirmed(t *testing.T) {
 	m := &memory{}
 	old := veteran(t, m)
 	saveGame(t, old)
-	before := m.data
+	before, writes := m.data, m.writes
 
 	g := New(m)
 	play(t, g, pressDown, release)
@@ -229,7 +237,7 @@ func TestNewGameKeepsTheOldSaveUntilTheOverwriteIsConfirmed(t *testing.T) {
 	play(t, g, pressA, release) // 勢いで A を押しただけでは、上書きしない
 	pick(t, g, saveItem)
 	play(t, g, pressB, release, pressB, release)
-	if m.data != before || m.writes != 1 {
+	if m.data != before || m.writes != writes {
 		t.Fatal("the old save changed before the overwrite was confirmed")
 	}
 	again := New(m)
@@ -246,6 +254,9 @@ func TestFailedSaveIsNotCalledASuccessAndTheGameGoesOn(t *testing.T) {
 	for name, corrupt := range map[string]func(before, src []byte) []byte{
 		"nothing written": func(before, _ []byte) []byte { return before },
 		"one bit differs": func(_, src []byte) []byte {
+			if len(src) != save.Size {
+				return src
+			}
 			b := bytes.Clone(src)
 			b[len(b)-1] ^= 1
 			return b
@@ -280,16 +291,29 @@ func TestPowerLossWhileOverwritingNeverLoadsAMixture(t *testing.T) {
 	m := &memory{}
 	g := veteran(t, m)
 	saveGame(t, g)
-	old := m.data
-	g.money, g.walker.X = 1234, 12
-	saveGame(t, g)
-	latest := m.data
-	for n := range latest {
-		cut := &memory{data: old}
-		copy(cut.data[:n], latest[:n])
-		_, err := save.Decode(cut.data[:])
-		if whole := cut.data == old || cut.data == latest; whole != (err == nil) || !whole && err != save.ErrBroken {
-			t.Fatalf("power lost after %d bytes: %v", n, err)
+	for i := 0; i < 2; i++ {
+		before := m.data
+		old := g.snapshot()
+		g.money++
+		g.walker.X = 12 + i
+		m.corrupt = func(dst, src []byte) []byte {
+			for j, v := range src {
+				dst[j] = v
+				reboot := Game{backup: m}
+				d, err := reboot.loadSave()
+				previous := d.Money == old.Money && d.Position == old.Position
+				latest := d.Money == g.money && d.Position == g.walker.Position
+				if err != nil || !previous && !latest {
+					t.Fatalf("write %d byte %d: money %d, position %+v, error %v", m.writes, j, d.Money, d.Position, err)
+				}
+			}
+			return src
+		}
+		assertContains(t, saveGame(t, g), "セーブした")
+		m.corrupt = nil
+		start := i * slotSize
+		if !bytes.Equal(m.data[start:start+slotSize], before[start:start+slotSize]) {
+			t.Fatal("previous save overwritten")
 		}
 	}
 }
@@ -336,5 +360,64 @@ func TestContinueWithMentorsAndObservedMove(t *testing.T) {
 	exp := battle.ExpToNext(m.Level)
 	if got, want := after.roster.Party[0].GainExp(exp), before.roster.Party[0].GainExp(exp); !reflect.DeepEqual(got, want) {
 		t.Fatalf("after leveling: got %+v, want %+v", got, want)
+	}
+}
+
+func TestContinueFallsBackToPreviousSave(t *testing.T) {
+	m := &memory{}
+	g := veteran(t, m)
+	for i := 0; i < 4; i++ {
+		g.money++
+		assertContains(t, saveGame(t, g), "セーブした")
+		again := New(m)
+		play(t, again, pressA, release)
+		assertSameProgress(t, again, g)
+		if i > 0 {
+			for _, offset := range []int{100, stampAt, stampAt + 1, stampAt + 2} {
+				damaged := &memory{data: m.data}
+				damaged.data[(i%2)*slotSize+offset] ^= 1
+				previous := New(damaged)
+				play(t, previous, pressA, release)
+				if previous.scene != walkScene || previous.money != g.money-1 {
+					t.Fatalf("save %d damaged at %d: previous save unavailable", i+1, offset)
+				}
+			}
+		}
+		g = again
+	}
+}
+
+func TestContinueLegacySaveAndKeepItOnFirstWrite(t *testing.T) {
+	m := &memory{}
+	g := veteran(t, m)
+	old := save.Encode(g.snapshot())
+	copy(m.data[:], old)
+	again := New(m)
+	play(t, again, pressA, release)
+	assertSameProgress(t, again, g)
+	again.money++
+	assertContains(t, saveGame(t, again), "セーブした")
+	if !bytes.Equal(m.data[:save.Size], old) {
+		t.Fatal("lost legacy save")
+	}
+	latest := New(m)
+	play(t, latest, pressA, release)
+	assertSameProgress(t, latest, again)
+}
+
+func TestContinueAfterGenerationWrap(t *testing.T) {
+	m := &memory{}
+	g := veteran(t, m)
+	for i := 0; i < 258; i++ {
+		g.money++
+		if err := g.writeSave(); err != nil {
+			t.Fatal(err)
+		}
+		if i >= 255 {
+			again := New(m)
+			play(t, again, pressA, release)
+			assertSameProgress(t, again, g)
+			g = again
+		}
 	}
 }
