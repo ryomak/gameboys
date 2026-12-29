@@ -88,7 +88,6 @@ func villagerDrawing() drawing {
 	return drawing{
 		width: 16, height: 16,
 		colors: &symbolColors{
-			'g': colorGrass,
 			't': colorTrunk,
 			'f': colorPetal,
 			's': colorSkin,
@@ -97,22 +96,22 @@ func villagerDrawing() drawing {
 			'o': colorOrange,
 		},
 		dots: "" +
-			"ggggkkkkkkkkgggg" +
-			"gggkhhhhhhhhkggg" +
-			"ggkhhhhhhhhhhkgg" +
-			"ggkhhsssssshhkgg" +
-			"ggkhsssssssshkgg" +
-			"ggkhsksssskshkgg" +
-			"ggkhsksssskshkgg" +
-			"ggkhsssssssshkgg" +
-			"gggkkssffsskkggg" +
-			"ggggkkkkkkkkgggg" +
-			"gggkooooooookggg" +
-			"ggksooooooooskgg" +
-			"ggkkooooooookkgg" +
-			"gggkooooooookggg" +
-			"gggkkttkkttkkggg" +
-			"ggggkkkggkkkgggg",
+			"....kkkkkkkk...." +
+			"...khhhhhhhhk..." +
+			"..khhhhhhhhhhk.." +
+			"..khhsssssshhk.." +
+			"..khsssssssshk.." +
+			"..khsksssskshk.." +
+			"..khsksssskshk.." +
+			"..khsssssssshk.." +
+			"...kkssffsskk..." +
+			"....kkkkkkkk...." +
+			"...kooooooook..." +
+			"..ksoooooooosk.." +
+			"..kkooooooookk.." +
+			"...kooooooook..." +
+			"...kkttkkttkk..." +
+			"....kkk..kkk....",
 	}
 }
 
@@ -120,7 +119,6 @@ func grasslandRivalFigureDrawing() drawing {
 	return drawing{
 		width: 16, height: 16,
 		colors: &symbolColors{
-			'g': colorGrass,
 			'w': colorWater,
 			'W': colorWave,
 			'c': colorWall,
@@ -130,22 +128,22 @@ func grasslandRivalFigureDrawing() drawing {
 			'b': colorDeepWater,
 		},
 		dots: "" +
-			"ggggggkkkkkggggg" +
-			"ggggkkyyyyykkggg" +
-			"gggkyyyyyyyyykgg" +
-			"gggkyyyyyyyyyykg" +
-			"ggkyyysyysyyykgg" +
-			"ggkyyssssssyykgg" +
-			"ggkysskssksssykg" +
-			"gggksskssksskkgg" +
-			"gggkssssssssgkgg" +
-			"ggggkWWWWWWkgggg" +
-			"gggkWwWWWWwWkkkg" +
-			"ggkskcccccckWWWk" +
-			"ggkkkcccccckkWWk" +
-			"ggggkcccccckgkkg" +
-			"ggggkbbkkbbkgggg" +
-			"ggggkkkggkkkgggg",
+			"......kkkkk....." +
+			"....kkyyyyykk..." +
+			"...kyyyyyyyyyk.." +
+			"...kyyyyyyyyyyk." +
+			"..kyyysyysyyyk.." +
+			"..kyyssssssyyk.." +
+			"..kysskssksssyk." +
+			"...ksskssksskk.." +
+			"...kssssssss.k.." +
+			"....kWWWWWWk...." +
+			"...kWwWWWWwWkkk." +
+			"..kskcccccckWWWk" +
+			"..kkkcccccckkWWk" +
+			"....kcccccck.kk." +
+			"....kbbkkbbk...." +
+			"....kkk..kkk....",
 	}
 }
 

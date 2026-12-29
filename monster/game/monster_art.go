@@ -49,6 +49,59 @@ func newLook(s *battle.Species, d drawing) look {
 	}}
 }
 
+// shadedColors は、陰影の付いたモンスターの絵で共通に使う、文字ごとの色番号を返す。
+func shadedColors() *symbolColors {
+	return &symbolColors{
+		'a': colorRedLine,
+		'b': colorRedDark,
+		'c': colorRedMid,
+		'd': colorRedLight,
+		'e': colorRedShine,
+
+		'f': colorYellowLine,
+		'g': colorYellowDark,
+		'h': colorYellowMid,
+		'i': colorYellowLight,
+		'j': colorYellowShine,
+
+		'k': colorCreamLine,
+		'l': colorCreamDark,
+		'm': colorCreamMid,
+		'n': colorCreamLight,
+		'o': colorCreamShine,
+
+		'p': colorBlueLine,
+		'q': colorBlueDark,
+		'r': colorBlueMid,
+		's': colorBlueLight,
+		't': colorBlueShine,
+
+		'u': colorAquaLine,
+		'v': colorAquaDark,
+		'w': colorAquaMid,
+		'x': colorAquaLight,
+		'y': colorAquaShine,
+
+		'A': colorGreenLine,
+		'B': colorGreenDark,
+		'C': colorGreenMid,
+		'D': colorGreenLight,
+		'E': colorGreenShine,
+
+		'F': colorBrownLine,
+		'G': colorBrownDark,
+		'H': colorBrownMid,
+		'I': colorBrownLight,
+		'J': colorBrownShine,
+
+		'K': colorPinkLine,
+		'L': colorPinkDark,
+		'M': colorPinkMid,
+		'N': colorPinkLight,
+		'O': colorPinkShine,
+	}
+}
+
 // pictureSize は、モンスターの絵を置く場所の幅と高さ。絵はこれより大きくしない。
 const pictureSize = 64
 

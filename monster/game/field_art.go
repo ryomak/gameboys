@@ -7,15 +7,12 @@ import (
 
 // fieldArt は、マップの画面で使う絵。
 type fieldArt struct {
-	tiles [field.TileCount]canvas.Tile
-	hero  [field.DirectionCount]canvas.Image
+	maps [field.MapCount]mapTiles
+	hero [field.DirectionCount]canvas.Image
 }
 
 func newFieldArt() *fieldArt {
-	art := &fieldArt{}
-	for i, d := range tileDrawings() {
-		art.tiles[i] = canvas.NewTile(d.pixels())
-	}
+	art := &fieldArt{maps: newMapTiles()}
 	right := heroRightDrawing().image()
 	art.hero = [field.DirectionCount]canvas.Image{
 		field.Down:  heroDownDrawing().image(),
@@ -26,41 +23,53 @@ func newFieldArt() *fieldArt {
 	return art
 }
 
-// tileDrawings は、地形ごとの絵を返す。大きさは、どれも canvas.Tile と同じにする。
-func tileDrawings() [field.TileCount]drawing {
-	return [field.TileCount]drawing{
-		field.Ground:               groundDrawing(),
-		field.Path:                 pathDrawing(),
-		field.Flower:               flowerDrawing(),
-		field.TallGrass:            tallGrassDrawing(),
-		field.Tree:                 treeDrawing(),
-		field.Water:                waterDrawing(),
-		field.Roof:                 roofDrawing(),
-		field.Wall:                 wallDrawing(),
-		field.Door:                 doorDrawing(),
-		field.RestSign:             restSignDrawing(),
-		field.ShopSign:             shopSignDrawing(),
-		field.StorageSign:          storageSignDrawing(),
-		field.FusionSign:           fusionSignDrawing(),
-		field.Villager:             villagerDrawing(),
-		field.ForestFloor:          forestFloorDrawing(),
-		field.Fern:                 fernDrawing(),
-		field.Mushroom:             mushroomDrawing(),
-		field.Conifer:              coniferDrawing(),
-		field.Stump:                stumpDrawing(),
-		field.CaveMouth:            caveMouthDrawing(),
-		field.CaveFloor:            caveFloorDrawing(),
-		field.GlowMoss:             glowMossDrawing(),
-		field.CaveWall:             caveWallDrawing(),
-		field.Stalagmite:           stalagmiteDrawing(),
-		field.Crystal:              crystalDrawing(),
-		field.GrasslandRivalFigure: grasslandRivalFigureDrawing(),
-		field.ForestRivalFigure:    forestRivalFigureDrawing(),
-		field.CaveRivalFigure:      caveRivalFigureDrawing(),
-		field.HallFloor:            hallFloorDrawing(),
-		field.Carpet:               carpetDrawing(),
-		field.HallWall:             hallWallDrawing(),
-		field.Pillar:               pillarDrawing(),
-		field.ChampionFigure:       championFigureDrawing(),
+// newTerrains は、地形ごとの絵を返す。
+func newTerrains() [field.TileCount]terrain {
+	return [field.TileCount]terrain{
+		field.Ground: {patterns: grassPatterns()},
+		field.Path:   {patterns: pathPatterns(), edge: &edge{sides: pathSides(), corner: pathCorner(), meets: grassy}},
+		field.Flower: {patterns: grassPatterns(), object: flowerDrawing()},
+		field.TallGrass: {patterns: tallGrassPatterns(), edge: &edge{
+			sides: tallGrassSides(), corner: tallGrassCorner(),
+			meets: func(t field.Tile) bool { return t != field.TallGrass },
+		}},
+		field.Tree:                 {patterns: grassPatterns(), object: treeDrawing()},
+		field.Water:                {patterns: waterPatterns(), edge: &edge{sides: waterSides(), corner: waterCorner(), meets: grassy}},
+		field.Roof:                 {patterns: []drawing{roofDrawing()}},
+		field.Wall:                 {patterns: []drawing{wallDrawing()}},
+		field.Door:                 {patterns: []drawing{doorDrawing()}},
+		field.RestSign:             {patterns: []drawing{restSignDrawing()}},
+		field.ShopSign:             {patterns: []drawing{shopSignDrawing()}},
+		field.StorageSign:          {patterns: []drawing{storageSignDrawing()}},
+		field.FusionSign:           {patterns: []drawing{fusionSignDrawing()}},
+		field.Villager:             {patterns: grassPatterns(), object: villagerDrawing()},
+		field.ForestFloor:          {patterns: []drawing{forestFloorDrawing()}},
+		field.Fern:                 {patterns: []drawing{fernDrawing()}},
+		field.Mushroom:             {patterns: []drawing{mushroomDrawing()}},
+		field.Conifer:              {patterns: []drawing{coniferDrawing()}},
+		field.Stump:                {patterns: []drawing{stumpDrawing()}},
+		field.CaveMouth:            {patterns: []drawing{caveMouthDrawing()}},
+		field.CaveFloor:            {patterns: []drawing{caveFloorDrawing()}},
+		field.GlowMoss:             {patterns: []drawing{glowMossDrawing()}},
+		field.CaveWall:             {patterns: []drawing{caveWallDrawing()}},
+		field.Stalagmite:           {patterns: []drawing{stalagmiteDrawing()}},
+		field.Crystal:              {patterns: []drawing{crystalDrawing()}},
+		field.GrasslandRivalFigure: {patterns: grassPatterns(), object: grasslandRivalFigureDrawing()},
+		field.ForestRivalFigure:    {patterns: []drawing{forestRivalFigureDrawing()}},
+		field.CaveRivalFigure:      {patterns: []drawing{caveRivalFigureDrawing()}},
+		field.HallFloor:            {patterns: []drawing{hallFloorDrawing()}},
+		field.Carpet:               {patterns: []drawing{carpetDrawing()}},
+		field.HallWall:             {patterns: []drawing{hallWallDrawing()}},
+		field.Pillar:               {patterns: []drawing{pillarDrawing()}},
+		field.ChampionFigure:       {patterns: []drawing{championFigureDrawing()}},
 	}
+}
+
+// grassy は、草の模様を地にして描く地形かを返す。
+func grassy(t field.Tile) bool {
+	switch t {
+	case field.Ground, field.Flower, field.TallGrass, field.Tree, field.Villager, field.GrasslandRivalFigure:
+		return true
+	}
+	return false
 }

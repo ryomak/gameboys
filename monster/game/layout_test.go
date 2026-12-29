@@ -172,3 +172,25 @@ func TestLargestPictureAndLongestTextsDoNotOverlapInStatus(t *testing.T) {
 		}
 	}
 }
+
+func TestFourLargestPicturesFitInTheEnding(t *testing.T) {
+	g := newWalk(t)
+	m := battle.NewMonster(&battle.Hidaneko, 5)
+	g.roster.Party = []battle.Monster{m, m, m, m}
+	paintLooks(g, pictureSize)
+	g.scene = endingScene
+	for _, page := range []int{0, farewellPage} {
+		g.endingPage = page
+		screen := render(g)
+		for y := 0; y < canvas.Height; y++ {
+			row := screen[y*canvas.Width : (y+1)*canvas.Width]
+			if row[0] == playerInk || row[canvas.Width-1] == playerInk {
+				t.Fatalf("page %d: a picture reaches the side of the screen", page)
+			}
+		}
+		// 4匹は隙間なく並ぶので、文字や枠が載らなければ、見える画素は1つの長方形になる。
+		if got := inkCount(screen, playerInk); got%pictureSize != 0 || got <= 3*pictureSize*pictureSize {
+			t.Errorf("page %d: %d pixels of the pictures are visible", page, got)
+		}
+	}
+}

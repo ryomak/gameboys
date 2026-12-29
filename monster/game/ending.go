@@ -55,7 +55,7 @@ func (g *Game) drawEnding(c *canvas.Canvas) {
 		statusBox.Draw(c, &font.Font, g.journey())
 	case farewellPage:
 		g.drawCompanions(c)
-		font.Font.Draw(c, farewellTitle, (canvas.Width-font.Font.Width(farewellTitle))/2, 12, colorOutline)
+		font.Font.Draw(c, farewellTitle, (canvas.Width-font.Font.Width(farewellTitle))/2, 2, colorOutline)
 		messageBox.Draw(c, &font.Font, []string{"遊んでくれて、ありがとう！", "Aで、タイトルに戻る"})
 	default:
 		g.drawCompanions(c)
@@ -80,17 +80,13 @@ func (g *Game) journey() []string {
 
 // drawCompanions は、手持ちの全員と主人公が草原に並んだ絵を、画面いっぱいに描く。
 func (g *Game) drawCompanions(c *canvas.Canvas) {
-	const gap, ground, heroY = 8, 80, 82
+	// pitch は、64x64 の絵が4匹並んでも画面に収まる間隔。隣どうしは、絵の端が少し重なる。
+	const pitch, top, heroY = 58, 16, 82
 	drawMeadow(c)
-	width := -gap
+	x := (canvas.Width - pictureSize - (len(g.roster.Party)-1)*pitch) / 2
 	for _, m := range g.roster.Party {
-		width += g.pictureOf(m.Species, battle.Player).Width + gap
-	}
-	x := (canvas.Width - width) / 2
-	for _, m := range g.roster.Party {
-		img := g.pictureOf(m.Species, battle.Player)
-		c.DrawImage(img, x, ground-img.Height)
-		x += img.Width + gap
+		drawStanding(c, g.pictureOf(m.Species, battle.Player), x, top)
+		x += pitch
 	}
 	c.DrawImage(&g.art.hero[field.Down], (canvas.Width-canvas.TileSize)/2, heroY)
 }
