@@ -84,13 +84,15 @@ func PreviewWalk(d field.Direction) []Picture {
 
 // PreviewMonster は、s の名前と、相手の側と味方の側の絵を並べた札を返す。
 func PreviewMonster(s *battle.Species) Picture {
-	const width, height, margin = 2*monsterSize + 12, monsterSize + 24, 4
+	const margin = 4
+	g := New()
+	enemy, player := g.pictureOf(s, battle.Enemy), g.pictureOf(s, battle.Player)
+	width, height := enemy.Width+player.Width+3*margin, enemy.Height+24
 	c := canvas.New()
 	c.Clear(colorGrass)
 	font.Font.Draw(c, s.Name, margin, margin, colorOutline)
-	g := New()
-	c.DrawImage(g.pictureOf(s, battle.Enemy), margin, height-monsterSize-margin)
-	c.DrawImage(g.pictureOf(s, battle.Player), 2*margin+monsterSize, height-monsterSize-margin)
+	c.DrawImage(enemy, margin, height-enemy.Height-margin)
+	c.DrawImage(player, 2*margin+enemy.Width, height-player.Height-margin)
 	pix := make([]uint8, 0, width*height)
 	for y := 0; y < height; y++ {
 		pix = append(pix, c.Pix[y*canvas.Width:y*canvas.Width+width]...)
@@ -101,12 +103,13 @@ func PreviewMonster(s *battle.Species) Picture {
 // PreviewArt は、ゲームが使うすべての絵を返す。モンスターは相手の側の絵を返す。
 func PreviewArt() []Picture {
 	g := New()
-	art := []Picture{{"title", monster}}
+	art := []Picture{{"title", g.title}}
 	for d, name := range [field.DirectionCount]string{
 		field.Down: "hero down", field.Up: "hero up", field.Left: "hero left", field.Right: "hero right",
 	} {
 		art = append(art, Picture{name, g.art.hero[d]})
 	}
+	tiles := tileDrawings()
 	for t, name := range [field.TileCount]string{
 		field.Ground: "ground", field.Path: "path", field.Flower: "flower", field.TallGrass: "tall grass",
 		field.Tree: "tree", field.Water: "water", field.Roof: "roof", field.Wall: "wall", field.Door: "door",
@@ -116,9 +119,7 @@ func PreviewArt() []Picture {
 		if name == "" {
 			panic("preview: a tile has no name")
 		}
-		art = append(art, Picture{"tile " + name, canvas.Image{
-			Width: canvas.TileSize, Height: canvas.TileSize, Transparent: colorNone, Pix: pixels(tileDrawings[t]),
-		}})
+		art = append(art, Picture{"tile " + name, tiles[t].image()})
 	}
 	for _, s := range battle.AllSpecies() {
 		art = append(art, Picture{s.Name, *g.pictureOf(s, battle.Enemy)})

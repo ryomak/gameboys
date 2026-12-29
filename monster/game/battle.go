@@ -52,8 +52,14 @@ func (g *Game) prize() int {
 
 func (g *Game) drawBattle(c *canvas.Canvas) {
 	f := g.fight
-	drawBattlefield(c)
-	for side, p := range f.shown() {
+	c.FillRect(0, 0, canvas.Width, horizon, colorSky)
+	c.FillRect(0, horizon, canvas.Width, canvas.Height-horizon, colorGrass)
+	parties := f.shown()
+	for side, p := range parties {
+		// 枠に重なるので、両側の地面を先に描く。
+		g.drawPatch(c, battle.Side(side), p.Current().Species)
+	}
+	for side, p := range parties {
 		g.drawCombatant(c, battle.Side(side), p.Current())
 	}
 	if len(f.pages) > 0 {
@@ -100,24 +106,17 @@ func partyPrompt(c choice) string {
 
 const horizon = 40
 
-func drawBattlefield(c *canvas.Canvas) {
-	c.FillRect(0, 0, canvas.Width, horizon, colorSky)
-	c.FillRect(0, horizon, canvas.Width, canvas.Height-horizon, colorGrass)
-	drawPatch(c, battle.Enemy)
-	drawPatch(c, battle.Player)
-}
-
 // standings は、モンスターの絵と、名前と HP の枠の置き場所。
 var standings = [2]struct{ x, y, panelX, panelY int }{
 	battle.Player: {x: 32, y: 48, panelX: 112, panelY: 50},
 	battle.Enemy:  {x: 164, y: 2, panelX: 4, panelY: 4},
 }
 
-// drawPatch は、足元の丸い地面を描く。
-func drawPatch(c *canvas.Canvas, side battle.Side) {
-	at := standings[side]
+// drawPatch は、s の足元の丸い地面を描く。
+func (g *Game) drawPatch(c *canvas.Canvas, side battle.Side, s *battle.Species) {
+	at, picture := standings[side], g.pictureOf(s, side)
 	for i, inset := range [...]int{14, 6, 2, 0, 0, 2, 6, 14} {
-		c.FillRect(at.x-12+inset, at.y+monsterSize-6+i, monsterSize+24-2*inset, 1, colorTuft)
+		c.FillRect(at.x-12+inset, at.y+picture.Height-6+i, picture.Width+24-2*inset, 1, colorTuft)
 	}
 }
 

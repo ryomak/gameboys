@@ -433,7 +433,9 @@ HP が満タンなら捕まえやすさの 1/3 で、残り HP が少ないほ�
 - `Update` は、描き直しが要るかを返す。要らないフレームでは、描画も転送もしない
 - `Draw` は、前の画面の内容に頼らず、毎回画面全体を描く
 - 色番号は `game/art.go` で決める。0 は透過色に使う
-- マップと主人公の絵は `game/field_art.go` に文字で書く。1文字が1画素
+- 絵は文字で書く。1文字が1画素。大きさ、文字と色の対応、文字の並びを、絵ごとに1つの関数（`game/drawing.go` の `drawing`）にまとめる。同じ文字でも、絵ごとに違う色にできる
+- 地形は `game/terrain_art.go`、建物と看板は `game/building_art.go`、主人公と町の人は `game/people_art.go`、タイトルの絵は `game/title_art.go`、モンスターは1種類ごとに `game/monster_<種類>.go` に書く。地形と絵は `game/field_art.go`、種類と絵は `game/monster_art.go` で結ぶ
+- 絵は、起動時に色番号へ直して EWRAM に置く。いまは約 41KB で、うち約 36KB がモンスター（48x48 の8種を、両側の向きで持つ）
 - 歩いている間は、1回の更新で4画素進む。mGBA では1回に3〜4フレーム、1マスに12〜15フレーム（約0.2秒）かかる。測った結果は [`art-baseline.md`](art-baseline.md) にある
 
 - 戦闘の画面は、進行を `game/fight.go`、文章を `game/narration.go`、描画と歩く画面へのつなぎを `game/battle.go`、戦闘のあとの成長を `game/growth.go` に分けている
@@ -454,8 +456,11 @@ TinyGo 0.39.0 の `gameboy-advance` で使えるスタックは、実質 1KB し
 
 ### モンスターの絵を足すとき
 
-1. `game/monster_drawings.go` に、左を向いた 48x48 の絵を文字で書く。文字と色の対応は `game/field_art.go` の `colorOf` にある
+1. `game/monster_<種類>.go` を作り、左を向いた絵を返す関数を書く。大きさと、使う文字の色も、その中に書く。`.` は透過色
 2. `game/monster_art.go` の `newLooks` に、種類と絵の組を足す。味方として出すときは、左右を自動で返す
+3. 色が足りなければ、`game/art.go` の色番号と `Palette` に足す
+
+文字の数が大きさと合わないときと、色を決めていない文字を使ったときは、起動時に止まる。`go test ./game` で見つかる。絵は 48x48 より大きくもできるが、戦闘と能力の画面の置き場所（`game/battle.go` の `standings`、`game/start_menu.go` の `drawProfile`）は 48x48 に合わせてある。
 
 ### マップを足すとき
 

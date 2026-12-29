@@ -119,9 +119,10 @@ func (g *Game) drawStatus(c *canvas.Canvas, m battle.Monster) {
 func (g *Game) drawProfile(c *canvas.Canvas, m battle.Monster, lines []string) {
 	statusBox.Draw(c, &font.Font, nil)
 	const pictureX, pictureY = 12, 16
-	c.FillRect(pictureX, pictureY, monsterSize, monsterSize, colorGrass)
-	c.DrawImage(g.pictureOf(m.Species, battle.Player), pictureX, pictureY)
-	drawLines(c, lines, pictureX+monsterSize+8, 10)
+	picture := g.pictureOf(m.Species, battle.Player)
+	c.FillRect(pictureX, pictureY, picture.Width, picture.Height, colorGrass)
+	c.DrawImage(picture, pictureX, pictureY)
+	drawLines(c, lines, pictureX+picture.Width+8, 10)
 	drawLines(c, moveLines(m.Moves), pictureX, 84)
 }
 
