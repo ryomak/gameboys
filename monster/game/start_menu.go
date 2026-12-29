@@ -122,7 +122,6 @@ func (g *Game) drawProfile(c *canvas.Canvas, m battle.Monster, lines []string) {
 
 const (
 	pictureX, pictureY = 12, 16
-	belowPictureY      = 84
 	// besideX は、絵の横の文章の左端。最も長い能力の行（150画素）が、枠の右の余白の手前に収まる。
 	besideX = pictureX + pictureSize + 4
 )
@@ -133,7 +132,7 @@ func (g *Game) drawPortrait(c *canvas.Canvas, s *battle.Species, beside, below [
 	c.FillRect(pictureX, pictureY, pictureSize, pictureSize, colorGrass)
 	drawStanding(c, g.pictureOf(s, battle.Player), pictureX, pictureY)
 	drawLines(c, beside, besideX, 10)
-	drawLines(c, below, pictureX, belowPictureY)
+	drawLines(c, below, pictureX, 84)
 }
 
 func drawLines(c *canvas.Canvas, lines []string, x, y int) {

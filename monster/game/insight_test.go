@@ -51,30 +51,51 @@ func TestInsightAfterFleeing(t *testing.T) {
 	choose(t, g, commandFlee)
 	assertContains(t, read(t, g), move.Name+"を覚えた")
 	m := g.roster.Party[0]
-	if !m.Knows(move) {
-		t.Fatal("missing move after fleeing")
+	if len(m.Moves) != 4 || m.Moves[3] != move {
+		t.Fatalf("expected %s as fourth move after fleeing, got %v", move.Name, m.Moves)
 	}
 	play(t, g, pressStart, release)
 	pick(t, g, 0)
 	pick(t, g, 0)
 	pick(t, g, 0)
-	const fourthMoveY = belowPictureY + 3*text.LineHeight
-	got := render(g)
-	want := canvas.New()
-	want.Clear(colorWindow)
-	font.Font.Draw(want, move.Name, pictureX, fourthMoveY, colorText)
-	for y := fourthMoveY; y < fourthMoveY+text.GlyphHeight; y++ {
-		start := y*canvas.Width + pictureX
-		end := start + font.Font.Width(move.Name)
-		if !bytes.Equal(got[start:end], want.Pix[start:end]) {
-			t.Fatalf("fourth move on status screen: expected %q at row %d", move.Name, y)
-		}
-	}
+	assertStatusMoves(t, g, m.Moves)
 	play(t, g, pressB, release, pressB, release, pressB, release, pressB, release)
 	startBattle(t, g, weakWild(2))
 	choose(t, g, commandFight)
 	choose(t, g, 3)
 	assertContains(t, read(t, g), "ヒダネコの"+move.Name)
+}
+
+func assertStatusMoves(t *testing.T, g *Game, moves []battle.Move) {
+	t.Helper()
+	got := render(g)
+	names := make([]string, len(moves))
+	for i, move := range moves {
+		names[i] = move.Name
+	}
+	want := canvas.New()
+	want.Clear(colorWindow)
+	font.Font.Draw(want, strings.Join(names, "\n"), 0, 0, colorText)
+	matches := func(top int) bool {
+		for i, name := range names {
+			width := font.Font.Width(name)
+			for row := 0; row < text.GlyphHeight; row++ {
+				offset := (i*text.LineHeight + row) * canvas.Width
+				start := top*canvas.Width + pictureX + offset
+				if !bytes.Equal(got[start:start+width], want.Pix[offset:offset+width]) {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	height := (len(names)-1)*text.LineHeight + text.GlyphHeight
+	for top := pictureY + pictureSize; top+height <= statusBox.Y+statusBox.Height; top++ {
+		if matches(top) {
+			return
+		}
+	}
+	t.Fatalf("status screen: expected moves %v", names)
 }
 
 func TestInsightAfterDefeat(t *testing.T) {
