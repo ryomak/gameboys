@@ -59,7 +59,7 @@ func (t *teller) respond(ctx context.Context, m protocol.Message) ([]byte, error
 	if err != nil {
 		return nil, err
 	}
-	return t.turn(ctx, r, key).reply()
+	return t.begin(ctx, r, key).reply()
 }
 
 // keyOf は、番号のほかがすべて同じ依頼で等しくなる値を返す。
@@ -69,8 +69,9 @@ func keyOf(r message.Request) (string, error) {
 	return string(frame), err
 }
 
-// turn は r を最後の依頼にする。前の依頼のうち、r に使えない生成は取り消す。
-func (t *teller) turn(ctx context.Context, r message.Request, key string) *turn {
+// begin は r を最後の依頼にする。前の依頼のうち、r に使えない生成は取り消す。
+// 直前と同じ依頼なら、何も変えずにその turn を返す。
+func (t *teller) begin(ctx context.Context, r message.Request, key string) *turn {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	last := t.last

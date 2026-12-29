@@ -70,7 +70,9 @@ func run(delay, read time.Duration, choices int, flags []string) error {
 }
 
 // play は choices 回の選択まで遊び、選択を送ってから次の場面か結末が届くまでの時間を返す。
-// 先読みのない版の storyd とも比べられるよう、依頼は message.NextRequest を使わずに組み立てる。
+//
+// このファイルだけを先読みを加える前のソースに写し、変更の前後を同じ手順で測る。
+// そこには message.NextRequest がないので、依頼をここで組み立てる。
 func play(addr string, read time.Duration, choices int) ([]time.Duration, error) {
 	conn, err := net.Dial("tcp", addr)
 	if err != nil {
@@ -207,7 +209,7 @@ func startStoryd(args []string) (*storyd, error) {
 	return s, nil
 }
 
-// usage は、storyd が書いたプレイの合計（最後の「利用」の行）を返す。書かない版の storyd では空。
+// usage は、storyd が書いたプレイの合計（最後の「利用」の行）を返す。先読みを加える前の storyd は書かないので、空になる。
 func (s *storyd) usage() string {
 	logs := s.logs.String()
 	at := strings.LastIndex(logs, "利用 プレイ=")
