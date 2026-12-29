@@ -676,7 +676,7 @@ HP が満タンなら捕まえやすさの 1/3 で、残り HP が少ないほ�
 - `Draw` は、前の画面の内容に頼らず、毎回画面全体を描く
 - 色番号は `game/art.go` で決める。0 は透過色に使う
 - 絵は文字で書く。1文字が1画素。大きさ、文字と色の対応、文字の並びを、絵ごとに1つの関数（`game/drawing.go` の `drawing`）にまとめる。同じ文字でも、絵ごとに違う色にできる
-- 地形は `game/terrain_art.go`、地形の境目は `game/terrain_edge_art.go`、木は `game/tree_art.go`、建物と看板は `game/building_art.go`、洞窟は `game/cave_art.go`、王者の間は `game/hall_art.go`、主人公、町の人、ライバル、王者は `game/people_art.go`、タイトルの絵は `game/title_art.go`、モンスターは1種類ごとに `game/monster_<種類>.go` に書く。地形と絵は `game/field_art.go`、マスごとの模様と境目の選び方は `game/terrain.go`、木の重ね方と主人公との前後は `game/tree.go`、種類と絵は `game/monster_art.go` で結ぶ
+- 地形は `game/terrain_art.go`、地形の境目は `game/terrain_edge_art.go`、木は `game/tree_art.go`、建物と看板と王者の間は `game/building_art.go`、主人公、町の人、ライバル、王者は `game/people_art.go`、タイトルの絵は `game/title_art.go`、モンスターは1種類ごとに `game/monster_<種類>.go` に書く。地形と絵は `game/field_art.go`、マスごとの模様と境目の選び方は `game/terrain.go`、木の重ね方と主人公との前後は `game/tree.go`、種類と絵は `game/monster_art.go` で結ぶ
 - 絵は、起動時に色番号へ直して EWRAM に置く。いまは約 192KB で、うち約 121KB がモンスター（64x64 の3種と 48x48 の21種を、両側の向きで持つ）、約 69KB が地形と木。作業用バッファの約 38KB を足すと約 230KB になり、256KB の残りは少ない。絵を増やすか大きくするときは、持ち方を見直す
 - 歩いている間は、1回の更新で4画素進む。mGBA では1回に3フレーム、1マスに12フレーム（約0.2秒）かかる。測った結果は [`tree-art.md`](tree-art.md#速さと大きさ) にある
 
