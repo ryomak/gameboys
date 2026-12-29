@@ -45,7 +45,7 @@ func (g *Game) updateEnding(in Input) bool {
 // returnToTitle は、遊んだ状態をすべて捨ててタイトルに戻る。
 // 絵は作り直すと時間がかかるので、残す。titleFrames は、次の乱数の種が前と重なりにくいよう、続きから数える。
 func (g *Game) returnToTitle() {
-	*g = Game{art: g.art, looks: g.looks, titleFrames: g.titleFrames}
+	*g = Game{title: g.title, art: g.art, looks: g.looks, titleFrames: g.titleFrames}
 }
 
 func (g *Game) drawEnding(c *canvas.Canvas) {
@@ -55,7 +55,7 @@ func (g *Game) drawEnding(c *canvas.Canvas) {
 		statusBox.Draw(c, &font.Font, g.journey())
 	case farewellPage:
 		g.drawCompanions(c)
-		font.Font.Draw(c, farewellTitle, (canvas.Width-font.Font.Width(farewellTitle))/2, 12, colorOutline)
+		font.Font.Draw(c, farewellTitle, (canvas.Width-font.Font.Width(farewellTitle))/2, 2, colorOutline)
 		messageBox.Draw(c, &font.Font, []string{"遊んでくれて、ありがとう！", "Aで、タイトルに戻る"})
 	default:
 		g.drawCompanions(c)
@@ -80,13 +80,13 @@ func (g *Game) journey() []string {
 
 // drawCompanions は、手持ちの全員と主人公が草原に並んだ絵を、画面いっぱいに描く。
 func (g *Game) drawCompanions(c *canvas.Canvas) {
-	const gap, top, heroY = 8, 32, 82
+	// pitch は、64x64 の絵が4匹並んでも画面に収まる間隔。隣どうしは、絵の端が少し重なる。
+	const pitch, top, heroY = 58, 16, 82
 	drawMeadow(c)
-	count := len(g.roster.Party)
-	x := (canvas.Width - count*monsterSize - (count-1)*gap) / 2
+	x := (canvas.Width - pictureSize - (len(g.roster.Party)-1)*pitch) / 2
 	for _, m := range g.roster.Party {
-		c.DrawImage(g.pictureOf(m.Species, battle.Player), x, top)
-		x += monsterSize + gap
+		drawStanding(c, g.pictureOf(m.Species, battle.Player), x, top)
+		x += pitch
 	}
 	c.DrawImage(&g.art.hero[field.Down], (canvas.Width-canvas.TileSize)/2, heroY)
 }

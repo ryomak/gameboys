@@ -98,6 +98,19 @@ func describe(e battle.Event, parties [2]battle.Party, rival rivalID) string {
 	party := parties[e.Side]
 	name := nameOf(e.Side, party.Current(), rival)
 	switch e.Kind {
+	case battle.Observing:
+		return name + "は相手の動きをよく見ている"
+	case battle.MoveUnderstood:
+		return name + "は" + e.Move.Name + "をみやぶった！"
+	case battle.InsightFailed:
+		return e.Move.Name + "をみやぶるのに失敗した"
+	case battle.MoveUnreadable:
+		return e.Move.Name + "はみやぶることができない。\nこの技は覚えられない"
+	case battle.MoveAlreadyKnown:
+		if party.Current().Knows(e.Move) {
+			return e.Move.Name + "はもう覚えている"
+		}
+		return e.Move.Name + "はもうみやぶっている"
 	case battle.MoveUsed:
 		return name + "の" + e.Move.Name + "！"
 	case battle.Damaged:

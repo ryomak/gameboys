@@ -41,6 +41,7 @@ func newWalk(t *testing.T) *Game {
 	t.Helper()
 	g := New()
 	play(t, g, pressA, pressA, pressA)
+	hear(t, g)
 	return g
 }
 
@@ -175,7 +176,7 @@ func TestScreenStopsAtTheEdgesOfTheMap(t *testing.T) {
 			want := canvas.New()
 			for y := 0; y < height; y++ {
 				for x := 0; x < width; x++ {
-					want.DrawTile(&g.art.tiles[m.At(x, y)], x*size-tt.cameraX, y*size-tt.cameraY)
+					want.DrawTile(g.art.maps[id].at(x, y), x*size-tt.cameraX, y*size-tt.cameraY)
 				}
 			}
 			want.DrawImage(&g.art.hero[g.walker.Facing], tt.x*size-tt.cameraX, tt.y*size-tt.cameraY)
@@ -194,6 +195,7 @@ func meet(t *testing.T, frames, count int) (met []battle.Monster) {
 		g.Update(release)
 	}
 	play(t, g, pressA, pressA, pressA)
+	hear(t, g)
 	g.walker.Position = field.Position{Map: field.Grassland, X: 8, Y: 3}
 	for in := (Input{Right: true}); len(met) < count; in.Left, in.Right = in.Right, in.Left {
 		g.Update(in)
@@ -227,5 +229,19 @@ func TestEncountersDependOnTimeSpentOnTheTitle(t *testing.T) {
 	}
 	if !differs {
 		t.Error("a different time on the title gave the same encounters")
+	}
+}
+
+func TestJourneyBeforeWalking(t *testing.T) {
+	g := New()
+	play(t, g, pressA, pressA, pressA)
+	play(t, g, pressDown, pressB)
+	if len(g.notices) != 2 {
+		t.Fatalf("intro takes %d pages, want 2", len(g.notices))
+	}
+	story := hear(t, g)
+	assertContains(t, story, "鳴らない鈴", "ヨミをさがす旅")
+	if g.scene != walkScene || g.walker != field.Start() {
+		t.Fatal("expected to start walking in town after the introduction")
 	}
 }

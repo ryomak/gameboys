@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/ryomak/gameboys/monster/battle"
@@ -24,14 +25,16 @@ func (f *fight) wrapUp(place roster.Place, prize int) {
 	if prize > 0 {
 		f.conclude(coins(prize) + "を手に入れた！")
 	}
-	if f.lost() {
-		f.conclude("町に戻って休んだ。\nみんな元気になった！")
-		return
-	}
-	if !f.battle.Fled {
+	if !f.lost() && !f.battle.Fled {
 		f.shareExp()
-		f.study()
 	}
+	for _, insight := range f.battle.Insights {
+		l := lesson{member: insight.Member, move: insight.Move}
+		if !slices.Contains(f.lessons, l) {
+			f.lessons = append(f.lessons, l)
+		}
+	}
+	f.study()
 }
 
 func (f *fight) lost() bool {
@@ -102,6 +105,9 @@ func (f *fight) study() {
 		f.setMember(l.member, learned)
 		f.say(m.Species.Name + "は\n" + l.move.Name + "を覚えた！")
 		f.lessons = f.lessons[1:]
+	}
+	if f.lost() {
+		f.conclude("町に戻って休んだ。\nみんな元気になった！")
 	}
 }
 
