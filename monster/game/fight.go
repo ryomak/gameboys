@@ -62,7 +62,7 @@ type fight struct {
 
 // newFight は、野生との戦闘を始める。
 func newFight(b battle.Battle) *fight {
-	return startFight(b, noRival, "野生の"+b.Parties[battle.Enemy].Current().Species.Name+"が現れた！")
+	return startFight(b, noRival, nameOf(battle.Enemy, b.Parties[battle.Enemy].Current(), noRival)+"が現れた！")
 }
 
 func newRivalFight(b battle.Battle, id rivalID) *fight {
