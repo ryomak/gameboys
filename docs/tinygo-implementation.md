@@ -17,6 +17,8 @@ GameBoy Advance (ARM7TDMI)をターゲットとしてサポートしており、
 
 ```bash
 # macOS
+brew tap tinygo-org/tools
+brew trust tinygo-org/tools
 brew install tinygo
 
 # mGBAエミュレータ

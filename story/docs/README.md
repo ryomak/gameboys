@@ -11,18 +11,27 @@ PC の補助プログラムにつなぐと AI が物語を作り、つながら�
 |---|---|---|
 | Go | 1.21 以上。`go.work` の指定で 1.25 が自動で使われる | [go.dev](https://go.dev/dl/) |
 | TinyGo | 0.39 以上。0.39.0 で確かめた | [公式の配布](https://github.com/tinygo-org/tinygo/releases/tag/v0.39.0) |
-| mGBA | AI の物語には 0.11.0 以上。0.11.0 で確かめた | [公式の配布](https://mgba.io/downloads.html) |
+| mGBA | AI の物語には 0.11.0 以上。公式の配布版 0.11.0 で確かめた | Homebrew か[公式の配布](https://mgba.io/downloads.html) |
 
-Homebrew の mGBA は 0.10.5（2026-12-29 時点）で、Lua を付けた起動に使う `--script` がありません。
-macOS では、公式の `mGBA-0.11.0-macos.dmg` を開いて `mGBA.app` を「アプリケーション」に入れ、コマンドで使えるようにします。
+入れたら、版を確かめます。
 
 ```bash
-export PATH="/Applications/mGBA.app/Contents/MacOS:$PATH"
-mgba --version       # 0.11.0 以上と出ることを確かめる
+mgba --version
 tinygo version
 ```
 
-以下のコマンドは、リポジトリの一番上のディレクトリで実行します。PATH は、mGBA を起動する端末で設定します。
+mGBA が 0.11.0 以上なら、そのまま使えます。0.10 系には、Lua を付けた起動に使う `--script` がありません。古いときは、次のどちらかで新しくします。
+
+- Homebrew で入れた場合: `brew update` の後に `brew upgrade mgba`
+- 公式の配布を使う場合（macOS）: `mGBA-0.11.0-macos.dmg` を開いて `mGBA.app` を「アプリケーション」に入れ、mGBA を起動する端末で PATH を設定する
+
+  ```bash
+  export PATH="/Applications/mGBA.app/Contents/MacOS:$PATH"
+  ```
+
+Homebrew 版の 0.11.0 では起動を確かめていません。動かないときは、公式の配布を使ってください。
+
+以下のコマンドは、リポジトリの一番上のディレクトリで実行します。
 
 ### AI の物語で遊ぶ
 
@@ -53,7 +62,8 @@ tinygo version
 5. 終わるときは、mGBA を閉じ、補助プログラムを Ctrl+C で止める
 
 最初の場面は選ぶ前に作り始められないので、生成が終わるまで待ちます。
-どちらを先に起動しても構いません。補助プログラムを後から起動したときや、Lua を読み込み直したときは、つながった後に始めたプレイから AI の物語になります。
+
+補助プログラムと mGBA は、どちらを先に起動しても構いません。補助プログラムを後から起動したときや、Lua を読み込み直したときは、つながった後に始めたプレイから AI の物語になります。
 
 つながらないときは、次を確かめます。
 
