@@ -1,13 +1,16 @@
 package game
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/common/math"
+	"github.com/ryomak/gameboys/common/text"
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
+	"github.com/ryomak/gameboys/monster/font"
 )
 
 func observeMove(t *testing.T, m battle.Monster, move battle.Move, seed uint32) *Game {
@@ -55,11 +58,17 @@ func TestInsightAfterFleeing(t *testing.T) {
 	pick(t, g, 0)
 	pick(t, g, 0)
 	pick(t, g, 0)
+	const fourthMoveY = 84 + 3*text.LineHeight
+	got := render(g)
 	want := canvas.New()
-	g.drawField(want)
-	g.drawStatus(want, m)
-	if render(g) != want.Pix {
-		t.Fatal("status did not show updated moves")
+	want.Clear(colorWindow)
+	font.Font.Draw(want, move.Name, pictureX, fourthMoveY, colorText)
+	for y := fourthMoveY; y < fourthMoveY+text.GlyphHeight; y++ {
+		start := y*canvas.Width + pictureX
+		end := start + font.Font.Width(move.Name)
+		if !bytes.Equal(got[start:end], want.Pix[start:end]) {
+			t.Fatalf("fourth move on status screen: expected %q at row %d", move.Name, y)
+		}
 	}
 	play(t, g, pressB, release, pressB, release, pressB, release, pressB, release)
 	startBattle(t, g, weakWild(2))
