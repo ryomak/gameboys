@@ -1,13 +1,11 @@
 package game
 
 import (
-	"strconv"
 	"testing"
 
 	"github.com/ryomak/gameboys/common/canvas"
 	"github.com/ryomak/gameboys/monster/battle"
 	"github.com/ryomak/gameboys/monster/field"
-	"github.com/ryomak/gameboys/monster/font"
 	"github.com/ryomak/gameboys/monster/save"
 )
 
@@ -275,7 +273,7 @@ func TestInputsAloneLeadFromTheTitleToTheEnding(t *testing.T) {
 			if p.g.scene != endingScene {
 				t.Fatalf("scene %d after the champion, want the ending", p.g.scene)
 			}
-			for n := 0; n < len(endingStory)+2; n++ {
+			for n, pages := 0, p.g.endingPages(); n < pages; n++ {
 				p.tap(pressStart)
 			}
 			checkWalkingAt(t, p.g, field.Start().Position)
@@ -309,24 +307,12 @@ func TestInputsAloneLeadFromTheTitleToTheEnding(t *testing.T) {
 				}
 			}
 			for _, story := range finalStory {
-				p.g.drawCompanions(want)
-				messageBox.Draw(want, &font.Font, messageBox.Pages(&font.Font, story)[0])
+				p.g.drawStoryPage(want, story)
 				checkAndAdvance(story)
 			}
-			want.Clear(colorSky)
-			partner := p.g.roster.Party[0]
-			statusBox.Draw(want, &font.Font, []string{
-				"冒険の記録",
-				"見つけた種類　" + p.g.discovered(),
-				"試した合成　" + p.g.fusionCount(),
-				p.g.purse(),
-				"ヨミに勝った仲間",
-				"　" + nameAndElement(partner.Species) + "Lv" + strconv.Itoa(partner.Level),
-			})
+			p.g.drawJourney(want)
 			checkAndAdvance("冒険の記録")
-			p.g.drawCompanions(want)
-			font.Font.Draw(want, "おわり", (canvas.Width-font.Font.Width("おわり"))/2, 2, colorOutline)
-			messageBox.Draw(want, &font.Font, []string{"AかSTARTで、タイトルに戻る"})
+			p.g.drawFarewell(want, "おわり")
 			checkAndAdvance("おわり")
 			if again.work.Pix != title {
 				t.Error("the ending did not return to the title")

@@ -878,10 +878,12 @@ EWRAM の 256KB は、ほとんどをモンスターの絵などで使ってい�
 5. `game/rival.go` の `rivalID` と `rivals` に足す。`rivalID` では第一部の相手を `champion` より前、第二部の再戦相手を後ろに置く。前にいる全員に勝つことが、王者の間に入る条件になる。名前は、戦闘の文章が1ページに収まるよう2文字にする
 6. `game/town.go` の `examine` から `talkTo` を呼ぶ。先へ進む条件にするなら、`blocked` と、[セーブの検証](#種類や形式を変えるとき)に使う `save/data.go` の `Wins` と `opens` に足す
 
-第二部の再戦相手を足すときは、次の手順で勝利記録も更新する。
+第二部の再戦相手を足すときは、勝利記録とヨミに挑む条件も更新する。
 
 1. 既存の再戦IDの順序を保ち、新しいIDを `yomi` の直前に足す。第一部の相手の `rematch` にそのIDを指定する。[`game/save.go`](../game/save.go) では `id - nagiRematch` が保存ビットの位置になるため、途中に挿入すると以前のセーブで勝った相手が変わってしまう
 2. [`save/data.go`](../save/data.go) の `valid` で `Rematches` の上限を人数に合わせる。4人目なら3ビットの `7` から4ビットの `15` に変え、[セーブの形式](#セーブの形式)の表も更新する。5人目からは上位4ビットに収まらないため、保存形式の変更が必要になる
+3. [`game/rival.go`](../game/rival.go) の `talkTo` で、ヨミに挑めないときの文章の人数を直す。全員の名前が表示されることも確かめる
+4. [`game/tower_test.go`](../game/tower_test.go) の `TestYomiRequiresEveryRematch` で、勝敗を設定する一覧と残りの名前を確かめる一覧に新しい相手を加える。4人なら勝敗は16通り、全勝を表す値は15になる。敗北後の再挑戦テストと [通しテスト](../game/playthrough_test.go) でも新しい相手に勝ってからヨミに挑む
 
 描画と表示の仕様は [`docs/mode4-work-buffer.md`](../../docs/mode4-work-buffer.md) にある。
 

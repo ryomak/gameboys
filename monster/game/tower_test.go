@@ -30,7 +30,7 @@ func TestWestRoadOpensInPartTwo(t *testing.T) {
 	meetRival(t, g, champion)
 	fightRival(t, g)
 	hear(t, g)
-	for i := 0; i < len(endingStory)+2; i++ {
+	for i, pages := 0, g.endingPages(); i < pages; i++ {
 		play(t, g, pressStart, release)
 	}
 	checkWalkingAt(t, g, field.Start().Position)

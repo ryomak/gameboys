@@ -35,6 +35,14 @@ func (g *Game) storyPages() []string {
 	return endingStory[:]
 }
 
+func (g *Game) farewellPage() int {
+	return len(g.storyPages()) + 1
+}
+
+func (g *Game) endingPages() int {
+	return g.farewellPage() + 1
+}
+
 func (g *Game) startEnding() {
 	g.endingPage = 0
 	g.scene = endingScene
@@ -44,7 +52,7 @@ func (g *Game) updateEnding(in Input) bool {
 	if !in.Confirm {
 		return false
 	}
-	if g.endingPage < len(g.storyPages())+1 {
+	if g.endingPage < g.farewellPage() {
 		g.endingPage++
 		return true
 	}
@@ -69,20 +77,35 @@ func (g *Game) drawEnding(c *canvas.Canvas) {
 	story := g.storyPages()
 	switch g.endingPage {
 	case len(story):
-		c.Clear(colorSky)
-		statusBox.Draw(c, &font.Font, g.journey())
-	case len(story) + 1:
-		g.drawCompanions(c)
-		font.Font.Draw(c, farewellTitle, (canvas.Width-font.Font.Width(farewellTitle))/2, 2, colorOutline)
-		lines := []string{"STARTで、第二部に進む", "Aで、タイトルに戻る"}
-		if g.partTwo {
-			lines = []string{"AかSTARTで、タイトルに戻る"}
-		}
-		messageBox.Draw(c, &font.Font, lines)
+		g.drawJourney(c)
+	case g.farewellPage():
+		g.drawFarewell(c, farewellTitle)
 	default:
-		g.drawCompanions(c)
-		messageBox.Draw(c, &font.Font, messageBox.Pages(&font.Font, story[g.endingPage])[0])
+		g.drawStoryPage(c, story[g.endingPage])
 	}
+}
+
+func (g *Game) drawStoryPage(c *canvas.Canvas, story string) {
+	g.drawCompanions(c)
+	messageBox.Draw(c, &font.Font, messageBox.Pages(&font.Font, story)[0])
+}
+
+func (g *Game) drawJourney(c *canvas.Canvas) {
+	c.Clear(colorSky)
+	statusBox.Draw(c, &font.Font, g.journey())
+}
+
+func (g *Game) drawFarewell(c *canvas.Canvas, title string) {
+	g.drawCompanions(c)
+	font.Font.Draw(c, title, (canvas.Width-font.Font.Width(title))/2, 2, colorOutline)
+	messageBox.Draw(c, &font.Font, g.farewellLines())
+}
+
+func (g *Game) farewellLines() []string {
+	if g.partTwo {
+		return []string{"AかSTARTで、タイトルに戻る"}
+	}
+	return []string{"STARTで、第二部に進む", "Aで、タイトルに戻る"}
 }
 
 // journey は、冒険の記録の画面に出す行を返す。
