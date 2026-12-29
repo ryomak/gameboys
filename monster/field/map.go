@@ -49,7 +49,7 @@ const (
 	Town MapID = iota
 	Grassland
 	Forest
-	mapCount
+	MapCount
 )
 
 // Position は、マップの中の1マス。左上が (0, 0)。

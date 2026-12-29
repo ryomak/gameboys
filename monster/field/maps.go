@@ -3,7 +3,7 @@ package field
 import "github.com/ryomak/gameboys/monster/battle"
 
 // 出入り口の行き先は、相手の出入り口の1つ内側にする。引き返すと、元の側の出入り口の内側に戻る。
-var maps = [mapCount]Map{
+var maps = [MapCount]Map{
 	Town: {
 		rows: []string{
 			"TTTTTTTTTTTTTTTTTTTT",

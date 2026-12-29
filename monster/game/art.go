@@ -88,6 +88,19 @@ const (
 	colorPinkMid
 	colorPinkLight
 	colorPinkShine
+
+	// 地形の陰影の色。並べ方はモンスターの色と同じ。使い方は monster/docs/terrain-art.md にある。
+	colorMeadowLine
+	colorMeadowDark
+	colorMeadowMid
+	colorMeadowLight
+	colorMeadowShine
+
+	colorSandLine
+	colorSandDark
+	colorSandMid
+	colorSandLight
+	colorSandShine
 )
 
 // Palette は色番号ごとの RGB（各 0〜255）。
@@ -180,4 +193,16 @@ var Palette = [...][3]uint8{
 	colorPinkMid:   {232, 112, 152},
 	colorPinkLight: {248, 168, 192},
 	colorPinkShine: {248, 216, 224},
+
+	colorMeadowLine:  {40, 104, 64},
+	colorMeadowDark:  {80, 160, 72},
+	colorMeadowMid:   {112, 192, 80},
+	colorMeadowLight: {144, 208, 96},
+	colorMeadowShine: {184, 232, 120},
+
+	colorSandLine:  {144, 104, 64},
+	colorSandDark:  {192, 152, 96},
+	colorSandMid:   {224, 192, 136},
+	colorSandLight: {240, 216, 168},
+	colorSandShine: {248, 232, 200},
 }
